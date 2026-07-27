@@ -52,7 +52,25 @@ export default function NotFound() {
           >
             cd /work
           </Link>
+          <Link
+            href="/blog"
+            className="text-green-400 underline underline-offset-4 transition-colors hover:text-green-200"
+          >
+            cd /blog
+          </Link>
+          <Link
+            href="/vim"
+            className="text-green-400 underline underline-offset-4 transition-colors hover:text-green-200"
+          >
+            vim dojo
+          </Link>
         </div>
+
+        <p className="mt-6 text-xs text-slate-600">
+          E404: buffer not found. this site speaks vim — press{' '}
+          <kbd className="rounded border border-slate-700 bg-slate-900 px-1 text-slate-400">?</kbd>{' '}
+          or type <span className="text-slate-400">:blog</span> to escape.
+        </p>
       </div>
     </div>
   );

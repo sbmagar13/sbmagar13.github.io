@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import VimSurf from "@/components/VimSurf/VimSurf";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -85,7 +86,12 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Sagar Budhathoki", url: SITE_URL }],
   creator: "Sagar Budhathoki",
-  alternates: { canonical: SITE_URL },
+  alternates: {
+    canonical: SITE_URL,
+    types: {
+      "application/rss+xml": [{ url: "/feed.xml", title: "Sagar Budhathoki — Blog" }],
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -138,6 +144,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
         />
         {children}
+        <VimSurf />
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).
             Register the code 'sbmagar13' at goatcounter.com to activate;
             until then the beacon 404s harmlessly. */}

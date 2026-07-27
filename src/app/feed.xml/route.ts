@@ -20,13 +20,14 @@ export async function GET() {
   const items = posts
     .map(post => {
       const pubDate = new Date(post.date).toUTCString();
+      const postUrl = `${SITE_URL}/blog/${post.slug}/`;
       return [
         '    <item>',
         `      <title>${escapeXml(post.title)}</title>`,
-        `      <link>${SITE_URL}/</link>`,
+        `      <link>${postUrl}</link>`,
         `      <description>${escapeXml(post.excerpt)}</description>`,
         `      <pubDate>${pubDate}</pubDate>`,
-        `      <guid isPermaLink="false">${escapeXml(post.slug)}</guid>`,
+        `      <guid isPermaLink="true">${postUrl}</guid>`,
         '    </item>',
       ].join('\n');
     })

@@ -1,0 +1,198 @@
+/* Markdown body styling for blog posts, matching the site's slate/cyan
+   aesthetic (see /writing/redis-keys-outage for the hand-built reference). */
+
+.body {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #cbd5e1; /* slate-300 */
+}
+
+.body h2 {
+  margin-top: 2.5rem;
+  font-family: var(--font-geist-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #67e8f9; /* cyan-300 */
+}
+
+.body h3 {
+  margin-top: 1.75rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #f1f5f9; /* slate-100 */
+}
+
+.body p {
+  margin-top: 1rem;
+}
+
+.body ul,
+.body ol {
+  margin-top: 1rem;
+  padding-left: 1.5rem;
+}
+
+.body ul {
+  list-style: disc;
+}
+
+.body ol {
+  list-style: decimal;
+}
+
+.body li {
+  margin-top: 0.4rem;
+}
+
+.body li::marker {
+  color: #475569; /* slate-600 */
+}
+
+.body a {
+  color: #67e8f9; /* cyan-300 */
+  text-decoration: underline;
+  text-decoration-color: #164e63; /* cyan-900 */
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.body a:hover {
+  text-decoration-color: #67e8f9;
+}
+
+.body code {
+  font-family: var(--font-geist-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+  font-size: 0.85em;
+  color: #a5f3fc; /* cyan-200 */
+  background: #0f172a; /* slate-900 */
+  border: 1px solid #1e293b; /* slate-800 */
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+.body pre {
+  margin-top: 1.25rem;
+  background: #0f172a; /* slate-900 */
+  border: 1px solid #1e293b; /* slate-800 */
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+}
+
+.body pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #cbd5e1; /* slate-300 */
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* Shiki (rehype-pretty-code) emits per-token colors inline; keepBackground is
+   off so the pre keeps the site's slate background. Language badge via the
+   data attribute for a subtle statusline touch. */
+.body pre[data-language] {
+  position: relative;
+}
+
+.body pre[data-language]::after {
+  content: attr(data-language);
+  position: absolute;
+  top: 0.4rem;
+  right: 0.75rem;
+  font-family: var(--font-geist-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #475569; /* slate-600 */
+}
+
+/* Heading anchors: headings carry ids from rehype-slug; give them scroll
+   breathing room under any sticky UI and on #fragment jumps. */
+.body h2,
+.body h3 {
+  scroll-margin-top: 5rem;
+}
+
+/* Tables (GFM) */
+.body table {
+  margin-top: 1.25rem;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.body th,
+.body td {
+  border: 1px solid #1e293b; /* slate-800 */
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.body th {
+  background: #0f172a; /* slate-900 */
+  color: #f1f5f9; /* slate-100 */
+  font-weight: 600;
+}
+
+/* "On this page" collapsible TOC */
+.toc {
+  border: 1px solid #1e293b; /* slate-800 */
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.4); /* slate-900/40 */
+  padding: 0.9rem 1.25rem;
+}
+
+.toc summary {
+  cursor: pointer;
+  font-family: var(--font-geist-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #67e8f9; /* cyan-300 */
+}
+
+.toc ul {
+  margin-top: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.toc li {
+  margin-top: 0.35rem;
+}
+
+.toc li a {
+  color: #94a3b8; /* slate-400 */
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.15s ease;
+}
+
+.toc li a:hover {
+  color: #67e8f9; /* cyan-300 */
+}
+
+.tocSub {
+  padding-left: 1.25rem;
+}
+
+.body blockquote {
+  margin-top: 1.25rem;
+  border-left: 2px solid #164e63; /* cyan-900 */
+  padding-left: 1rem;
+  color: #94a3b8; /* slate-400 */
+  font-style: italic;
+}
+
+.body strong {
+  color: #f1f5f9; /* slate-100 */
+  font-weight: 600;
+}
+
+.body hr {
+  margin-top: 2.5rem;
+  border: none;
+  border-top: 1px solid rgba(30, 41, 59, 0.8); /* slate-800/80 */
+}

@@ -8,4 +8,7 @@ export interface BlogPost {
   featured: boolean;
   slug: string;
   content: string;
+  cover?: string;
+  series?: string;
+  part?: number;
 }

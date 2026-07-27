@@ -61,6 +61,9 @@ function TopNav() {
         <Link href="/work" className="text-slate-400 transition-colors hover:text-cyan-300">
           /work
         </Link>
+        <Link href="/blog" className="text-slate-400 transition-colors hover:text-cyan-300">
+          /blog
+        </Link>
         <Link href="/writing/redis-keys-outage" className="text-cyan-300">
           /writing
         </Link>

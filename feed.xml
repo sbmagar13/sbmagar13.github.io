@@ -7,11 +7,46 @@
     <language>en</language>
     <atom:link href="https://sagarbudhathoki.com/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>Vim is a language, not a shortcut list</title>
+      <link>https://sagarbudhathoki.com/blog/vim-is-a-language/</link>
+      <description>The grammar model behind Vim: verbs, nouns, counts, and the dot command. The post I needed back when I kept putting it off.</description>
+      <pubDate>Mon, 27 Jul 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="true">https://sagarbudhathoki.com/blog/vim-is-a-language/</guid>
+    </item>
+    <item>
+      <title>Vim for DevOps: the server survival kit</title>
+      <link>https://sagarbudhathoki.com/blog/vim-for-devops/</link>
+      <description>Nine no-config Vim tricks for the day you&apos;re SSH&apos;d into a broken box: sudo saves, log triage, vimdiff, and friends.</description>
+      <pubDate>Mon, 27 Jul 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="true">https://sagarbudhathoki.com/blog/vim-for-devops/</guid>
+    </item>
+    <item>
+      <title>Vim in VS Code without losing your mind</title>
+      <link>https://sagarbudhathoki.com/blog/vim-in-vscode/</link>
+      <description>VSCodeVim vs vscode-neovim, the settings that make it livable, and the macOS key-repeat fix everyone misses.</description>
+      <pubDate>Mon, 27 Jul 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="true">https://sagarbudhathoki.com/blog/vim-in-vscode/</guid>
+    </item>
+    <item>
+      <title>Vim your browser with Vimium</title>
+      <link>https://sagarbudhathoki.com/blog/vim-your-browser-vimium/</link>
+      <description>Keyboard-only browsing with Vimium: the f key, the omnibar, and how to stop it fighting Gmail.</description>
+      <pubDate>Mon, 27 Jul 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="true">https://sagarbudhathoki.com/blog/vim-your-browser-vimium/</guid>
+    </item>
+    <item>
+      <title>Vim is already everywhere else</title>
+      <link>https://sagarbudhathoki.com/blog/vim-is-already-everywhere/</link>
+      <description>less, your shell, tmux, k9s, Obsidian, JetBrains: the Vim grammar was never just an editor.</description>
+      <pubDate>Mon, 27 Jul 2026 00:00:00 GMT</pubDate>
+      <guid isPermaLink="true">https://sagarbudhathoki.com/blog/vim-is-already-everywhere/</guid>
+    </item>
+    <item>
       <title>Configure Postfix on Ubuntu</title>
-      <link>https://sagarbudhathoki.com/</link>
+      <link>https://sagarbudhathoki.com/blog/configure-postfix-on-ubuntu/</link>
       <description>Mail service self hosted.</description>
       <pubDate>Tue, 17 Dec 2024 00:00:00 GMT</pubDate>
-      <guid isPermaLink="false">configure-postfix-on-ubuntu</guid>
+      <guid isPermaLink="true">https://sagarbudhathoki.com/blog/configure-postfix-on-ubuntu/</guid>
     </item>
   </channel>
 </rss>

@@ -49,7 +49,7 @@ const LAB = [
   {
     title: 'Play',
     href: '/play',
-    body: 'Nine small games with an on-call flavour: guess the latency between two cities, untangle the cables behind a rack, survive a pager shift, program a drum machine in cron, turn a rack dark, type a runbook, bisect a bad commit, merge your way to a terabyte, name the status code. Every one of them teaches something on the way. Dailies, streaks, and links to challenge a friend. All of it works on a phone.',
+    body: 'Ten small games with an on-call flavour: guess the latency between two cities, untangle the cables behind a rack, survive a pager shift, program a drum machine in cron, turn a rack dark, type a runbook, bisect a bad commit, merge your way to a terabyte, name the status code, keep a queue under its SLO. Every one of them teaches something on the way. Dailies, streaks, and links to challenge a friend. All of it works on a phone.',
   },
   {
     title: 'Learn',

@@ -95,6 +95,15 @@ export const GAMES: Game[] = [
       'A daily HTTP status code quiz: eight situations, four codes each, or the three digits typed from memory, from the everyday 404 to 418, 451 and the WebDAV strays, with a streak, a line about every code, and the full list at the end.',
     tags: ['daily', 'touch', 'keyboard', 'quick'],
   },
+  {
+    slug: 'queue',
+    title: 'Queue',
+    blurb:
+      'Sixty seconds of traffic, a bill per worker, and an SLO. Add workers before the queue notices, not after. Little’s law is in there, and so is the cold start.',
+    description:
+      'A daily capacity game: sixty seconds of traffic, seeded for the day, arrive at a service you run. Each worker serves about twenty requests a second, costs a credit a second and takes three seconds to warm up. Keep the p95 wait under the SLO for as much of the minute as possible for as few credits as possible, with a line under the board that reads the situation in queueing theory: utilisation, Little’s law, and why headroom is the price of latency. A share grid, a challenge link, and the hindsight path from the Erlang C formula on the end card.',
+    tags: ['daily', 'keyboard', 'touch'],
+  },
 ];
 
 export function getGame(slug: string): Game {

@@ -6,7 +6,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from 'xterm-addon-fit';
-import { executeCommand, isVimActive, getCommandNames } from './commands';
+import { executeCommand, isVimActive, getCommandNames, takeDeferredOutput } from './commands';
 import { unlockDiscovery } from '@/lib/discoveries';
 import '@xterm/xterm/css/xterm.css';
 
@@ -562,12 +562,21 @@ const Terminal: React.FC<TerminalProps> = ({ initialCommand, onCommandExecuted }
     
     const term = xtermRef.current;
 
+    // Run a line through the registry and write what comes back. Some
+    // commands (dig, the hashes) answer in two parts: the text they can
+    // say now, and a promise of the rest that executeCommand leaves in
+    // takeDeferredOutput(). Both go to writeCommandResult, which holds
+    // the prompt until the second part has been written.
+    const run = (line: string) => {
+      const result = executeCommand(line);
+      writeCommandResult(result, takeDeferredOutput());
+    };
+
     // While the vim trap holds the terminal, every input goes straight
     // to executeCommand so the gag can't be bypassed: no local clear,
     // no section navigation, no loading spinners until the user :q!s.
     if (isVimActive()) {
-      const result = executeCommand(command);
-      writeCommandResult(result);
+      run(command);
       return;
     }
 
@@ -611,13 +620,11 @@ const Terminal: React.FC<TerminalProps> = ({ initialCommand, onCommandExecuted }
       // Simulate loading (with reduced delay)
       setTimeout(() => {
         setIsLoading(false);
-        const result = executeCommand(command);
-        writeCommandResult(result);
+        run(command);
       }, 800); // Reduced delay for faster response
     } else {
       // Execute command immediately
-      const result = executeCommand(command);
-      writeCommandResult(result);
+      run(command);
     }
   };
   
@@ -634,18 +641,43 @@ const Terminal: React.FC<TerminalProps> = ({ initialCommand, onCommandExecuted }
     return;
   }, [createClickableLinks]);
   
-  // Write command result to terminal
-  const writeCommandResult = (result: string) => {
+  // Write command result to terminal. `more` is output the command still
+  // owes (a DNS answer, a digest): once the immediate text is on screen
+  // the prompt waits for it, and the lines are written through this
+  // same function when they arrive, so they get the same pacing and
+  // highlighting, and that write is the one that restores the prompt.
+  const writeCommandResult = (result: string, more: Promise<string> | null = null) => {
     if (!xtermRef.current || !terminalRef.current) return;
-    
+
     const term = xtermRef.current;
-    
+
     // Function to scroll to bottom
     const scrollToBottom = () => {
       const viewport = terminalRef.current?.querySelector('.xterm-viewport');
       if (viewport) {
         viewport.scrollTop = viewport.scrollHeight;
       }
+    };
+
+    // Hand the prompt back, or keep waiting for the rest of the output.
+    // A terminal that was torn down meanwhile (route change) gets no
+    // late writes.
+    const finish = () => {
+      if (!more) {
+        writePrompt(term);
+        scrollToBottom();
+        return;
+      }
+      more.then(
+        (extra) => {
+          if (xtermRef.current === term) writeCommandResult(extra);
+        },
+        () => {
+          if (xtermRef.current === term) {
+            writeCommandResult('\n\x1b[1;31mThe command did not finish.\x1b[0m\n');
+          }
+        }
+      );
     };
 
     // Function to apply syntax highlighting to command output
@@ -710,7 +742,7 @@ const Terminal: React.FC<TerminalProps> = ({ initialCommand, onCommandExecuted }
             const highlightedLine = !line.includes('\x1b[') ? highlightSyntax(line) : line;
             term.writeln(highlightedLine);
           });
-          writePrompt(term);
+          finish();
         }
       };
       
@@ -724,11 +756,9 @@ const Terminal: React.FC<TerminalProps> = ({ initialCommand, onCommandExecuted }
       // Function to simulate typing effect
       const simulateTyping = (lineIndex: number) => {
         if (lineIndex >= lines.length) {
-          // All lines have been written, show prompt
-          writePrompt(term);
-          
-          // Scroll to bottom to ensure output is visible
-          scrollToBottom();
+          // All lines have been written: show the prompt, or wait for
+          // the rest of the output first. finish() scrolls to the bottom.
+          finish();
           return;
         }
         

@@ -7,9 +7,221 @@ import {
   discoveryProgress,
   unlockDiscovery,
 } from '@/lib/discoveries';
+// The pure libraries behind /tools, reused read-only so the shell and
+// the page can never disagree about what a record or a digest means.
+import {
+  RESOLVERS,
+  STATUS_MEANING,
+  TYPES,
+  digCommand,
+  lookup,
+  plan as planDig,
+  remark as digRemark,
+  reverseName,
+  sameAnswers,
+  statusName,
+  typeName,
+  type Answer,
+  type Lookup,
+  type Plan,
+  type RecordType,
+} from '@/app/tools/lib/dig';
+import {
+  ALGO_BITS,
+  byteLength,
+  decodeUlid,
+  decodeUuid,
+  digestHex,
+  remark as hashRemark,
+  ulid as makeUlid,
+  uuidV4,
+  uuidV7,
+  type Algo,
+} from '@/app/tools/lib/hash';
+import {
+  DEFAULTS as BACKOFF_DEFAULTS,
+  fmtMs,
+  parseParams,
+  remark as backoffRemark,
+  schedule,
+} from '@/app/tools/lib/backoff';
 
 // Command history for persistence
 const commandHistory: string[] = [];
+
+// Output a command cannot produce on the spot (a DNS over HTTPS round
+// trip, a WebCrypto digest). executeCommand stays synchronous: the
+// handler returns what it can say now and hands the rest over with
+// later(); the Terminal component collects it through
+// takeDeferredOutput() right after executeCommand, writes it when it
+// resolves, and only then hands the prompt back. A rejected promise
+// turns into one red line, so nothing can leave the shell hanging.
+let deferred: Promise<string> | null = null;
+
+function later(more: Promise<string>): void {
+  deferred = more.catch((e: unknown) =>
+    errorLine(e instanceof Error ? e.message : 'the command did not finish')
+  );
+}
+
+export function takeDeferredOutput(): Promise<string> | null {
+  const pending = deferred;
+  deferred = null;
+  return pending;
+}
+
+// Post-process the owed output the way the immediate output was (the
+// grep filter, the mobile adapter). A function on purpose: TypeScript
+// keeps `deferred = null` narrowed across the runCommand call, so an
+// inline check would type as never.
+function mapDeferred(fn: (text: string) => string): void {
+  if (deferred) deferred = deferred.then(fn);
+}
+
+// The shell's error style, one red line with the usual blank around it.
+function errorLine(text: string): string {
+  return `\n\x1b[1;31m${text}\x1b[0m\n`;
+}
+
+// Printable ASCII only at the terminal boundary, same reason as 'ask':
+// Geist Mono does not ship every glyph a TXT record can carry.
+function printable(text: string): string {
+  return text.replace(/[^\x20-\x7E]/g, '?');
+}
+
+// grep "redis" and grep redis both work; so do sha256 "a b" and sha256 a b.
+function unquote(text: string): string {
+  if (
+    text.length >= 2 &&
+    ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'")))
+  ) {
+    return text.slice(1, -1);
+  }
+  return text;
+}
+
+const DIG_TIMEOUT_MS = 8000;
+const RESOLVER_HOST: Record<Lookup['resolver'], string> = {
+  Cloudflare: 'cloudflare-dns.com',
+  Google: 'dns.google',
+};
+
+function asRecordType(word: string): RecordType | null {
+  const upper = word.toUpperCase();
+  return (TYPES as readonly string[]).includes(upper) ? (upper as RecordType) : null;
+}
+
+// Resource records the way dig prints them: owner name with its trailing
+// dot, TTL, class, type, data. Cloudflare leaves names bare and Google
+// does not, so the dot is normalised here.
+function rrRows(records: Answer[]): string[] {
+  const names = records.map((a) => (a.name.endsWith('.') ? a.name : `${a.name}.`));
+  const width = Math.max(24, ...names.map((n) => n.length + 1));
+  return records.map(
+    (a, i) =>
+      printable(`${names[i].padEnd(width)}${String(a.ttl).padStart(7)}  IN  `) +
+      `\x1b[1;36m${typeName(a.type).padEnd(6)}\x1b[0m` +
+      printable(a.data)
+  );
+}
+
+function formatLookup(l: Lookup): string[] {
+  const out: string[] = [`\x1b[1;33m;; ${RESOLVER_HOST[l.resolver]}\x1b[0m`];
+  if (!l.ok) {
+    out.push(`\x1b[1;31m;; ${l.error}\x1b[0m`);
+    return out;
+  }
+  const r = l.response;
+  const status = statusName(r.status);
+  const meaning = r.status !== 0 ? STATUS_MEANING[status] : undefined;
+  const statusText =
+    r.status === 0 ? `\x1b[1;32m${status}\x1b[0m` : `\x1b[1;31m${status}\x1b[0m${meaning ? ` (${meaning})` : ''}`;
+  const ad = r.ad ? 'ad: yes (DNSSEC validated)' : 'ad: no';
+  const tc = r.tc ? ', tc: truncated' : '';
+  out.push(`;; status: ${statusText}, ${ad}${tc}, ANSWER: ${r.answers.length}, time: ${l.ms} msec`);
+  if (r.answers.length > 0) {
+    out.push('\x1b[90m;; ANSWER SECTION:\x1b[0m', ...rrRows(r.answers));
+  } else if (r.authority.length > 0) {
+    out.push('\x1b[90m;; AUTHORITY SECTION:\x1b[0m', ...rrRows(r.authority));
+  }
+  if (r.comment) out.push(`\x1b[90m;; ${printable(r.comment)}\x1b[0m`);
+  return out;
+}
+
+// The part of dig that has to wait: both resolvers at once, the extra
+// A question the AAAA remark needs (as on the tools page), and the
+// dry line about what came back.
+async function runDig(p: Plan): Promise<string> {
+  const ac = new AbortController();
+  const timer = window.setTimeout(() => ac.abort(), DIG_TIMEOUT_MS);
+  let lookups: Lookup[];
+  let aExists: boolean | null = null;
+  try {
+    lookups = await Promise.all(RESOLVERS.map((r) => lookup(r, p.name, p.type, ac.signal)));
+    if (
+      p.type === 'AAAA' &&
+      lookups.every((l) => l.ok && l.response.status === 0 && l.response.answers.length === 0)
+    ) {
+      const a = await lookup(RESOLVERS[0], p.name, 'A', ac.signal);
+      aExists = a.ok && a.response.status === 0 ? a.response.answers.some((x) => x.type === 1) : null;
+    }
+  } catch {
+    return errorLine(`dig: no answer from either resolver within ${DIG_TIMEOUT_MS / 1000} s.`);
+  } finally {
+    window.clearTimeout(timer);
+  }
+
+  const lines: string[] = [''];
+  for (const l of lookups) {
+    lines.push(...formatLookup(l), '');
+  }
+
+  const good = lookups.filter((l): l is Extract<Lookup, { ok: true }> => l.ok);
+  if (
+    good.length === 2 &&
+    good.every((l) => l.response.status === 0) &&
+    !sameAnswers(good[0].response.answers, good[1].response.answers)
+  ) {
+    lines.push(
+      '\x1b[90m;; The two resolvers disagree. Each serves what it last saw for as long as the TTL allows, so one can be ahead of the other for that long.\x1b[0m',
+      ''
+    );
+  }
+  const note = digRemark(p, lookups, aExists);
+  if (note) lines.push(`\x1b[90m;; ${note}\x1b[0m`, '');
+  return lines.join('\n');
+}
+
+// sha1, sha256 and sha512 share one body; only the algorithm differs.
+function shaCommand(name: string, algo: Algo): (args: string[]) => string {
+  return (args: string[]) => {
+    if (args.length === 0 || (args.length === 1 && (args[0] === '-h' || args[0] === '--help'))) {
+      return `
+usage: ${name} <text>
+\x1b[90mHex ${algo} digest of the text as UTF-8, computed here with WebCrypto.
+One pair of surrounding quotes is dropped, so ${name} '' hashes the empty string.\x1b[0m
+`;
+    }
+    if (typeof crypto === 'undefined' || !crypto.subtle) {
+      return errorLine(`${name}: WebCrypto is not available here. It needs https or localhost.`);
+    }
+    const text = unquote(args.join(' '));
+    later(
+      digestHex(algo, text).then((hex) => {
+        const bytes = byteLength(text);
+        const note = hashRemark(text, bytes);
+        return `${hex}
+\x1b[90m${algo}, ${ALGO_BITS[algo]} bits, of ${bytes} byte${bytes === 1 ? '' : 's'} of UTF-8\x1b[0m
+${note ? `\x1b[90m${note}\x1b[0m\n` : ''}`;
+      })
+    );
+    return '';
+  };
+}
+
+function isoTime(ms: number | null): string {
+  return ms === null ? 'unreadable' : new Date(ms).toISOString();
+}
 
 // Vim gag state: once the user runs `vim`, they're trapped until a proper quit
 let vimActive = false;
@@ -112,6 +324,13 @@ const commands: Record<string, (args: string[]) => string> = {
   \x1b[1;36mchaos\x1b[0m                Release a chaos monkey on a static site
   \x1b[1;36minfra\x1b[0m                The production platform, simplified
 
+\x1b[1;33mReal Tools (these actually run):\x1b[0m
+  \x1b[1;36mdig <name> [type]\x1b[0m    Real DNS over HTTPS, e.g. 'dig gmail.com MX' or 'dig -x 1.1.1.1'
+  \x1b[1;36msha256 <text>\x1b[0m        Hex digest of the text (sha1 and sha512 too)
+  \x1b[1;36muuid [v7]\x1b[0m            A UUID v4, or a v7 with its embedded time
+  \x1b[1;36mulid\x1b[0m                 A ULID, with the time it carries
+  \x1b[1;36mbackoff [args]\x1b[0m       Exponential backoff table: base mult cap n, defaults 200 2 30000 8
+
 \x1b[1;33mContent Commands:\x1b[0m
   \x1b[1;36mblog\x1b[0m                 Open the blog
   \x1b[1;36mtools\x1b[0m                Open the tech stack
@@ -122,7 +341,7 @@ const commands: Record<string, (args: string[]) => string> = {
   \x1b[1;36mascii [name]\x1b[0m         Show ASCII art
   \x1b[1;36mfortune\x1b[0m              Get a random DevOps fortune
   \x1b[1;36m404\x1b[0m                  Show a not found page
-  \x1b[1;36mplay [game]\x1b[0m          Nine small games, e.g. 'play ping'
+  \x1b[1;36mplay [game]\x1b[0m          Ten small games, e.g. 'play ping'
   \x1b[1;36mstamps\x1b[0m               What you have found on this site so far (alias: achievements)
   \x1b[1;36mlearn [page]\x1b[0m         The field guide, e.g. 'learn nines'
   \x1b[1;36mfact\x1b[0m                 One true thing about computers, the same for everyone today
@@ -348,7 +567,148 @@ Opening the \x1b[1;36mTech Stack\x1b[0m tab (press 4 if it didn't switch).
 \x1b[90mLooking for the utilities (cron, chmod, CIDR, timestamps, base64, JWT, exit codes, ports, bytes, dig, hashes, backoff)? Those are at /tools.\x1b[0m
 `;
   },
-  
+
+  dig: (args: string[]) => {
+    const words = args.filter(Boolean);
+    if (words.length === 0 || words[0] === '-h' || words[0] === '--help') {
+      return `
+usage: dig <name> [type]
+       dig -x <ip>
+\x1b[90mReal lookups over DNS over HTTPS, asked of Cloudflare and Google at once.
+Types: ${TYPES.join(', ')}. A bare IP address is reversed and asked as PTR.\x1b[0m
+`;
+    }
+
+    let target: string;
+    let type: RecordType = 'A';
+    if (words[0] === '-x') {
+      const ip = words[1] ?? '';
+      if (!ip) return errorLine('dig: -x wants an IP address, like 1.1.1.1.');
+      if (!reverseName(ip)) return errorLine(`dig: -x wants an IP address, and '${ip}' is not one.`);
+      if (words.length > 2) return errorLine('dig: -x takes one address and nothing else.');
+      target = ip;
+      type = 'PTR';
+    } else {
+      if (words.length > 2) return errorLine('dig: too many arguments. Try dig <name> [type].');
+      const [first, second] = words;
+      // dig itself accepts the type on either side of the name
+      const secondType = second ? asRecordType(second) : null;
+      const firstType = second ? asRecordType(first) : null;
+      if (!second) {
+        target = first;
+      } else if (secondType) {
+        target = first;
+        type = secondType;
+      } else if (firstType) {
+        target = second;
+        type = firstType;
+      } else {
+        return errorLine(`dig: unknown type '${second}'. Types here: ${TYPES.join(', ')}.`);
+      }
+    }
+
+    const planned = planDig(target, type);
+    if (!planned.ok) return errorLine(`dig: ${planned.error}`);
+    const p = planned.plan;
+    later(runDig(p));
+    return `
+\x1b[90m; <<>> sagar.sh ${digCommand(p)} <<>>\x1b[0m
+\x1b[90m; querying cloudflare-dns.com and dns.google ...\x1b[0m
+`;
+  },
+
+  sha1: shaCommand('sha1', 'SHA-1'),
+  sha256: shaCommand('sha256', 'SHA-256'),
+  sha512: shaCommand('sha512', 'SHA-512'),
+
+  uuid: (args: string[]) => {
+    const want = (args[0] || 'v4').toLowerCase();
+    if (want === '-h' || want === '--help') {
+      return `
+usage: uuid [v4|v7]
+\x1b[90mv4 is 122 random bits. v7 puts 48 bits of Unix milliseconds first, so the
+ids sort in the order they were made (RFC 9562). Made here, with crypto.getRandomValues.\x1b[0m
+`;
+    }
+    if (want === 'v4' || want === '4') {
+      return `
+${uuidV4()}
+\x1b[90mUUID v4 (RFC 9562): 122 random bits, version 4, variant 10. 'uuid v7' for one that sorts by time.\x1b[0m
+`;
+    }
+    if (want === 'v7' || want === '7') {
+      const id = uuidV7(Date.now());
+      const time = decodeUuid(id)?.timeMs ?? null;
+      return `
+${id}
+\x1b[90mUUID v7 (RFC 9562): the first 48 bits are Unix milliseconds, then 74 random bits.\x1b[0m
+\x1b[90mEmbedded time: ${isoTime(time)}, read back from the id.\x1b[0m
+`;
+    }
+    return errorLine(`uuid: only v4 (the default) and v7 here, not '${args[0]}'.`);
+  },
+
+  ulid: (args: string[]) => {
+    if (args[0] === '-h' || args[0] === '--help') {
+      return `
+usage: ulid
+\x1b[90m26 characters of Crockford base32: 10 of time (48 bits of Unix milliseconds)
+then 16 of randomness (80 bits). Sorts by time, survives being read aloud.\x1b[0m
+`;
+    }
+    const id = makeUlid(Date.now());
+    const time = decodeUlid(id)?.timeMs ?? null;
+    return `
+${id}
+\x1b[90mULID: 10 characters of time then 16 of randomness, Crockford base32 (no I, L, O or U).\x1b[0m
+\x1b[90mEmbedded time: ${isoTime(time)}, read back from the id.\x1b[0m
+`;
+  },
+
+  backoff: (args: string[]) => {
+    const words = args.filter(Boolean);
+    if (words[0] === '-h' || words[0] === '--help') {
+      return `
+usage: backoff [base ms] [multiplier] [cap ms] [retries]
+\x1b[90mDefaults 200 2 30000 8. The exponential schedule without jitter; the jittered
+shapes, and why you want one, are at /tools.\x1b[0m
+`;
+    }
+    if (words.length > 4) {
+      return errorLine('backoff: four numbers at most: base multiplier cap retries.');
+    }
+    const [base = '200', multiplier = '2', cap = '30000', attempts = '8'] = words;
+    const parsed = parseParams({ base, multiplier, cap, attempts, jitter: 'none', seed: '7' });
+    if (!parsed.ok) return errorLine(`backoff: ${parsed.error}`);
+    const p = parsed.params;
+    const s = schedule(p);
+
+    // Without jitter min, max and sample are one number, so the table
+    // has one wait column.
+    const rows = s.attempts.map(
+      (a) => `  \x1b[1;36m${String(a.n).padStart(5)}\x1b[0m   ${fmtMs(a.max).padEnd(11)} ${fmtMs(a.at)}`
+    );
+
+    // remark() says the most pressing thing first (a cap under the base,
+    // a multiplier of 1); the no-jitter line is always true here, so it
+    // follows whenever it was not the most pressing thing.
+    const noJitter = backoffRemark({ ...BACKOFF_DEFAULTS, jitter: 'none' });
+    const specific = backoffRemark(p);
+    const notes = [specific, specific === noJitter ? null : noJitter]
+      .filter((n): n is string => typeof n === 'string')
+      .map((n) => `\x1b[90m${n}\x1b[0m`);
+
+    return `
+\x1b[1;32m=== BACKOFF: base ${fmtMs(p.base)}, x${p.multiplier}, cap ${fmtMs(p.cap)}, ${p.attempts} ${p.attempts === 1 ? 'retry' : 'retries'}, no jitter ===\x1b[0m
+
+\x1b[1;36m  retry   wait        at\x1b[0m
+${rows.join('\n')}
+
+\x1b[1;33mLast retry:\x1b[0m ${fmtMs(s.worst)} after the first attempt
+${notes.join('\n')}
+`;
+  },
+
   play: (args: string[]) => {
     const games: [string, string][] = [
       ['ping', 'Ping: guess the latency between two cities, daily'],
@@ -360,6 +720,7 @@ Opening the \x1b[1;36mTech Stack\x1b[0m tab (press 4 if it didn't switch).
       ['bisect', 'Bisect: find the bad commit in as few tests as you can, daily'],
       ['bytes', 'Bytes: 2048 with storage sizes, one board a day'],
       ['status', 'Status: eight situations, four HTTP codes each or typed, daily'],
+      ['queue', 'Queue: sixty seconds of traffic, a bill per worker, an SLO, daily'],
     ];
     const slug = (args[0] || '').toLowerCase();
     const hit = games.find(([g]) => g === slug);
@@ -1272,6 +1633,9 @@ export function executeCommand(input: string): string {
   // Add to history (the full line, pipe and all, like a real shell)
   commandHistory.push(input);
 
+  // Nothing a previous command still owed may attach to this one.
+  deferred = null;
+
   // Vim trap: once inside, only a proper quit gets you out
   if (vimActive) {
     const vimInput = input.trim();
@@ -1317,11 +1681,17 @@ Back in the shell. Type 'help' to continue.
     }
     const needle = pattern.toLowerCase();
 
-    // No matches means empty output, exactly like real grep.
-    return runCommand(left)
-      .split('\n')
-      .filter((line) => stripAnsi(line).toLowerCase().includes(needle))
-      .join('\n');
+    // No matches means empty output, exactly like real grep. Output the
+    // left side still owes (dig's answers) goes through the same filter
+    // when it arrives.
+    const grep = (text: string) =>
+      text
+        .split('\n')
+        .filter((line) => stripAnsi(line).toLowerCase().includes(needle))
+        .join('\n');
+    const now = grep(runCommand(left));
+    mapDeferred(grep);
+    return now;
   }
 
   return runCommand(input);
@@ -1342,6 +1712,7 @@ function runCommand(input: string): string {
     if (isMobile) {
       // For mobile, simplify ASCII art and long outputs
       output = adaptOutputForMobile(output);
+      mapDeferred(adaptOutputForMobile);
     }
 
     return output;

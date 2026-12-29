@@ -174,6 +174,30 @@ export function StatusGlyph({ live }: { live: string }) {
   );
 }
 
+export function QueueGlyph({ live }: { live: string }) {
+  // Requests waiting in a line, oldest nearest the workers.
+  const marks = [26, 36, 46, 56, 66, 76, 86];
+  const boxes = [22, 40, 58];
+  return (
+    <Frame label="A line of requests feeding three workers, the longest wait marked">
+      <path d="M18 45 H104" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" />
+      {marks.map((mx) => (
+        <path key={mx} d={`M${mx} 40 V50`} stroke="currentColor" strokeWidth="1.6" strokeOpacity={0.5 + (mx - 26) / 120} />
+      ))}
+      <circle cx="96" cy="45" r="3.2" className={live} />
+      {boxes.map((by) => (
+        <g key={by}>
+          <path d={`M104 45 L116 ${by + 6}`} stroke="currentColor" strokeOpacity="0.45" strokeWidth="1" />
+          <rect x="116" y={by} width="26" height="12" rx="2" stroke="currentColor" strokeWidth="1.4" />
+        </g>
+      ))}
+      <text x="18" y="70" fontSize="8" fill="currentColor" fontFamily="var(--font-plex-mono), monospace">
+        p95 ? ms
+      </text>
+    </Frame>
+  );
+}
+
 export const GLYPHS: Record<string, (p: { live: string }) => ReactNode> = {
   ping: PingGlyph,
   untangle: UntangleGlyph,
@@ -184,4 +208,5 @@ export const GLYPHS: Record<string, (p: { live: string }) => ReactNode> = {
   bisect: BisectGlyph,
   bytes: BytesGlyph,
   status: StatusGlyph,
+  queue: QueueGlyph,
 };

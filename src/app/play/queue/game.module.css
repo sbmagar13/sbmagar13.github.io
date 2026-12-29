@@ -1,0 +1,270 @@
+/* Queue: one minute of traffic as a line, your capacity as a step under it,
+   the p95 wait as a strip below. The one accent is the playhead, the wait
+   once it is over the SLO, and the utilisation bar past 80 percent. */
+
+.wrap {
+  max-width: 100%;
+}
+
+/* Mode: Today's, Practice. One hairline box, the active one in ink. */
+.modes {
+  display: inline-flex;
+  margin: 0 0 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mode {
+  appearance: none;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mode + .mode {
+  border-left: 1px solid var(--rule);
+}
+
+.mode:hover {
+  color: var(--ink);
+}
+
+.mode:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.mode[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mode:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.head {
+  margin: 0 0 0.75rem;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+/* The board holds one svg sized to the column. */
+.board {
+  min-height: 182px;
+}
+
+.svg {
+  display: block;
+}
+
+.gridline {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.label {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 10px;
+  fill: var(--ink-3);
+}
+
+/* The day's traffic. */
+.curve {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.25;
+}
+
+/* Capacity so far, a step; and where it would carry on from here. */
+.cap {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+.capNext {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* Columns where arrivals ran above capacity. */
+.over {
+  fill: none;
+  stroke: var(--signal-soft);
+}
+
+/* The hindsight path, after the minute. */
+.hind {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.slo {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.wait {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.playhead {
+  stroke: var(--signal);
+  stroke-width: 1;
+}
+
+/* Start and pause sit over the board on a scrim, so the line shows through. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  background: var(--scrim);
+  text-align: center;
+}
+
+.overlayTitle {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.overlayLine {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Remove, the count, Add; then Pause while it runs. Big enough for thumbs. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.big {
+  min-width: 3rem;
+  min-height: 3rem;
+  justify-content: center;
+  padding: 0.45rem 0.8rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.big:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.count {
+  min-width: 11ch;
+  text-align: center;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.countSub {
+  display: block;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* A 2px utilisation bar under its number; signal past 80 percent. */
+.util {
+  display: block;
+  width: 6rem;
+  height: 2px;
+  margin-top: 0.35rem;
+  background: var(--grid);
+  overflow: hidden;
+}
+
+.utilFill {
+  display: block;
+  height: 100%;
+  background: var(--ink-2);
+  transform-origin: left center;
+  transition: transform 0.1s linear;
+}
+
+.utilFill[data-hot] {
+  background: var(--signal);
+}
+
+/* The line that reads the situation. Two lines of room, so nothing jumps. */
+.tip {
+  margin: 0.9rem 0 0;
+  min-height: calc(2 * 1.5 * 0.9375rem);
+  max-width: 64ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.endCard:focus {
+  outline: none;
+}
+
+.theory {
+  margin: 0.9rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .utilFill {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .count {
+    min-width: 9ch;
+  }
+
+  .util {
+    width: 4.5rem;
+  }
+}

@@ -1,20 +1,9 @@
 import type { Metadata } from 'next';
-import type { ComponentType } from 'react';
 import Link from '@/components/Site/Link';
 import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
 import { SITE_URL, breadcrumb, faqPage } from '@/lib/seo';
-import Cron from './Cron';
-import Chmod from './Chmod';
-import Cidr from './Cidr';
-import Time from './Time';
-import Base64 from './Base64';
-import Jwt from './Jwt';
-import Exit from './Exit';
-import Ports from './Ports';
-import Bytes from './Bytes';
-import Dig from './Dig';
-import Hash from './Hash';
-import Backoff from './Backoff';
+import shared from '@/components/Play/play.module.css';
+import { TOOL_COMPONENTS } from './ToolPage';
 import { TOOLS as TOOL_META } from './tools';
 import styles from './tools.module.css';
 
@@ -87,27 +76,12 @@ const FAQ = faqPage([
   },
 ]);
 
-const COMPONENTS: Record<string, ComponentType> = {
-  cron: Cron,
-  chmod: Chmod,
-  cidr: Cidr,
-  time: Time,
-  base64: Base64,
-  jwt: Jwt,
-  exit: Exit,
-  ports: Ports,
-  bytes: Bytes,
-  dig: Dig,
-  hash: Hash,
-  backoff: Backoff,
-};
-
-const TOOLS = TOOL_META.map((t) => ({ ...t, Component: COMPONENTS[t.id] }));
+const TOOLS = TOOL_META.map((t) => ({ ...t, Component: TOOL_COMPONENTS[t.id] }));
 
 const MORE = [
   { title: 'Cheat sheet', href: '/cheatsheet', body: 'The numbers these tools look up, on one page you can print and pin.' },
   { title: 'Learn', href: '/learn', body: 'A field guide: your own page load timed, the latency ladder, the nines, the on-call glossary.' },
-  { title: 'Play', href: '/play', body: 'Nine small browser games with an on-call flavour.' },
+  { title: 'Play', href: '/play', body: 'Ten small browser games with an on-call flavour.' },
   { title: 'Vim Dojo', href: '/vim', body: 'Ten levels of real Vim with a translator that narrates every keystroke.' },
   { title: 'sagar.sh', href: '/terminal', body: 'A shell with real content behind it. Try help.' },
 ];
@@ -137,7 +111,12 @@ export default function ToolsPage() {
 
       {TOOLS.map((t) => (
         <section key={t.id} id={t.id} className={styles.tool} aria-labelledby={`${t.id}-title`}>
-          <SectionTitle id={`${t.id}-title`}>{t.title}</SectionTitle>
+          <div className={styles.toolHead}>
+            <SectionTitle id={`${t.id}-title`}>{t.title}</SectionTitle>
+            <Link href={`/tools/${t.id}`} className={styles.own} data-reveal="">
+              Open on its own page<span className={shared.srOnly}>: {t.title}</span>
+            </Link>
+          </div>
           <p className={styles.toolLede}>{t.lede}</p>
           <div className={styles.frame}>
             <t.Component />

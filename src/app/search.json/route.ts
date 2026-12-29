@@ -25,9 +25,9 @@ const PAGES: Item[] = [
   { id: 'home', title: 'Go on. Break it.', hint: 'The home page: a working model of the platform, with the controls to take it down.', group: 'page', href: '/', keys: 'home start platform model outage chaos region failover' },
   { id: 'work', title: 'Work', hint: 'Every real project, war story, milestone and skill.', group: 'page', href: '/work', keys: 'projects experience career war stories skills' },
   { id: 'blog', title: 'Writing', hint: 'Posts, in Markdown, on the usual subjects.', group: 'page', href: '/blog', keys: 'blog posts articles' },
-  { id: 'play', title: 'Play', hint: 'Nine small games, dailies, streaks and challenge links.', group: 'page', href: '/play', keys: 'games arcade dailies' },
+  { id: 'play', title: 'Play', hint: 'Ten small games, dailies, streaks and challenge links.', group: 'page', href: '/play', keys: 'games arcade dailies' },
   { id: 'learn', title: 'Learn', hint: 'The field guide: five explainers and one true thing a day.', group: 'page', href: '/learn', keys: 'field guide explainers' },
-  { id: 'tools', title: 'Tools', hint: 'Nine utilities that run in your browser.', group: 'page', href: '/tools', keys: 'utilities' },
+  { id: 'tools', title: 'Tools', hint: 'Twelve utilities that run in your browser.', group: 'page', href: '/tools', keys: 'utilities' },
   { id: 'map', title: 'Map', hint: 'Every room on this site. The ones you have been in are inked.', group: 'page', href: '/map', keys: 'sitemap rooms visited explore progress forget me' },
   { id: 'cheatsheet', title: 'Cheat sheet', hint: 'One printable page: exit codes, signals, ports, status codes, the nines, cron, chmod.', group: 'page', href: '/cheatsheet', keys: 'print poster reference quick' },
   { id: 'resume', title: 'Resume', hint: 'One page, and a PDF.', group: 'page', href: '/resume', keys: 'cv pdf hire' },
@@ -50,7 +50,7 @@ export async function GET() {
     items.push({ id: `play-${g.slug}`, title: g.title, hint: clip(g.blurb, 110), group: 'play', href: `/play/${g.slug}`, keys: `game play ${g.tags.join(' ')}` });
   }
   for (const t of TOOLS) {
-    items.push({ id: `tool-${t.id}`, title: t.title, hint: clip(t.blurb, 110), group: 'tool', href: `/tools/#${t.id}`, keys: t.keys });
+    items.push({ id: `tool-${t.id}`, title: t.title, hint: clip(t.blurb, 110), group: 'tool', href: `/tools/${t.id}/`, keys: t.keys });
   }
   for (const p of LEARN) {
     items.push({ id: `learn-${p.slug}`, title: p.title, hint: clip(p.blurb, 110), group: 'learn', href: `/learn/${p.slug}`, keys: `learn ${p.kind}` });
@@ -66,12 +66,12 @@ export async function GET() {
   }
   for (const p of PORTS) {
     const label = p.end ? `${p.port} to ${p.end}` : String(p.port);
-    items.push({ id: `port-${p.port}`, title: `${label}, ${p.name}`, hint: p.note ? clip(p.note, 110) : `${p.transport}.`, group: 'port', href: `/tools/?port=${p.port}#ports`, keys: `port ${p.transport} ${(p.also ?? []).join(' ')}` });
+    items.push({ id: `port-${p.port}`, title: `${label}, ${p.name}`, hint: p.note ? clip(p.note, 110) : `${p.transport}.`, group: 'port', href: `/tools/ports/?port=${p.port}`, keys: `port ${p.transport} ${(p.also ?? []).join(' ')}` });
   }
   for (const n of EXIT_CODES) {
     const info = describeExit(n);
     const sig = n > 128 ? SIGNALS.find((s) => s.num === n - 128) : null;
-    items.push({ id: `exit-${n}`, title: `Exit ${n}: ${info.title}`, hint: clip(info.meaning, 110), group: 'exit', href: `/tools/?code=${n}#exit`, keys: `exit code status ${sig ? `${sig.name} signal ${sig.num}` : ''}` });
+    items.push({ id: `exit-${n}`, title: `Exit ${n}: ${info.title}`, hint: clip(info.meaning, 110), group: 'exit', href: `/tools/exit/?code=${n}`, keys: `exit code status ${sig ? `${sig.name} signal ${sig.num}` : ''}` });
   }
   for (const post of getAllBlogPosts()) {
     items.push({ id: `post-${post.slug}`, title: post.title, hint: clip(post.excerpt ?? '', 110), group: 'post', href: `/blog/${post.slug}`, keys: `${(post.tags ?? []).join(' ')} ${post.date}` });

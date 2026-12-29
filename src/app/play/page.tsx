@@ -8,6 +8,7 @@ import { GLYPHS } from './Glyphs';
 import Surprise from './Surprise';
 import Today from './Today';
 import Dailies from './Dailies';
+import Install from './Install';
 import Numbers from './Numbers';
 import Year from './Year';
 import Stamps from '@/components/Fun/Stamps';
@@ -15,7 +16,7 @@ import styles from './play.module.css';
 
 const TITLE = 'Play: small games and tools for a long night';
 const DESCRIPTION =
-  'Nine small browser games with an on-call flavour: a daily latency geography game, a cable untangling puzzle, a pager reaction game, a cron drum machine, Lights Out on a rack, a shell typing test, a git bisect puzzle, 2048 with storage sizes, and an HTTP status code quiz. Dailies, streaks and challenge links. Nothing to install, nothing to sign in to, all of it works on a phone.';
+  'Ten small browser games with an on-call flavour: a daily latency geography game, a cable untangling puzzle, a pager reaction game, a cron drum machine, Lights Out on a rack, a shell typing test, a git bisect puzzle, 2048 with storage sizes, an HTTP status code quiz, and a queueing game about keeping a service under its SLO. Dailies, streaks and challenge links. Nothing to install, nothing to sign in to, all of it works on a phone.';
 
 export const metadata: Metadata = {
   title: { absolute: 'Play | Sagar Budhathoki' },
@@ -107,6 +108,8 @@ export default function PlayPage() {
           );
         })}
       </ul>
+
+      <Install />
 
       <Numbers />
 

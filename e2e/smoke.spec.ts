@@ -77,12 +77,12 @@ test.describe('play', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Play' })).toBeVisible();
     // Each card is one link whose accessible name starts with the glyph's
     // label, so match the title anywhere in the name.
-    for (const name of ['Ping', 'Untangle', 'On call', 'Cron', 'Rack lights', 'Runbook', 'Bisect', 'Bytes', 'Status']) {
+    for (const name of ['Ping', 'Untangle', 'On call', 'Cron', 'Rack lights', 'Runbook', 'Bisect', 'Bytes', 'Status', 'Queue']) {
       await expect(page.getByRole('link', { name: new RegExp(`\\b${name}\\b`) }).first()).toBeVisible();
     }
   });
 
-  for (const slug of ['ping', 'untangle', 'on-call', 'cron', 'lights', 'type', 'bisect', 'bytes', 'status']) {
+  for (const slug of ['ping', 'untangle', 'on-call', 'cron', 'lights', 'type', 'bisect', 'bytes', 'status', 'queue']) {
     test(`/play/${slug}/ renders its board without errors`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -96,7 +96,7 @@ test.describe('play', () => {
   }
 
   test('every game shows its keyboard legend only where there is a keyboard', async ({ page, isMobile }) => {
-    for (const slug of ['ping', 'untangle', 'on-call', 'cron', 'lights', 'type', 'bisect', 'bytes', 'status']) {
+    for (const slug of ['ping', 'untangle', 'on-call', 'cron', 'lights', 'type', 'bisect', 'bytes', 'status', 'queue']) {
       await page.goto(`/play/${slug}/`);
       const legend = page.getByRole('list', { name: 'Keyboard shortcuts' }).first();
       if (isMobile) await expect(legend).toBeHidden();
@@ -104,10 +104,10 @@ test.describe('play', () => {
     }
   });
 
-  test('/play/ dailies strip knows all seven dailies', async ({ page }) => {
+  test('/play/ dailies strip knows all eight dailies', async ({ page }) => {
     await page.goto('/play/');
     const strip = page.getByLabel("Today's dailies");
-    for (const name of ['Ping', 'Rack lights', 'Bisect', 'Status', 'Runbook', 'Bytes', 'Cron']) {
+    for (const name of ['Ping', 'Rack lights', 'Bisect', 'Status', 'Runbook', 'Bytes', 'Cron', 'Queue']) {
       await expect(strip.getByRole('link', { name })).toBeVisible();
     }
   });
@@ -400,5 +400,43 @@ test.describe('offline', () => {
     await expect(page.getByRole('main').getByRole('link', { name: 'Play', exact: true })).toBeVisible();
     await expect(page.getByRole('main').getByRole('link', { name: 'Rack lights' })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+});
+
+test.describe('tools', () => {
+  // Each utility also has a URL of its own, built from the same registry
+  // as the hub. The hub keeps all twelve.
+  test('/tools/dig/ is a page of its own with the hostname field', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const response = await page.goto('/tools/dig/');
+    expect(response!.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1, name: 'dig, in the browser' })).toBeVisible();
+    await expect(page.getByLabel('Hostname, or an IP address for PTR')).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Tools' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'More tools' }).getByRole('link')).toHaveCount(11);
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
+  });
+
+  test('/tools/ports/?port=6379 answers redis from the query string', async ({ page }) => {
+    await page.goto('/tools/ports/?port=6379');
+    await expect(page.locator('#ports-input')).toHaveValue('6379');
+    await expect(page.locator('#ports-results')).toContainText(/redis/i);
+  });
+
+  test('/tools/ still carries all twelve, each with a link to its own page', async ({ page }) => {
+    await page.goto('/tools/');
+    await expect(page.locator('main section[aria-labelledby]')).toHaveCount(12);
+    await expect(page.getByRole('link', { name: /^Open on its own page/ })).toHaveCount(12);
+    await page.locator('#backoff').getByRole('link', { name: /^Open on its own page/ }).click();
+    await expect(page).toHaveURL(/\/tools\/backoff\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Backoff calculator' })).toBeVisible();
+  });
+
+  test('/sitemap.xml lists the tool pages', async ({ request }) => {
+    const res = await request.get('/sitemap.xml');
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toContain('https://sagarbudhathoki.com/tools/backoff/');
   });
 });

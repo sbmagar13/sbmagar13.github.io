@@ -29,7 +29,7 @@ export function installConsole(): void {
         '%chire()%c      how to reach Sagar, for remote senior roles\n' +
         '%cuptime()%c    how long this tab has been open, the only honest uptime here\n' +
         '%cstamps()%c    what you have found on this site so far\n\n' +
-        '%cElsewhere: /play has nine games, /learn is a field guide with your own page load timed, /tools has nine utilities, /cheatsheet is one printable page of the numbers, /map inks the rooms you have been in, /terminal has a shell with a chaos monkey in it, every page answers to vim keys (press ?), and Cmd K or Ctrl K finds anything.\n' +
+        '%cElsewhere: /play has ten games, /learn is a field guide with your own page load timed, /tools has twelve utilities, /cheatsheet is one printable page of the numbers, /map inks the rooms you have been in, /terminal has a shell with a chaos monkey in it, every page answers to vim keys (press ?), and Cmd K or Ctrl K finds anything.\n' +
         'Kathmandu is UTC+5:45. Yes, 45. Every cron job here knows it.',
       SIGNAL, INK, SIGNAL, INK, SIGNAL, INK, SIGNAL, INK, QUIET,
     );

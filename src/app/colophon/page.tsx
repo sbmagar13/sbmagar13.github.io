@@ -295,6 +295,17 @@ export default function ColophonPage() {
         <ul className={styles.rows}>
           <li className={styles.row}>
             <span className={styles.key}>
+              <time dateTime="2026-12-30">30 Dec 2026</time>
+            </span>
+            <div>
+              Queue, a tenth game about keeping a service under its SLO with workers that cost
+              money and take time to warm up. Every tool has its own page. The terminal can dig,
+              hash and mint ids for real. The play hub offers to install itself, and the site
+              counts its own Core Web Vitals.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
               <time dateTime="2026-12-29">29 Dec 2026</time>
             </span>
             <div>

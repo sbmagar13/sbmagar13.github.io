@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllBlogPosts, getAllTags } from "@/lib/blog";
 import { GAMES } from "@/app/play/games";
 import { LEARN } from "@/app/learn/pages";
+import { TOOLS } from "@/app/tools/tools";
 
 export const dynamic = "force-static";
 
@@ -11,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date("2026-06-11");
   const playDate = new Date("2026-12-28");
   const learnDate = new Date("2026-12-29");
+  const toolsDate = new Date("2026-12-30");
 
   const blogEntries: MetadataRoute.Sitemap = getAllBlogPosts().map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}/`,
@@ -45,6 +47,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     { url: `${SITE_URL}/tools/`, lastModified: playDate, changeFrequency: "monthly", priority: 0.7 },
+    ...TOOLS.map((t) => ({
+      url: `${SITE_URL}/tools/${t.id}/`,
+      lastModified: toolsDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     { url: `${SITE_URL}/learn/`, lastModified: learnDate, changeFrequency: "monthly", priority: 0.8 },
     ...LEARN.map((p) => ({
       url: `${SITE_URL}/learn/${p.slug}/`,

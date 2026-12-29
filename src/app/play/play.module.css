@@ -483,3 +483,23 @@
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
+
+/* The install line under the hub lede: a button where the browser offers
+   one, a sentence where it does not. */
+.install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  min-height: 2.5rem;
+  margin: 1.5rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.installNote {
+  max-width: 48ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}

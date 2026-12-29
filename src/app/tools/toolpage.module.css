@@ -1,0 +1,73 @@
+/* /tools/<id>: one utility on its own URL. The kicker and the "More tools"
+   list follow the game and field guide pages; the tool itself sits in the
+   hub's frame (tools.module.css). */
+
+.kicker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.4rem;
+}
+
+.back {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.back:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+.others {
+  margin-top: clamp(3rem, 7vw, 5rem);
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+}
+
+.othersTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.othersList {
+  display: grid;
+  gap: 0.6rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .othersList {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.othersList li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-width: 44ch;
+}
+
+.otherLink {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.otherLink:hover {
+  text-decoration-color: var(--signal);
+}
+
+.otherBlurb {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}

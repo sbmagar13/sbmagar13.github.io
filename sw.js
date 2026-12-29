@@ -1,9 +1,9 @@
 'use strict';
 // Service worker for sagarbudhathoki.com. Generated at build time.
 
-var VERSION = "sb-1798568561291";
+var VERSION = "sb-1798571066864";
 var OFFLINE = '/offline/';
-var PRECACHE = ["/","/play/","/play/ping/","/play/untangle/","/play/on-call/","/play/cron/","/play/lights/","/play/type/","/play/bisect/","/play/bytes/","/play/status/","/tools/","/learn/","/learn/request/","/learn/latency/","/learn/nines/","/learn/handshake/","/learn/glossary/","/cheatsheet/","/map/","/offline/","/manifest.webmanifest","/search.json"];
+var PRECACHE = ["/","/play/","/play/ping/","/play/untangle/","/play/on-call/","/play/cron/","/play/lights/","/play/type/","/play/bisect/","/play/bytes/","/play/status/","/play/queue/","/tools/","/learn/","/learn/request/","/learn/latency/","/learn/nines/","/learn/handshake/","/learn/glossary/","/cheatsheet/","/map/","/offline/","/manifest.webmanifest","/search.json"];
 
 // Build output is content hashed, so a cached copy is never stale. Share
 // images, icons and fonts change rarely enough to be treated the same way.

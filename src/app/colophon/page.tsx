@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { IDENTITY } from '@/data/career';
 import { SITE_URL, breadcrumb } from '@/lib/seo';
+import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
+import styles from './colophon.module.css';
 
 export const metadata: Metadata = {
   title: 'Colophon',
   description:
-    "How Sagar Budhathoki's portfolio is built: Next.js 15 static export on GitHub Pages, React Three Fiber 3D scenes, an xterm.js terminal, no backend at all.",
+    "How Sagar Budhathoki's portfolio is built: Next.js 15 static export on GitHub Pages, a working model of his platform with real round trips to three AWS regions, a Three.js scene, an xterm.js terminal, no backend at all.",
   alternates: { canonical: '/colophon/' },
 };
 
@@ -17,184 +18,275 @@ const BREADCRUMB_JSON_LD = breadcrumb([
   { name: 'Colophon', url: `${SITE_URL}/colophon/` },
 ]);
 
-function TopNav() {
+function A({ href, children }: { href: string; children: ReactNode }) {
+  const external = href.startsWith('http');
+  if (external) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={styles.link}>
+        {children}
+      </a>
+    );
+  }
   return (
-    <header className="border-b border-slate-800/80">
-      <nav className="mx-auto flex max-w-3xl flex-wrap items-baseline gap-x-5 gap-y-2 px-6 py-4 font-mono text-xs tracking-wide">
-        <Link href="/" className="text-slate-100 transition-colors hover:text-cyan-300">
-          sagar budhathoki
-        </Link>
-        <span aria-hidden className="text-slate-700">·</span>
-        <Link href="/work" className="text-slate-400 transition-colors hover:text-cyan-300">
-          /work
-        </Link>
-        <Link href="/writing/redis-keys-outage" className="text-slate-400 transition-colors hover:text-cyan-300">
-          /writing
-        </Link>
-        <Link href="/colophon" className="text-cyan-300">/colophon</Link>
-        <Link href="/terminal" className="text-slate-400 transition-colors hover:text-cyan-300">
-          /terminal
-        </Link>
-      </nav>
-    </header>
+    <Link href={href} className={styles.link}>
+      {children}
+    </Link>
   );
 }
 
-function SiteFooter() {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <footer className="mt-16 border-t border-slate-800/80">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-baseline gap-x-5 gap-y-2 px-6 py-6 font-mono text-xs">
-        <a
-          href={IDENTITY.links.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-slate-400 transition-colors hover:text-cyan-300"
-        >
-          GitHub
-        </a>
-        <a
-          href={IDENTITY.links.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-slate-400 transition-colors hover:text-cyan-300"
-        >
-          LinkedIn
-        </a>
-        <a
-          href={IDENTITY.links.blog}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-slate-400 transition-colors hover:text-cyan-300"
-        >
-          Blog
-        </a>
-        <a href={`mailto:${IDENTITY.email}`} className="text-slate-400 transition-colors hover:text-cyan-300">
-          Email
-        </a>
-        <span className="ml-auto text-slate-600">sagarbudhathoki.com</span>
-      </div>
-    </footer>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-10">
-      <h2 className="font-mono text-xs uppercase tracking-[0.3em] text-cyan-300">{title}</h2>
-      <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-slate-300">{children}</div>
+    <section aria-labelledby={id}>
+      <SectionTitle id={id}>{title}</SectionTitle>
+      <div className={styles.prose}>{children}</div>
     </section>
   );
 }
 
+// Everything below is checked against the repository, not remembered. If a
+// paragraph stops being true, fix the paragraph or the code, not the reader.
 export default function ColophonPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300">
+    <PageShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_JSON_LD) }}
       />
-      <TopNav />
 
-      <main className="mx-auto max-w-3xl px-6 py-12">
-        <h1 className="font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-          Colophon
-        </h1>
-        <p className="mt-4 text-sm leading-relaxed text-slate-400">
-          How this site works under the hood. Short version: static files, one data file, and
-          deliberate decisions about what runs where.
+      <PageHeader
+        title="Colophon"
+        lede="How this site works under the hood. Short version: static files, one data file, and deliberate decisions about what runs where."
+      />
+
+      <Section id="hosting" title="Hosting">
+        <p>
+          Next.js 15 with the App Router and <code>output: &apos;export&apos;</code>. The build
+          emits plain HTML, CSS and JS, and GitHub Pages serves it. There is no server runtime:
+          nothing executes at request time, no SSR, no backend, no database. React 19, TypeScript,
+          Tailwind CSS 4.
         </p>
+        <p>
+          The deploy is one GitHub Actions workflow: build the export, run the Playwright smoke
+          tests against it on a desktop viewport and a Pixel 7 descriptor (the same files Pages
+          will serve, not a dev server), and publish the <code>out/</code> folder. If the tests
+          fail, nothing ships.
+        </p>
+      </Section>
 
-        <Section title="Hosting">
-          <p>
-            Next.js 15 with the App Router and <code className="font-mono text-cyan-200">output: &apos;export&apos;</code>.
-            The build emits plain HTML, CSS and JS, and GitHub Pages serves it. There is no
-            server runtime: nothing executes at request time, no SSR, no backend, no database.
-            React 19, TypeScript, Tailwind CSS 4. The deploy pipeline is the whole story: next
-            build, git push, Pages publishes.
-          </p>
-        </Section>
+      <Section id="home" title="The home page">
+        <p>
+          The front door is a working model of the platform I run: two application regions,
+          Stockholm in production and Dublin on standby, plus a watcher region in Frankfurt where
+          the pager lives. The controls break it the way the real thing is built to fail: kill a
+          task, run <code>KEYS *</code> on Redis, fail the database writer, triple the traffic,
+          lose a region. It is a model, not a simulator. Pure state plus a tick, minutes compressed
+          into seconds, and a log that says what happened in plain sentences.
+        </p>
+        <p>
+          The round trips are the one real number in it. Your browser measures the latency to each
+          of the three AWS regions against the public, unauthenticated DynamoDB health endpoint
+          (<code>dynamodb.&lt;region&gt;.amazonaws.com/ping</code>). One warm-up request pays for
+          DNS and the TLS handshake and is thrown away, then the smallest of three samples is taken
+          as the figure. The same trick the cloud ping pages use.
+        </p>
+        <p>
+          Below it, the same regions on a map. The land is Natural Earth&apos;s 110m coastlines
+          (public domain), flattened once by a one-off script into a single equirectangular SVG
+          path and committed as data, so there is no map library. The day and night line is
+          computed for the current minute from the sun&apos;s position. Where you are comes from
+          your browser&apos;s IANA time zone and nothing else: no geolocation prompt, no IP lookup.
+          A time zone places you to within a country or so, which is all the map claims.
+        </p>
+      </Section>
 
-        <Section title="The 3D experience">
-          <p>
-            The home page is five React Three Fiber scenes (hero, avatar, journey, data center,
-            skills hall) built on three.js with drei helpers and @react-three/postprocessing. A
-            perf-tier hook classifies the device eagerly, before the first frame: narrow viewport
-            plus coarse pointer reads as a phone, and hardwareConcurrency / deviceMemory hints
-            demote constrained machines when the browser reports them.
-          </p>
-          <p>
-            Low tier (phones): exactly one WebGL canvas mounted at a time, scenes unmount on
-            navigation, device pixel ratio capped at 1, postprocessing (bloom, SMAA, the whole
-            composer) skipped, particle counts cut, autorotate off. High tier: visited scenes stay
-            mounted so switching back is instant, DPR up to 1.75, the full effect chain.
-            prefers-reduced-motion is respected on both tiers, and a context guard rebuilds the
-            canvas when iOS Safari evicts the WebGL context instead of leaving a black rectangle.
-          </p>
-        </Section>
+      <Section id="theme" title="Day and night">
+        <p>
+          The site is light by day and dark by night, by the sun where you are, with civil
+          twilight (the sun six degrees below the horizon) as the threshold. A small inline script
+          in the head makes a first guess from your local hour before the first paint so there is
+          no flash, the sun calculation corrects it once the page knows roughly where you are, and
+          it re-checks every five minutes. The toggle in the header overrides all of that; the
+          choice is kept in localStorage, and the footer offers a way back to following the sun.
+        </p>
+      </Section>
 
-        <Section title="The terminal">
-          <p>
-            <Link
-              href="/terminal"
-              className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-            >
-              /terminal
-            </Link>{' '}
-            is xterm.js wired to a real command registry: help, ls, cat, deploy, incident, uptime
-            and the rest are plain functions that return ANSI-colored output. Output stays
-            printable ASCII plus ANSI escapes, because fancy block glyphs fall out of the
-            monospace font and garble banners.
-          </p>
-        </Section>
+      <Section id="type" title="Type">
+        <p>
+          One family carries the site: Archivo, through its variable width axis. Wide for the
+          headline, normal for text, narrow for the map labels and the small keys in the left
+          column. IBM Plex Mono is reserved for code, commands and measured values. Both are loaded
+          through next/font, which fetches them at build time and serves them from this origin, so
+          reading a page sends no request to Google.
+        </p>
+      </Section>
 
-        <Section title="Data">
-          <p>
-            Every career fact on the site lives in one file,{' '}
-            <code className="font-mono text-cyan-200">src/data/career.ts</code>: identity, war
-            stories, projects, milestones, skills. The 3D scenes, the plain-text{' '}
-            <Link
-              href="/work"
-              className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-            >
-              /work
-            </Link>{' '}
-            page, and the{' '}
-            <Link
-              href="/writing/redis-keys-outage"
-              className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-            >
-              outage writeup
-            </Link>{' '}
-            all render from it, so a fact never has to be maintained in two places.
-          </p>
-        </Section>
+      <Section id="three-d" title="The 3D scene">
+        <p>
+          The previous front door now lives at <A href="/3d">/3d</A>: five React Three Fiber
+          scenes (hero, avatar, journey, data center, skills hall) built on three.js with drei
+          helpers and @react-three/postprocessing. A perf-tier hook classifies the device eagerly,
+          before the first frame: narrow viewport plus coarse pointer reads as a phone, and
+          hardwareConcurrency / deviceMemory hints demote constrained machines when the browser
+          reports them.
+        </p>
+        <p>
+          Low tier (phones): exactly one WebGL canvas mounted at a time, scenes unmount on
+          navigation, device pixel ratio capped at 1, postprocessing (bloom, SMAA, the whole
+          composer) skipped, particle counts cut, autorotate off. High tier: visited scenes stay
+          mounted so switching back is instant, DPR up to 1.75, the full effect chain.
+          prefers-reduced-motion is respected on both tiers, and a context guard rebuilds the
+          canvas when iOS Safari evicts the WebGL context instead of leaving a black rectangle.
+        </p>
+      </Section>
 
-        <Section title="Privacy and honest metrics">
-          <p>
-            No backend means nothing to log you into. The only analytics is GoatCounter, a
-            privacy-light page counter: no cookies, no PII. Every number on the site is either
-            measured (session uptime counts from your page load, the only honest uptime a static
-            site has) or clearly labeled parody.
-          </p>
-        </Section>
+      <Section id="terminal" title="The terminal">
+        <p>
+          <A href="/terminal">/terminal</A> is xterm.js wired to a real command registry: help,
+          ls, cat, deploy, incident, uptime and the rest are plain functions that return
+          ANSI-colored output. Output stays printable ASCII plus ANSI escapes, because fancy block
+          glyphs fall out of the monospace font and garble banners. <code>ask</code> answers
+          questions about my work from the career data with a deterministic matcher: no model, no
+          network.
+        </p>
+      </Section>
 
-        <Section title="Source">
-          <p>
-            The whole site, including this page, is open source:{' '}
-            <a
-              href="https://github.com/sbmagar13/brain-portfolio"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-            >
-              github.com/sbmagar13/brain-portfolio
-            </a>
-            .
-          </p>
-        </Section>
-      </main>
+      <Section id="vim" title="Vim">
+        <p>
+          Every page answers to vim keys, and <A href="/vim">/vim</A> is a trainer: ten levels of
+          real Vim in the browser, with a translator that narrates each keystroke.
+        </p>
+        <ul className={styles.rows}>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <kbd>j</kbd> <kbd>k</kbd>
+            </span>
+            <div>Scroll down and up. <kbd>d</kbd> and <kbd>u</kbd> move half a page.</div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <kbd>gg</kbd> <kbd>G</kbd>
+            </span>
+            <div>Top and bottom of the page.</div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <kbd>f</kbd>
+            </span>
+            <div>Link hints. Type the label to follow one.</div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <kbd>:</kbd>
+            </span>
+            <div>
+              A command line. <code>:blog</code>, <code>:work</code>, <code>:play</code>,{' '}
+              <code>:tools</code>, <code>:vim</code>, <code>:terminal</code>, <code>:resume</code>,{' '}
+              <code>:q</code>.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <kbd>?</kbd>
+            </span>
+            <div>The help overlay, with everything above.</div>
+          </li>
+        </ul>
+      </Section>
 
-      <SiteFooter />
-    </div>
+      <Section id="play" title="Play and tools">
+        <p>
+          <A href="/play">/play</A> is a small arcade for anyone who lands here, not only people
+          hiring. Each game is a few hundred lines of plain React with its logic kept pure and
+          separate from the drawing, so a round can be replayed in a test. The daily puzzles are
+          seeded from the date in your own time zone, so everyone gets the same one and nothing
+          is fetched to decide it. A challenge link carries the day and a score in the address,
+          so a friend opens the exact same puzzle with your number to beat and no server ever
+          hears about either of you. Scores stay in your browser&rsquo;s local storage. The drum
+          machine synthesises every sound with the Web Audio API, so there are no samples to
+          download, and Ping&rsquo;s last round reuses the round trips the home page already
+          measured from your browser.
+        </p>
+        <p>
+          <A href="/tools">/tools</A> holds the utilities I keep reaching for: a cron explainer,
+          chmod, CIDR, timestamps, base64 and a JWT decoder. All of them run on the page; nothing
+          you paste is sent anywhere.
+        </p>
+        <p>
+          There are stamps to collect across the site, twenty-eight at the last count, listed at the
+          bottom of <A href="/play#stamps">/play</A>. Some are for playing well, some for doing
+          something you were not supposed to. The terminal calls them achievements; it is the same
+          list. They live in your browser&rsquo;s local storage and nowhere else, so I will never
+          know which ones you found, which is a shame.
+        </p>
+      </Section>
+
+      <Section id="learn" title="Learn">
+        <p>
+          <A href="/learn">/learn</A> is a field guide in four pages. The first one is timed from
+          your own browser: the Navigation Timing numbers it recorded while loading the page,
+          drawn as a waterfall, with the handshake arithmetic explained next to the real values.
+          The latency ladder draws the round trips this site measured from you onto the same
+          scale as a CPU cache hit. The nines page does the availability arithmetic in front of
+          you. The glossary is plain data, rendered in full so every term has its own address.
+          Every number on those pages names its source in a quiet line; the daily fact does the
+          same, from a bank of a few dozen checked against primary sources.
+        </p>
+      </Section>
+
+      <Section id="finding" title="One key, one map, one page">
+        <p>
+          Cmd K (Ctrl K elsewhere), or the search button in the header, opens a palette that
+          finds anything on the site: pages, games, tools, every glossary term, every port and
+          status code, the true things and the posts. The index behind it is one JSON file
+          written at build time from the same registries the pages render from, fetched the
+          first time the palette opens and never before, so no page pays for it. Typing 137
+          gets you the exit code, 6379 the port, teapot the status, and a path like /play goes
+          where it says.
+        </p>
+        <p>
+          <A href="/map">/map</A> is a floor plan of every room here. The rooms you have been in
+          are inked, from a list your own browser keeps; it also shows what this site remembers
+          about you (a few dozen local storage keys at most) and has a button that forgets all
+          of it. <A href="/cheatsheet">/cheatsheet</A> is one printable page of the numbers an
+          operator looks up every week, built from the same data modules as the tools and the
+          field guide so nothing on it was typed twice.
+        </p>
+      </Section>
+
+      <Section id="data" title="Data">
+        <p>
+          Every career fact on the site lives in one file, <code>src/data/career.ts</code>:
+          identity, war stories, projects, milestones, skills. The field notes on the home page,
+          the 3D scenes, the <A href="/work">/work</A> page, the <A href="/resume">resume</A>, the
+          terminal&apos;s <code>ask</code> command, and the{' '}
+          <A href="/writing/redis-keys-outage">outage writeup</A> all render from it, so a fact
+          never has to be maintained in two places.
+        </p>
+        <p>
+          Posts under <A href="/blog">/blog</A> are Markdown files in the repository, rendered at
+          build time with remark and rehype. Code blocks are highlighted by Shiki during the build,
+          so no highlighter ships to the browser.
+        </p>
+      </Section>
+
+      <Section id="privacy" title="Privacy and honest metrics">
+        <p>
+          No backend means nothing to log you into and nothing of yours to keep. The only
+          analytics is GoatCounter, a privacy-light page counter: no cookies, no personal data. The
+          only other requests that leave a page are the round-trip measurements to AWS, and they
+          carry nothing about you. Every number on the site is either measured in your browser
+          (the round trips, the terminal&apos;s session uptime counting from your page load, the
+          only honest uptime a static site has) or part of a model that says so.
+        </p>
+      </Section>
+
+      <Section id="source" title="Source">
+        <p>
+          The whole site, including this page, is open source:{' '}
+          <A href="https://github.com/sbmagar13/brain-portfolio">github.com/sbmagar13/brain-portfolio</A>
+          .
+        </p>
+      </Section>
+    </PageShell>
   );
 }

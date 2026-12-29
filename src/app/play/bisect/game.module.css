@@ -1,0 +1,364 @@
+/* Bisect. One horizontal track of commits: known good filled in ink on the
+   left, known bad in the soft signal tint on the right with a signal edge,
+   the unknown range on paper in between. The one accent is the signal:
+   the bad edge, the picked commit, the word "bad" in the log. */
+
+.wrap {
+  max-width: 100%;
+}
+
+.head {
+  margin: 0 0 0.75rem;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+/* The picked commit, large, above the track. */
+.pickRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.65rem;
+  min-height: 3rem;
+  margin: 0 0 0.6rem;
+}
+
+.pickWord {
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+}
+
+.pickNum {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 2.75rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  min-width: 3ch;
+}
+
+.pickNumLive {
+  color: var(--signal);
+}
+
+.trackWrap {
+  position: relative;
+}
+
+/* The track takes pointer input; the shared board gives it the frame and
+   touch-action none. */
+.track {
+  height: 3.5rem;
+  cursor: pointer;
+}
+
+.track[aria-disabled='true'] {
+  cursor: default;
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 7px;
+  background: var(--rule);
+}
+
+.goodFill,
+.badFill {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.goodFill {
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+.badFill {
+  background: var(--signal-soft);
+  transform-origin: right center;
+}
+
+/* The first known bad commit: a signal edge on the left of the bad fill. */
+.edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.edgeLine {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--signal);
+}
+
+/* Found: the edge pulses outward once and settles. */
+.edgeLine::after {
+  content: '';
+  position: absolute;
+  inset: 0 -7px;
+  background: var(--signal);
+  opacity: 0;
+}
+
+.found .edgeLine::after {
+  animation: pulse 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 1;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.55;
+    transform: scaleX(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* The picked commit: a signal hairline with a knob in the middle. */
+.marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--signal);
+  will-change: transform;
+}
+
+.markerGlide {
+  transition: transform 0.12s ease;
+}
+
+.knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--signal);
+  border-radius: 50%;
+  background: var(--paper);
+  transition: transform 0.12s ease;
+}
+
+.dragging .knob {
+  transform: scale(1.2);
+}
+
+/* Boundary labels under the track, sliding with their edges. */
+.labels {
+  position: relative;
+  overflow: hidden;
+  height: 1.35rem;
+  margin-top: 0.4rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.35rem;
+  color: var(--ink-2);
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  will-change: transform;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.2s ease;
+}
+
+.labelBad {
+  color: var(--signal);
+}
+
+.labelMid {
+  color: var(--ink-3);
+}
+
+.hidden {
+  opacity: 0;
+}
+
+/* Test button and the three dot progress. */
+.testBtn {
+  min-width: 12rem;
+  justify-content: center;
+}
+
+.testBtn:disabled {
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--ink-3);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-left: 0.1rem;
+}
+
+.dots > i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.25;
+  animation: dot 0.9s ease-in-out infinite;
+}
+
+.dots > i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dots > i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* The log of tests, newest first, like a terminal. */
+.log {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.logLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  align-items: baseline;
+  animation: settle 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.logNo {
+  flex: 0 0 3ch;
+  text-align: right;
+  color: var(--ink-3);
+}
+
+.logCommit {
+  flex: 0 0 10ch;
+}
+
+.logHash {
+  flex: 0 0 7ch;
+  color: var(--ink-2);
+}
+
+.logVerdict {
+  flex: 0 0 4ch;
+}
+
+.logVerdict[data-bad] {
+  color: var(--signal);
+}
+
+.logMsg {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Narrow: drop the word "commit", let the message wrap under the line. */
+@media (max-width: 479px) {
+  .logCommitWord {
+    display: none;
+  }
+
+  .logCommit {
+    flex-basis: 3ch;
+  }
+
+  .logMsg {
+    flex-basis: 100%;
+    padding-left: calc(3ch + 0.9rem);
+    white-space: normal;
+  }
+}
+
+.empty {
+  margin: 1.1rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  max-width: 56ch;
+}
+
+.code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+/* Reduced motion: nothing slides or pulses. */
+.still .goodFill,
+.still .badFill,
+.still .edge,
+.still .marker,
+.still .knob,
+.still .label,
+.still .logLine,
+.still .dots > i,
+.still .edgeLine::after {
+  transition: none;
+  animation: none;
+}
+
+.still .dots > i {
+  opacity: 0.7;
+}

@@ -1,0 +1,79 @@
+/* /colophon: a reading page. Prose in the measure, sections by whitespace. */
+
+.prose {
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.prose p {
+  margin: 0;
+}
+
+.prose p + p {
+  margin-top: 1em;
+}
+
+.prose code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  color: var(--ink);
+  background: var(--land);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.05em 0.35em;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+/* The list of things that read from career.ts, and the vim keys. */
+.rows {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 62ch;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  column-gap: 1.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.key {
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-variation-settings: 'wdth' 90;
+}
+
+.key kbd {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.row > div {
+  color: var(--ink-2);
+}
+
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns: 1fr;
+    row-gap: 0.15rem;
+  }
+}

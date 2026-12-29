@@ -1,0 +1,173 @@
+/* /work: everything is a row. Same grid, rules and inks as the home page's
+   field notes, so the two pages read as one document. */
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  column-gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* War stories carry "2023 to present" in the left column. */
+.rowsWide .row {
+  grid-template-columns: 7.5rem 1fr;
+}
+
+.rowTight {
+  padding: 0.9rem 0;
+}
+
+.key {
+  padding-top: 0.2rem;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-variation-settings: 'wdth' 90;
+}
+
+.rowTight .key {
+  padding-top: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  margin: 0.2rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.body {
+  margin: 0.5rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+}
+
+.metrics dt,
+.metrics dd {
+  display: inline;
+  margin: 0;
+}
+
+.metrics dt {
+  color: var(--ink-3);
+}
+
+.metrics dt::after {
+  content: ' ';
+}
+
+.metrics dd {
+  color: var(--ink-2);
+}
+
+.meta {
+  margin: 0.6rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+.rowLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.headerNote {
+  margin: 1rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+/* Skills: one paragraph per category, the owned-in-production ones in full ink. */
+.skills {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.skillOwn {
+  color: var(--ink);
+}
+
+.years {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.contactValue {
+  font-size: 1rem;
+}
+
+/* Product Hunt badge: the vendor ships a light and a dark image, so show the
+   one that matches the theme. */
+.badgeDay,
+.badgeNight {
+  display: block;
+  margin-top: 1rem;
+  height: auto;
+}
+
+.badgeNight {
+  display: none;
+}
+
+:global(html[data-theme='night']) .badgeDay {
+  display: none;
+}
+
+:global(html[data-theme='night']) .badgeNight {
+  display: block;
+}
+
+@media (max-width: 639px) {
+  .row,
+  .rowsWide .row {
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+  }
+  .key {
+    padding-top: 0;
+    font-size: 0.875rem;
+  }
+}

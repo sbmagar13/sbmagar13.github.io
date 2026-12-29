@@ -1,0 +1,366 @@
+/* This page, timed: a waterfall of the visitor's own navigation, a sticky
+   strip that follows the reader, and the section notes. All on the page
+   tokens; the one accent is the phase being read about. */
+
+.figure {
+  padding-bottom: 1.2rem;
+}
+
+.figureTitle {
+  margin: 0 0 0.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Four facts about the load, above the rows. */
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.1rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.facts dt {
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.hint {
+  margin: 0 0 1rem;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Long tokens such as an API name must wrap on a phone. */
+.figure code,
+.step code {
+  overflow-wrap: anywhere;
+}
+
+/* The waterfall: label, track, value per row, on one shared axis. */
+.chart {
+  margin: 0.25rem 0 0;
+}
+
+.rows {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr) 5.25rem;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 1.5rem;
+}
+
+.rowLabel {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+a.rowLabel {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+
+a.rowLabel:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+.rowActive .rowLabel {
+  color: var(--ink);
+}
+
+.track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--land);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--ink);
+  transform-origin: left center;
+  animation: grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.rowActive .bar {
+  background: var(--signal);
+}
+
+/* A moment rather than a span: first paint, script awake. */
+.tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink-2);
+}
+
+.rowValue {
+  font-size: 0.875rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rowMuted {
+  color: var(--ink-3);
+}
+
+/* The axis under the tracks, aligned to the track column. */
+.axisRow {
+  margin-top: 0.45rem;
+  min-height: 1.1rem;
+}
+
+.axisTrack {
+  position: relative;
+  height: 1.1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.axisTick {
+  position: absolute;
+  top: 0.15rem;
+  transform: translateX(-50%);
+  color: var(--ink-3);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.axisTick[data-edge='start'] {
+  transform: none;
+}
+
+.axisTick[data-edge='end'] {
+  transform: translateX(-100%);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Measure again. */
+.again {
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.againRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.hintInline {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  max-width: 40ch;
+}
+
+.againChart {
+  margin-top: 1rem;
+}
+
+.againTitle {
+  margin: 0 0 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.status {
+  margin: 0.9rem 0 0;
+  max-width: 62ch;
+  min-height: 1.5rem;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* The step-through: a strip that sticks while the sections scroll. */
+.steps {
+  position: relative;
+}
+
+.strip {
+  display: none;
+}
+
+.stripBar {
+  display: flex;
+  gap: 1px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--land);
+  overflow: hidden;
+}
+
+.seg {
+  flex: 0 0 auto;
+  min-width: 2px;
+  background: var(--ink);
+}
+
+.segActive {
+  background: var(--signal);
+}
+
+.stripText {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.4rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.stripValues {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripValues li {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.step {
+  scroll-margin-top: 1rem;
+}
+
+.headValue {
+  margin-left: 0.6rem;
+  font-size: 0.8em;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.stepActive .headValue {
+  color: var(--signal);
+}
+
+.note {
+  margin: 0.9rem 0 0;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* The closing list. */
+.needle {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.needle li {
+  margin: 0 0 0.85rem;
+}
+
+.needle li strong {
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .strip {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 0 1rem;
+    padding: 0.7rem 0 0.6rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .step {
+    scroll-margin-top: 4rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label value'
+      'track track';
+    gap: 0.2rem 0.75rem;
+  }
+
+  .rowLabel {
+    grid-area: label;
+  }
+
+  .track {
+    grid-area: track;
+  }
+
+  .rowValue {
+    grid-area: value;
+  }
+
+  .axisRow {
+    grid-template-areas: 'track track';
+  }
+
+  .axisRow > span:first-child,
+  .axisRow > span:last-child {
+    display: none;
+  }
+
+  .axisTick:not([data-edge]) {
+    display: none;
+  }
+
+  .headValue {
+    display: block;
+    margin: 0.25rem 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}

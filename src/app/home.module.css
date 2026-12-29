@@ -1,0 +1,308 @@
+/* Home page. One instrument (the atlas), then type.
+   Left aligned throughout; the text column is narrower than the map. */
+
+.page {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variation-settings: 'wdth' 100;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (min-width: 640px) {
+  .wrap {
+    padding: 0 32px;
+  }
+}
+
+/* ---- hero --------------------------------------------------------------- */
+
+.hero {
+  padding-top: clamp(2rem, 5vw, 3.25rem);
+}
+
+.h1 {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  font-weight: 600;
+  font-variation-settings: 'wdth' 112;
+  line-height: 1;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 1.1rem 0 0;
+  max-width: 58ch;
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.atlas {
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+/* ---- sections ----------------------------------------------------------- */
+
+.section {
+  margin-top: clamp(4rem, 9vw, 7rem);
+}
+
+.h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 106;
+  letter-spacing: -0.012em;
+}
+
+.sectionLede {
+  margin: -0.5rem 0 1.5rem;
+  color: var(--ink-2);
+  font-size: 1rem;
+}
+
+.sectionFoot {
+  margin: 1.5rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.prose {
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.prose p {
+  margin: 0;
+}
+
+.prose p + p {
+  margin-top: 1em;
+}
+
+.inlineLink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+}
+
+.inlineLink:hover {
+  text-decoration-color: var(--signal);
+}
+
+/* ---- field notes -------------------------------------------------------- */
+
+.notes {
+  margin: 0;
+  padding: 0;
+  max-width: 780px;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.note {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  column-gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.noteYear {
+  padding-top: 0.25rem;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-variation-settings: 'wdth' 90;
+}
+
+.noteTitle {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.noteBody {
+  margin: 0.5rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.note .inlineLink {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 639px) {
+  .note {
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+  }
+  .noteYear {
+    padding-top: 0;
+    font-size: 0.875rem;
+  }
+}
+
+/* the 19-minute strip */
+
+.strip {
+  margin: 1rem 0 0;
+  max-width: 420px;
+}
+
+.stripSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stripLine {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.tick {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.tickEnd {
+  stroke: var(--signal);
+  stroke-width: 1.5;
+}
+
+.stripCaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-variation-settings: 'wdth' 90;
+}
+
+.stripCaption span:first-child,
+.stripCaption span:last-child {
+  color: var(--ink-2);
+}
+
+/* ---- lab ---------------------------------------------------------------- */
+
+.lab {
+  margin: 0;
+  padding: 0;
+  max-width: 780px;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.labItem {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  column-gap: 1.5rem;
+  align-items: baseline;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.labTitle {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.labTitle:hover {
+  text-decoration-color: var(--signal);
+}
+
+.labBody {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 639px) {
+  .labItem {
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+  }
+}
+
+/* ---- writing ------------------------------------------------------------ */
+
+.posts {
+  margin: 0;
+  padding: 0;
+  max-width: 780px;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.post {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  column-gap: 1.5rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.postDate {
+  padding-top: 0.15rem;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-variation-settings: 'wdth' 90;
+  white-space: nowrap;
+}
+
+.postTitle {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.postTitle:hover {
+  text-decoration-color: var(--signal);
+}
+
+.postExcerpt {
+  margin: 0.3rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 639px) {
+  .post {
+    grid-template-columns: 1fr;
+    row-gap: 0.2rem;
+  }
+  .postDate {
+    padding-top: 0;
+    font-size: 0.875rem;
+  }
+}

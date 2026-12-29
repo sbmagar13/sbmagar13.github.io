@@ -1,13 +1,14 @@
 'use client';
 
-// Attract mode: the engine plays itself on a loop — the ciw → j → . rename
-// workflow from the blog series — with the translator narrating each command.
+// Attract mode: the engine plays itself on a loop (the ciw, j, . rename
+// workflow from the blog series) with the translator narrating each command.
 // Pauses when the tab is hidden; renders the final state statically when the
 // visitor prefers reduced motion.
 
 import { useEffect, useRef, useState } from 'react';
 import { createState, processKey, type VimState } from '@/lib/vim/engine';
 import Buffer from './Buffer';
+import styles from './vim.module.css';
 
 const DEMO_LINES = ['foo = 1', 'foo = 2', 'foo = 3'];
 const SCRIPT: { key: string; wait: number }[] = [
@@ -71,12 +72,12 @@ export default function DemoReel() {
   return (
     <div
       data-testid="demo-reel"
-      className="overflow-hidden rounded-lg border border-slate-800 bg-[#0E1116]"
+      className={styles.frame}
       aria-label="Demo: Vim renaming three variables with the dot command"
     >
-      <div className="flex items-center gap-2 border-b border-slate-800/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-slate-500">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" aria-hidden />
-        {reduced ? 'demo (static)' : 'live demo — the dot command'}
+      <div className={styles.reelHead}>
+        {reduced ? null : <span className={styles.liveDot} aria-hidden />}
+        {reduced ? 'Demo (static)' : 'Live demo, the dot command'}
       </div>
       <Buffer
         state={state}

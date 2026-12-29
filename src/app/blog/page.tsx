@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { getAllBlogPosts, getAllTags } from '@/lib/blog';
 import { IDENTITY } from '@/data/career';
 import { SITE_URL, PERSON_ID, breadcrumb } from '@/lib/seo';
-import BlogNav from './BlogNav';
-import PostCard from './PostCard';
+import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
+import { PostList, formatDate, linkClass, postMeta } from './PostCard';
 
 const TITLE = 'Blog';
 const DESCRIPTION =
@@ -35,7 +35,7 @@ export default function BlogIndexPage() {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     '@id': `${SITE_URL}/blog/#blog`,
-    name: 'Sagar Budhathoki — Blog',
+    name: 'Sagar Budhathoki, Blog',
     description: DESCRIPTION,
     url: `${SITE_URL}/blog/`,
     author: { '@id': PERSON_ID },
@@ -55,7 +55,7 @@ export default function BlogIndexPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300">
+    <PageShell current="writing" wide>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
@@ -64,89 +64,79 @@ export default function BlogIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <BlogNav />
 
-      <main className="mx-auto max-w-4xl px-6 py-12">
-        <header>
-          <h1 className="font-mono text-3xl font-semibold tracking-tight text-white">Blog</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400">{DESCRIPTION}</p>
-          <nav aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
+      <PageHeader title="Writing" lede={DESCRIPTION}>
+        <nav aria-label="Tags" id="tags" className="mt-5 max-w-[60ch] text-[0.9375rem]">
+          <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0">
             {tags.map(({ tag, count }) => (
-              <Link
-                key={tag}
-                href={`/blog/tags/${tag}/`}
-                className="rounded border border-slate-800 bg-slate-900/60 px-2.5 py-1 font-mono text-xs text-slate-400 transition-colors hover:border-cyan-300/40 hover:text-cyan-300"
-              >
-                {tag} <span className="text-slate-600">{count}</span>
+              <li key={tag} className="whitespace-nowrap">
+                <Link href={`/blog/tags/${tag}/`} className={linkClass}>
+                  {tag}
+                </Link>{' '}
+                <span className="text-ink-3">{count}</span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </PageHeader>
+
+      {featured ? (
+        <section
+          aria-label="Latest post"
+          className="grid gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start md:gap-10"
+        >
+          {featured.cover ? (
+            <Link href={`/blog/${featured.slug}/`} className="block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={featured.cover}
+                alt=""
+                width={1200}
+                height={630}
+                className="aspect-[1200/630] w-full border border-rule object-cover"
+              />
+            </Link>
+          ) : null}
+          <div className="min-w-0">
+            <p className="text-[0.9375rem] text-ink-3 [font-variation-settings:'wdth'_92]">
+              Latest, <time dateTime={featured.date}>{formatDate(featured.date)}</time>
+            </p>
+            <h2 className="mt-2 max-w-[22ch] text-[1.5rem] font-semibold leading-tight tracking-tight sm:text-[1.75rem]">
+              <Link href={`/blog/${featured.slug}/`} className={linkClass}>
+                {featured.title}
               </Link>
-            ))}
-          </nav>
-        </header>
+            </h2>
+            <p className="mt-3 max-w-[48ch] text-[1rem] leading-relaxed text-ink-2">
+              {featured.excerpt}
+            </p>
+            <p className="mt-3 text-sm text-ink-3">{postMeta(featured)}</p>
+          </div>
+        </section>
+      ) : null}
 
-        {featured ? (
-          <section aria-label="Latest post" className="mt-10">
-            <article className="group overflow-hidden rounded-lg border border-slate-800/80 bg-slate-900/40 transition-colors hover:border-slate-700">
-              {featured.cover ? (
-                <Link href={`/blog/${featured.slug}/`} className="block">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={featured.cover}
-                    alt=""
-                    width={1200}
-                    height={630}
-                    className="aspect-[1200/630] w-full object-cover"
-                  />
-                </Link>
-              ) : null}
-              <div className="p-6">
-                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-purple-300/80">
-                  latest
-                  {featured.series
-                    ? ` · ${featured.series}${featured.part ? ` · part ${featured.part}` : ''}`
-                    : ''}
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold text-slate-100">
-                  <Link
-                    href={`/blog/${featured.slug}/`}
-                    className="transition-colors group-hover:text-cyan-300"
-                  >
-                    {featured.title}
-                  </Link>
-                </h2>
-                <p className="mt-2 text-[15px] leading-relaxed text-slate-400">
-                  {featured.excerpt}
-                </p>
-                <p className="mt-3 font-mono text-xs text-slate-500">
-                  {featured.date} · {featured.readTime} · {featured.tags.join(' · ')}
-                </p>
-              </div>
-            </article>
-          </section>
-        ) : null}
+      {rest.length ? (
+        <section aria-labelledby="earlier-h">
+          <SectionTitle id="earlier-h">Earlier posts</SectionTitle>
+          <PostList posts={rest} />
+        </section>
+      ) : null}
 
-        {rest.length ? (
-          <section aria-label="All posts" className="mt-8 grid gap-6 sm:grid-cols-2">
-            {rest.map((post) => (
-              <PostCard key={post.slug} post={post} />
-            ))}
-          </section>
-        ) : null}
-
-        <footer className="mt-16 border-t border-slate-800/80 pt-6">
-          <p className="text-sm text-slate-500">
-            Older posts live on the previous blog:{' '}
-            <a
-              href={IDENTITY.links.blog}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-slate-400 underline decoration-slate-700 underline-offset-4 transition-colors hover:text-cyan-300"
-            >
-              blog.budhathokisagar.com.np
-            </a>
-            {' '}· <a href="/feed.xml" className="text-slate-400 underline decoration-slate-700 underline-offset-4 transition-colors hover:text-cyan-300">RSS feed</a>
-          </p>
-        </footer>
-      </main>
-    </div>
+      <p className="mt-10 max-w-[60ch] text-[0.9375rem] leading-relaxed text-ink-2">
+        Older posts live on the previous blog,{' '}
+        <a
+          href={IDENTITY.links.blog}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={linkClass}
+        >
+          blog.budhathokisagar.com.np
+        </a>
+        . There is also an{' '}
+        <a href="/feed.xml" className={linkClass}>
+          RSS feed
+        </a>
+        .
+      </p>
+    </PageShell>
   );
 }

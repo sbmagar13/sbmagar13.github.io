@@ -6,16 +6,27 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { unlockDiscovery } from '@/lib/discoveries';
 
 const ROUTES: Record<string, string> = {
   home: '/',
   h: '/',
   work: '/work',
   blog: '/blog',
+  play: '/play',
+  games: '/play',
+  tools: '/tools',
+  learn: '/learn',
+  guide: '/learn',
+  map: '/map',
+  cheat: '/cheatsheet',
+  cheatsheet: '/cheatsheet',
+  sheet: '/cheatsheet',
   vim: '/vim',
   dojo: '/vim',
   terminal: '/terminal',
   term: '/terminal',
+  '3d': '/3d',
   colophon: '/colophon',
   resume: '/resume',
   writing: '/writing/redis-keys-outage',
@@ -25,8 +36,8 @@ const HELP_ROWS: [string, string][] = [
   ['j / k', 'scroll down / up'],
   ['d / u', 'half page down / up'],
   ['gg / G', 'top / bottom of page'],
-  ['f', 'link hints — type the label to follow'],
-  [':', 'command line — :blog :work :vim :terminal :resume :q'],
+  ['f', 'link hints: type the label to follow'],
+  [':', 'command line: :blog :work :play :learn :tools :map :cheat :vim :terminal :resume :q'],
   ['?', 'toggle this help'],
   ['Esc', 'close'],
 ];
@@ -38,7 +49,13 @@ const EGGS: Record<string, string> = {
   'make coffee': 'brewing… ETA: never (static site) ☕',
   'set mouse=a': "E999: we don't do that here.",
   noh: 'ok. nothing was highlighted anyway.',
-  vimtutor: 'good instinct — run it in a real terminal. or try :vim here.',
+  vimtutor: 'good instinct. run it in a real terminal, or try :vim here.',
+  sudo: "E77: sudo won't help. it's a static site and you're a guest.",
+  ls: 'work  blog  play  tools  vim  terminal  resume  colophon',
+  'echo $USER': 'visitor',
+  tabnew: 'this site has one tab. it is enough.',
+  'help me': 'press ? for the keys. if the help you need is a break, try :play.',
+  'set paste': 'go on then. nothing here is editable, but the gesture is noted.',
 };
 
 const HINT_ALPHABET = 'asdfghjkl';
@@ -113,11 +130,13 @@ export default function VimSurf() {
     messageTimer.current = setTimeout(() => setMessage(''), ms);
   }, []);
 
-  // first-visit hint chip
+  // first-visit hint chip. Only where there is a keyboard to speak vim
+  // with: on touch devices the chip would just cover content.
   useEffect(() => {
     if (disabled) return;
     try {
-      if (!window.localStorage.getItem('vimsurf-hinted')) {
+      const hasKeyboard = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (hasKeyboard && !window.localStorage.getItem('vimsurf-hinted')) {
         setShowHintChip(true);
       }
     } catch {
@@ -134,6 +153,14 @@ export default function VimSurf() {
     }
   }, []);
 
+  // The chip is a hint, not a banner: it leaves on its own after a while so
+  // it never sits on top of the page's own content for long.
+  useEffect(() => {
+    if (!showHintChip) return;
+    const t = setTimeout(dismissHint, 10_000);
+    return () => clearTimeout(t);
+  }, [showHintChip, dismissHint]);
+
   const runCommand = useCallback(
     (raw: string) => {
       const command = raw.trim().replace(/^:/, '');
@@ -142,11 +169,17 @@ export default function VimSurf() {
       if (!command) return;
 
       if (command === 'q' || command === 'quit') {
+        unlockDiscovery('vim-escape');
         if (window.history.length > 1) window.history.back();
         else router.push('/');
         return;
       }
+      if (command === 'pwd') {
+        flash(window.location.pathname);
+        return;
+      }
       if (command === 'q!') {
+        unlockDiscovery('vim-escape');
         window.location.href =
           'https://www.google.com/search?q=how+do+i+exit+vim';
         return;
@@ -156,6 +189,7 @@ export default function VimSurf() {
         return;
       }
       if (command === 'wq' || command === 'x') {
+        unlockDiscovery('vim-escape');
         flash('written. goodbye.');
         setTimeout(() => {
           if (window.history.length > 1) window.history.back();
@@ -314,7 +348,7 @@ export default function VimSurf() {
               <span
                 key={h.label}
                 data-testid="vimsurf-hint"
-                className="fixed z-[60] rounded border border-yellow-600/80 bg-gradient-to-b from-yellow-100 to-yellow-300 px-1.5 py-0.5 font-mono text-[11px] font-bold text-yellow-950 shadow-lg"
+                className="print:hidden fixed z-[60] rounded border border-yellow-600/80 bg-gradient-to-b from-yellow-100 to-yellow-300 px-1.5 py-0.5 font-mono text-[11px] font-bold text-yellow-950 shadow-lg"
                 style={{ left: h.x, top: h.y }}
               >
                 <span className="opacity-40">{typedHint}</span>
@@ -330,23 +364,23 @@ export default function VimSurf() {
             dismissHint();
             setHelpOpen(true);
           }}
-          className="fixed bottom-4 right-4 z-50 rounded border border-slate-700 bg-slate-900/95 px-3 py-2 font-mono text-xs text-slate-400 shadow-lg transition-colors hover:border-cyan-300/40 hover:text-cyan-300"
+          className="print:hidden fixed bottom-4 right-4 z-50 rounded border border-rule bg-paper px-3 py-2 font-mono text-xs text-ink-2 transition-colors hover:border-ink hover:text-ink"
         >
-          psst — this site speaks vim. press <kbd className="text-cyan-300">?</kbd>
+          psst: this site speaks vim. press <kbd className="text-signal">?</kbd>
         </button>
       ) : null}
 
       {/* statusline message */}
       {message ? (
-        <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-800 bg-slate-900/95 px-4 py-2 font-mono text-xs text-rose-300">
+        <div className="print:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-rule bg-paper px-4 py-2 font-mono text-xs text-signal">
           {message}
         </div>
       ) : null}
 
       {/* command line */}
       {cmdOpen ? (
-        <div className="fixed bottom-0 left-0 right-0 z-50 flex items-center border-t border-slate-800 bg-slate-950/98 px-4 py-2 font-mono text-sm">
-          <span className="text-cyan-300">:</span>
+        <div className="print:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center border-t border-rule bg-paper px-4 py-2 font-mono text-sm">
+          <span className="text-signal">:</span>
           <input
             ref={inputRef}
             value={cmd}
@@ -362,47 +396,46 @@ export default function VimSurf() {
               setCmdOpen(false);
               setCmd('');
             }}
-            className="ml-1 flex-1 bg-transparent text-slate-100 outline-none"
+            className="ml-1 flex-1 bg-transparent text-ink outline-none"
             spellCheck={false}
             autoComplete="off"
             aria-label="Vim command line"
           />
-          <span className="text-slate-600">blog · work · vim · terminal · q</span>
+          <span className="text-ink-3">blog, work, play, tools, vim, terminal, q</span>
         </div>
       ) : null}
 
       {/* help overlay */}
       {helpOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6"
+          className="print:hidden fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-6"
           onClick={() => setHelpOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-lg border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+            className="w-full max-w-md rounded-md border border-rule bg-paper p-6 text-ink"
             onClick={(event) => event.stopPropagation()}
           >
-            <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan-300">
-              this site speaks vim
-            </p>
+            <p className="text-base font-semibold tracking-tight">This site speaks vim.</p>
             <table className="mt-4 w-full font-mono text-sm">
               <tbody>
                 {HELP_ROWS.map(([keys, description]) => (
                   <tr key={keys}>
                     <td className="py-1.5 pr-6 align-top">
-                      <kbd className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-cyan-200">
+                      <kbd className="rounded border border-rule bg-land px-1.5 py-0.5 text-ink">
                         {keys}
                       </kbd>
                     </td>
-                    <td className="py-1.5 text-slate-400">{description}</td>
+                    <td className="py-1.5 text-ink-2">{description}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-4 font-mono text-xs text-slate-500">
-              want to actually learn this? try the{' '}
-              <a href="/vim/" className="text-cyan-300 underline underline-offset-4">
-                vim dojo
+            <p className="mt-4 text-sm text-ink-3">
+              Want to actually learn this? Try the{' '}
+              <a href="/vim/" className="text-ink underline underline-offset-[3px] decoration-rule hover:decoration-signal">
+                Vim Dojo
               </a>
+              .
             </p>
           </div>
         </div>

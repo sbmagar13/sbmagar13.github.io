@@ -1,0 +1,217 @@
+/* Bytes. A paper board with hairline cells; the tiles are ink outlines
+   that fill in as they grow, and the one accent is a terabyte. Tiles are
+   absolutely positioned by transform so the same element slides from its
+   old cell to its new one. */
+
+.wrap {
+  max-width: 100%;
+}
+
+.board {
+  --gap: 0.5rem;
+  max-width: 24rem;
+  padding: var(--gap);
+  cursor: default;
+}
+
+.inner {
+  position: relative;
+}
+
+.cells {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: var(--gap);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+}
+
+.cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
+.tiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  height: calc((100% - 3 * var(--gap)) / 4);
+  transform: translate(calc(var(--c) * (100% + var(--gap))), calc(var(--r) * (100% + var(--gap))));
+  transition: transform 0.1s ease-out;
+  will-change: transform;
+}
+
+.ghost {
+  z-index: 0;
+}
+
+.merged {
+  z-index: 2;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--ink-2);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Longer labels step down so "512 GB" fits a 70px tile. */
+.tile[data-len='5'] .face {
+  font-size: 1rem;
+}
+
+.tile[data-len='6'] .face {
+  font-size: 0.875rem;
+}
+
+/* The fill ramp, tokens only: paper, grid, land, rule, then the inks, then
+   the signal. Both themes get darker (or brighter) against the paper. */
+.tile[data-v='1'] .face {
+  border-color: var(--ink-3);
+  color: var(--ink-2);
+}
+
+.tile[data-v='4'] .face {
+  background: var(--grid);
+}
+
+.tile[data-v='8'] .face {
+  background: var(--land);
+}
+
+.tile[data-v='16'] .face {
+  background: var(--land);
+  border-color: var(--ink);
+}
+
+.tile[data-v='32'] .face {
+  background: var(--rule);
+  border-color: var(--ink);
+}
+
+.tile[data-v='64'] .face {
+  background: var(--ink-3);
+  border-color: var(--ink-3);
+  color: var(--paper);
+}
+
+.tile[data-v='128'] .face {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+  color: var(--paper);
+}
+
+.tile[data-v='256'] .face,
+.tile[data-v='512'] .face {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.tile[data-tb] .face {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--paper);
+}
+
+/* A merged tile waits for the two that made it to arrive, then pops. */
+.merged .face {
+  animation: pop 0.18s 0.09s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* A new tile fades in once the slide has settled. */
+.fresh .face {
+  animation: appear 0.16s 0.1s ease-out both;
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* When the disk is full the board fades under a sheet of paper. */
+.veil {
+  position: absolute;
+  inset: calc(-1 * var(--gap));
+  z-index: 3;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.over .veil {
+  opacity: 0.55;
+}
+
+/* The terabyte card lets the tile land first. */
+.late {
+  animation-delay: 0.25s;
+  animation-fill-mode: both;
+}
+
+.still .tile {
+  transition: none;
+}
+
+.still .face,
+.still.late {
+  animation: none;
+}
+
+.still .veil {
+  transition: none;
+}
+
+/* The row of controls under the bar. */
+.controls {
+  margin-top: 1.1rem;
+}
+
+.key {
+  margin-left: 0.1rem;
+}

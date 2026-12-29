@@ -66,7 +66,7 @@ export const LEVELS: VimLevel[] = [
     par: 2,
     hint: 'G jumps to the last line. $ jumps to the end of it.',
     lesson:
-      'Big jumps first, small moves second. G$, gg0 — two keys put you anywhere a scrollbar would.',
+      'Big jumps first, small moves second. G$, gg0: two keys put you anywhere a scrollbar would.',
     parSolution: ['G', '$'],
   },
   {
@@ -99,11 +99,11 @@ export const LEVELS: VimLevel[] = [
     id: 'edit-ciq',
     title: 'Change inside quotes',
     instruction: 'Make the value say right instead of wrong.',
-    keys: 'c + i" · Esc',
+    keys: 'c + i", Esc',
     lines: ['name = "wrong"'],
     goalLines: ['name = "right"'],
     par: 9,
-    hint: 'ci" from ANYWHERE on the line — vim finds the quotes for you. Type the new value, then Esc.',
+    hint: 'ci" from anywhere on the line: vim finds the quotes for you. Type the new value, then Esc.',
     lesson:
       'ci" works from anywhere on the line. Vim finds the quotes so your eyes never have to.',
     parSolution: ['c', 'i', '"', 'r', 'i', 'g', 'h', 't', 'Escape'],
@@ -112,7 +112,7 @@ export const LEVELS: VimLevel[] = [
     id: 'edit-cib',
     title: 'Change inside parens',
     instruction: 'The function should receive newArg.',
-    keys: 'c + i( · Esc',
+    keys: 'c + i(, Esc',
     lines: ['call(oldArg)'],
     goalLines: ['call(newArg)'],
     par: 11,
@@ -138,11 +138,11 @@ export const LEVELS: VimLevel[] = [
     id: 'edit-dot',
     title: 'The rubber stamp',
     instruction: 'Rename every foo to bar. The dot repeats your last change.',
-    keys: 'ciw · . · j',
+    keys: 'ciw, ., j',
     lines: ['foo = 1', 'foo = 2', 'foo = 3'],
     goalLines: ['bar = 1', 'bar = 2', 'bar = 3'],
     par: 11,
-    hint: 'ciw bar Esc once. Then j . and again j . — find, stamp, find, stamp.',
+    hint: 'ciw bar Esc once. Then j . and again j . Find, stamp, find, stamp.',
     lesson:
       'The dot command replays your whole last change with one key. Stop performing edits; start stamping them.',
     parSolution: ['c', 'i', 'w', 'b', 'a', 'r', 'Escape', 'j', '.', 'j', '.'],
@@ -151,7 +151,7 @@ export const LEVELS: VimLevel[] = [
     id: 'golf-config',
     title: 'Golf: fix the config',
     instruction: 'Three fixes: replicas 3, fix "latst", drop the debug line. Par is tight.',
-    keys: 'everything · r · f',
+    keys: 'everything, r, f',
     lines: ['replicas: 1', 'image: "nginx:latst"', 'debug: true'],
     goalLines: ['replicas: 3', 'image: "nginx:latest"'],
     par: 12,
@@ -170,7 +170,7 @@ export const PLAYGROUND: Omit<VimLevel, 'par' | 'parSolution'> = {
     'No goal, no score. Break things. Watch the translator narrate every command you make.',
   keys: 'everything the dojo knows',
   lines: [
-    '# playground — edit me',
+    '# playground, edit me',
     '',
     'const answer = "change me with ci\\""',
     'function rename_me(keep_this) {',
@@ -181,7 +181,7 @@ export const PLAYGROUND: Omit<VimLevel, 'par' | 'parSolution'> = {
     'or delete three lines with 3dd',
     'the quick brown fox jumps over the lazy dog',
   ],
-  hint: 'Try: daw · ci" · 3dd · . · u — and watch the narration line.',
+  hint: 'Try daw, ci", 3dd, ., u, and watch the narration line.',
   lesson: '',
 };
 
@@ -263,7 +263,7 @@ export function dailyHoleFor(date: Date): { hole: DailyHole; dateKey: string } {
 // Rank names for the share card, by ⛳ count once all 10 levels are done.
 export function rankFor(completed: number, pars: number): string {
   if (completed < LEVELS.length) return `wandering (${completed}/${LEVELS.length})`;
-  if (pars >= 10) return 'Golf Pro — go touch grass';
+  if (pars >= 10) return 'Golf Pro. Go touch grass.';
   if (pars >= 8) return 'Motion Master';
   if (pars >= 4) return 'Text Surgeon';
   return ':wq apprentice';

@@ -1,44 +1,80 @@
 import Link from 'next/link';
+import type { ComponentProps } from 'react';
 import type { BlogPost } from '@/utils/blog';
 
-// A post card with the cover on top and a Vim-statusline-style meta strip on
-// the bottom — the same visual language as the cover images themselves.
-export default function PostCard({ post }: { post: BlogPost }) {
-  return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-slate-800/80 bg-slate-900/40 transition-colors hover:border-slate-700">
-      {post.cover ? (
-        <Link href={`/blog/${post.slug}/`} className="block">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={post.cover}
-            alt=""
-            width={1200}
-            height={630}
-            loading="lazy"
-            className="aspect-[1200/630] w-full object-cover"
-          />
-        </Link>
-      ) : null}
+// Frontmatter dates are plain YYYY-MM-DD strings. Format them in UTC so the
+// day never shifts with the build machine's time zone.
+const DATE = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-semibold leading-snug text-slate-100">
-          <Link
-            href={`/blog/${post.slug}/`}
-            className="transition-colors group-hover:text-cyan-300"
-          >
+export function formatDate(iso: string): string {
+  return DATE.format(new Date(iso));
+}
+
+// The house link: ink text, a hairline underline that turns to the signal
+// colour on hover. Shared by every blog page.
+export const linkClass =
+  'text-ink underline decoration-rule underline-offset-[3px] hover:decoration-signal';
+
+// "5 min read. Part 2 of "vim, plainly"" for the meta line under a title.
+export function postMeta(post: BlogPost): string {
+  const series =
+    post.series && post.part ? `. Part ${post.part} of “${post.series}”` : '';
+  return `${post.readTime} read${series}`;
+}
+
+// One post as a hairline row: the date in a left column, the title, excerpt
+// and reading time on the right. The same shape as the Writing section on
+// the home page; the columns collapse under 640px.
+export default function PostRow({
+  post,
+  compact = false,
+}: {
+  post: BlogPost;
+  compact?: boolean;
+}) {
+  return (
+    <li className="grid gap-x-6 gap-y-1 border-b border-rule py-5 sm:grid-cols-[6rem_1fr]">
+      <time
+        dateTime={post.date}
+        className="text-sm text-ink-3 [font-variation-settings:'wdth'_90] sm:pt-[0.15rem] sm:text-[0.9375rem]"
+      >
+        {formatDate(post.date)}
+      </time>
+      <div className="min-w-0">
+        <h3 className="text-[1.125rem] font-semibold leading-snug tracking-tight">
+          <Link href={`/blog/${post.slug}/`} className={linkClass}>
             {post.title}
           </Link>
         </h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">{post.excerpt}</p>
+        {compact ? null : (
+          <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] leading-normal text-ink-2">
+            {post.excerpt}
+          </p>
+        )}
+        <p className="mt-1.5 text-sm text-ink-3">{postMeta(post)}</p>
       </div>
+    </li>
+  );
+}
 
-      <div className="flex items-stretch border-t border-slate-800/80 bg-slate-900/80 font-mono text-[11px]">
-        <span className="flex items-center bg-cyan-300/90 px-3 font-bold uppercase tracking-wide text-slate-950">
-          {post.series && post.part ? `part ${post.part}` : 'post'}
-        </span>
-        <span className="flex items-center px-3 text-slate-500">{post.date}</span>
-        <span className="ml-auto flex items-center px-3 text-slate-500">{post.readTime}</span>
-      </div>
-    </article>
+// The list the rows sit in: a top hairline, no bullets, the home page's
+// measure. Extra props (aria-label, id) go straight onto the <ul>.
+export function PostList({
+  posts,
+  compact = false,
+  className = '',
+  ...rest
+}: { posts: BlogPost[]; compact?: boolean } & ComponentProps<'ul'>) {
+  return (
+    <ul className={`m-0 max-w-[780px] list-none border-t border-rule p-0 ${className}`} {...rest}>
+      {posts.map((post) => (
+        <PostRow key={post.slug} post={post} compact={compact} />
+      ))}
+    </ul>
   );
 }

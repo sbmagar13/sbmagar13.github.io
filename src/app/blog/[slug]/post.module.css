@@ -1,35 +1,73 @@
-/* Markdown body styling for blog posts, matching the site's slate/cyan
-   aesthetic (see /writing/redis-keys-outage for the hand-built reference). */
+/* Markdown body for blog posts. Everything reads from the tokens in
+   globals.css. The one exception is fenced code: Shiki's one-dark-pro
+   palette is dark-only, so those blocks keep the night surface in both
+   themes (the values are the night theme's --land and --rule). */
 
 .body {
-  font-size: 15px;
-  line-height: 1.75;
-  color: #cbd5e1; /* slate-300 */
+  max-width: 65ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.body > :first-child {
+  margin-top: 0;
+}
+
+/* ---- headings: sentence case, Archivo, the house weights ---------------- */
+
+.body h1,
+.body h2,
+.body h3,
+.body h4 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  scroll-margin-top: 5rem;
+}
+
+.body h1 {
+  margin-top: 3rem;
+  font-size: 1.5rem;
+  font-variation-settings: 'wdth' 106;
 }
 
 .body h2 {
-  margin-top: 2.5rem;
-  font-family: var(--font-geist-mono, ui-monospace, 'SF Mono', Menlo, monospace);
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #67e8f9; /* cyan-300 */
+  margin-top: 2.75rem;
+  font-size: 1.375rem;
+  font-variation-settings: 'wdth' 106;
 }
 
 .body h3 {
-  margin-top: 1.75rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #f1f5f9; /* slate-100 */
+  margin-top: 2rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
 }
 
+.body h4 {
+  margin-top: 1.5rem;
+  font-size: 1.0625rem;
+}
+
+.body h1 + p,
+.body h2 + p,
+.body h3 + p,
+.body h4 + p {
+  margin-top: 0.75rem;
+}
+
+/* ---- text --------------------------------------------------------------- */
+
 .body p {
-  margin-top: 1rem;
+  margin: 1rem 0 0;
 }
 
 .body ul,
 .body ol {
-  margin-top: 1rem;
+  margin: 1rem 0 0;
   padding-left: 1.5rem;
 }
 
@@ -45,154 +83,170 @@
   margin-top: 0.4rem;
 }
 
+.body li > ul,
+.body li > ol {
+  margin-top: 0.4rem;
+}
+
 .body li::marker {
-  color: #475569; /* slate-600 */
+  color: var(--ink-3);
 }
 
 .body a {
-  color: #67e8f9; /* cyan-300 */
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: #164e63; /* cyan-900 */
-  text-underline-offset: 4px;
-  transition: text-decoration-color 0.15s ease;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .body a:hover {
-  text-decoration-color: #67e8f9;
+  text-decoration-color: var(--signal);
 }
 
+.body strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.body blockquote {
+  margin: 1.25rem 0 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
+  color: var(--ink-2);
+}
+
+.body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.body hr {
+  margin: 2.5rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: 1.25rem;
+  border: 1px solid var(--rule);
+}
+
+/* ---- code --------------------------------------------------------------- */
+
 .body code {
-  font-family: var(--font-geist-mono, ui-monospace, 'SF Mono', Menlo, monospace);
-  font-size: 0.85em;
-  color: #a5f3fc; /* cyan-200 */
-  background: #0f172a; /* slate-900 */
-  border: 1px solid #1e293b; /* slate-800 */
-  border-radius: 4px;
+  font-family: var(--font-plex-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.875em;
+  color: var(--ink);
+  background: var(--land);
+  border-radius: 3px;
   padding: 0.1em 0.35em;
 }
 
+/* rehype-pretty-code wraps fenced blocks in a <figure> and inline code in a
+   <span>; neither should add box or spacing of its own. */
+.body figure {
+  margin: 0;
+}
+
 .body pre {
-  margin-top: 1.25rem;
-  background: #0f172a; /* slate-900 */
-  border: 1px solid #1e293b; /* slate-800 */
-  border-radius: 8px;
-  padding: 1rem 1.25rem;
+  margin: 1.25rem 0 0;
+  padding: 0.9rem 1.1rem;
   overflow-x: auto;
+  background: #1d2932; /* night --land */
+  border: 1px solid #2b3741; /* night --rule */
+  color: #abb2bf; /* one-dark-pro foreground, for lines Shiki leaves plain */
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 4;
 }
 
 .body pre code {
-  background: none;
-  border: none;
   padding: 0;
-  color: #cbd5e1; /* slate-300 */
-  font-size: 0.85rem;
-  line-height: 1.6;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
 }
 
-/* Shiki (rehype-pretty-code) emits per-token colors inline; keepBackground is
-   off so the pre keeps the site's slate background. Language badge via the
-   data attribute for a subtle statusline touch. */
-.body pre[data-language] {
-  position: relative;
+/* Shiki lays lines out as grid rows; keep an empty line as tall as a full one. */
+.body pre [data-line] {
+  min-height: 1.6em;
 }
 
-.body pre[data-language]::after {
-  content: attr(data-language);
-  position: absolute;
-  top: 0.4rem;
-  right: 0.75rem;
-  font-family: var(--font-geist-mono, ui-monospace, 'SF Mono', Menlo, monospace);
-  font-size: 0.65rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #475569; /* slate-600 */
-}
+/* ---- tables (GFM) ------------------------------------------------------- */
 
-/* Heading anchors: headings carry ids from rehype-slug; give them scroll
-   breathing room under any sticky UI and on #fragment jumps. */
-.body h2,
-.body h3 {
-  scroll-margin-top: 5rem;
-}
-
-/* Tables (GFM) */
 .body table {
   margin-top: 1.25rem;
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .body th,
 .body td {
-  border: 1px solid #1e293b; /* slate-800 */
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
   text-align: left;
+  vertical-align: top;
 }
 
 .body th {
-  background: #0f172a; /* slate-900 */
-  color: #f1f5f9; /* slate-100 */
   font-weight: 600;
+  color: var(--ink);
 }
 
-/* "On this page" collapsible TOC */
+/* ---- "On this page" ----------------------------------------------------- */
+
 .toc {
-  border: 1px solid #1e293b; /* slate-800 */
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.4); /* slate-900/40 */
-  padding: 0.9rem 1.25rem;
+  max-width: 65ch;
+  margin-bottom: 2.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 
 .toc summary {
   cursor: pointer;
-  font-family: var(--font-geist-mono, ui-monospace, 'SF Mono', Menlo, monospace);
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #67e8f9; /* cyan-300 */
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.toc summary::marker {
+  color: var(--ink-3);
+}
+
+.toc summary:hover {
+  color: var(--ink);
 }
 
 .toc ul {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0 0 0 1rem;
   list-style: none;
-  padding: 0;
 }
 
 .toc li {
   margin-top: 0.35rem;
+  font-size: 0.9375rem;
 }
 
 .toc li a {
-  color: #94a3b8; /* slate-400 */
+  color: var(--ink-2);
   text-decoration: none;
-  font-size: 0.9rem;
-  transition: color 0.15s ease;
 }
 
 .toc li a:hover {
-  color: #67e8f9; /* cyan-300 */
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
 }
 
 .tocSub {
   padding-left: 1.25rem;
-}
-
-.body blockquote {
-  margin-top: 1.25rem;
-  border-left: 2px solid #164e63; /* cyan-900 */
-  padding-left: 1rem;
-  color: #94a3b8; /* slate-400 */
-  font-style: italic;
-}
-
-.body strong {
-  color: #f1f5f9; /* slate-100 */
-  font-weight: 600;
-}
-
-.body hr {
-  margin-top: 2.5rem;
-  border: none;
-  border-top: 1px solid rgba(30, 41, 59, 0.8); /* slate-800/80 */
 }

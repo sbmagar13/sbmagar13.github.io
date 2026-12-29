@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getAllTags, getPostsByTag } from '@/lib/blog';
 import { SITE_URL, breadcrumb } from '@/lib/seo';
-import BlogNav from '../../BlogNav';
-import PostCard from '../../PostCard';
+import { PageShell, PageHeader } from '@/components/Site/Page';
+import { PostList, linkClass } from '../../PostCard';
 
 export function generateStaticParams() {
   return getAllTags().map(({ tag }) => ({ tag }));
@@ -36,6 +36,7 @@ export default async function TagPage({
   const { tag } = await params;
   const decoded = decodeURIComponent(tag);
   const posts = getPostsByTag(decoded);
+  const count = `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`;
 
   const breadcrumbJsonLd = breadcrumb([
     { name: 'Home', url: `${SITE_URL}/` },
@@ -44,43 +45,26 @@ export default async function TagPage({
   ]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300">
+    <PageShell current="writing" wide>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <BlogNav />
 
-      <main className="mx-auto max-w-4xl px-6 py-12">
-        <header>
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-purple-300/80">
-            tag
-          </p>
-          <h1 className="mt-2 font-mono text-3xl font-semibold tracking-tight text-white">
-            #{decoded}
-          </h1>
-          <p className="mt-3 text-sm text-slate-400">
-            {posts.length} {posts.length === 1 ? 'post' : 'posts'}
-          </p>
-        </header>
+      <PageHeader kicker="Posts tagged" title={decoded} lede={`${count} about ${decoded}.`} />
 
-        <section className="mt-10 grid gap-6 sm:grid-cols-2">
-          {posts.map((post) => (
-            <PostCard key={post.slug} post={post} />
-          ))}
-        </section>
+      <PostList posts={posts} aria-label="Posts" />
 
-        <footer className="mt-16 border-t border-slate-800/80 pt-6">
-          <p className="text-sm text-slate-500">
-            <Link
-              href="/blog"
-              className="text-slate-400 underline decoration-slate-700 underline-offset-4 transition-colors hover:text-cyan-300"
-            >
-              ← All posts
-            </Link>
-          </p>
-        </footer>
-      </main>
-    </div>
+      <p className="mt-10 text-[0.9375rem] text-ink-2">
+        <Link href="/blog" className={linkClass}>
+          All posts
+        </Link>
+        , or{' '}
+        <Link href="/blog#tags" className={linkClass}>
+          every tag
+        </Link>
+        .
+      </p>
+    </PageShell>
   );
 }

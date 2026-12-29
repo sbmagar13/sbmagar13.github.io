@@ -1,0 +1,141 @@
+/* A long-form postmortem in the reading column. Sections are separated by
+   hairlines; the timeline and the lessons are rows like the home page. */
+
+.article {
+  max-width: 62ch;
+}
+
+.tags {
+  margin: 1rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+}
+
+.section {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.section + .section {
+  margin-top: 2.5rem;
+}
+
+/* SectionTitle carries a page-level top margin; inside an article the
+   hairline above does that job. */
+.section h2 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.prose p {
+  margin: 0;
+}
+
+.prose p + p {
+  margin-top: 1em;
+}
+
+.prose code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  color: var(--ink);
+  background: var(--land);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.05em 0.35em;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  column-gap: 1.5rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.key {
+  padding-top: 0.15rem;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-variation-settings: 'wdth' 90;
+}
+
+.rowBody {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.rowBody strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.note {
+  margin: 1.5rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.author {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.authorName {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.authorTitle {
+  margin: 0.15rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.authorBody {
+  margin: 0.75rem 0 0;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns: 1fr;
+    row-gap: 0.25rem;
+  }
+  .key {
+    padding-top: 0;
+    font-size: 0.875rem;
+  }
+}

@@ -1,15 +1,16 @@
-/* /resume · print-first stylesheet.
+/* /resume, print-first stylesheet.
  *
  * This page is rendered to /resume.pdf by headless Chrome, so print
  * fidelity comes first: A4, 14mm margins, one page, no breaks inside
- * entries. On screen the same sheet sits centered on a light backdrop
- * under a small toolbar.
+ * entries. On screen the same sheet sits inside the site chrome
+ * (PageShell) on the paper background, behind a hairline.
  *
- * Deliberately NOT the neon site theme: white paper, near-black ink,
- * one cyan accent (#0e7490) for headings and links.
+ * Colors go through five local variables. On screen they read the site
+ * tokens, so night mode stays legible; the print block at the bottom pins
+ * them to black on white so the PDF never inherits a theme.
  *
- * Everything inside .resume-sheet is sized in em so the print block at
- * the bottom can rescale the whole document with a single font-size.
+ * Everything inside .resume-sheet is sized in em so the print block can
+ * rescale the whole document with a single font-size.
  */
 
 @page {
@@ -17,78 +18,62 @@
   margin: 14mm;
 }
 
-.resume-root {
-  min-height: 100vh;
-  background: #e2e8f0;
-  color: #0f172a;
-  font-family: var(--font-geist-sans), -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+.resume-page {
+  --r-paper: var(--paper);
+  --r-ink: var(--ink);
+  --r-ink-2: var(--ink-2);
+  --r-ink-3: var(--ink-3);
+  --r-rule: var(--rule);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-/* --- Screen-only toolbar -------------------------------------------------- */
-
-.resume-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  border-bottom: 1px solid #cbd5e1;
-  background: #f8fafc;
-  padding: 0.6rem 1.25rem;
-  font-size: 13px;
-}
-
-.resume-topbar a {
-  color: #0e7490;
-  text-decoration: none;
-}
-
-.resume-topbar a:hover {
-  text-decoration: underline;
-}
+/* --- Screen-only download line ------------------------------------------- */
 
 .resume-download {
-  display: inline-block;
-  border: 1px solid #0e7490;
-  border-radius: 4px;
-  padding: 0.25rem 0.8rem;
-  font-weight: 600;
+  margin: 0 0 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
 }
 
-.resume-download:hover {
-  background: #ecfeff;
-  text-decoration: none !important;
+.resume-download a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
 }
 
-.resume-topbar-hint {
-  margin-left: 0.6rem;
-  color: #64748b;
+.resume-download a:hover {
+  text-decoration-color: var(--signal);
 }
 
 /* --- The sheet ------------------------------------------------------------ */
 
 .resume-sheet {
-  margin: 1.5rem auto 3rem;
   max-width: 800px;
-  background: #ffffff;
-  box-shadow: 0 1px 4px rgb(15 23 42 / 0.25);
+  border: 1px solid var(--r-rule);
+  background: var(--r-paper);
+  color: var(--r-ink);
   padding: 44px 52px 48px;
   font-size: 13.5px;
   line-height: 1.45;
 }
 
+@media screen and (max-width: 639px) {
+  .resume-sheet {
+    padding: 28px 20px 32px;
+  }
+}
+
 .resume-sheet a {
-  color: #0e7490;
-  text-decoration: none;
+  color: var(--r-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--r-rule);
 }
 
 .resume-sheet a:hover {
-  text-decoration: underline;
+  text-decoration-color: var(--signal);
 }
 
 /* Header */
@@ -105,13 +90,13 @@
   margin-top: 0.15em;
   font-size: 1.1em;
   font-weight: 600;
-  color: #0e7490;
+  color: var(--r-ink);
 }
 
 .resume-contact {
   margin-top: 0.4em;
   font-size: 0.95em;
-  color: #334155;
+  color: var(--r-ink-2);
 }
 
 /* Sections */
@@ -130,13 +115,13 @@
 
 .resume-h2 {
   margin-bottom: 0.45em;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--r-rule);
   padding-bottom: 0.2em;
   font-size: 0.85em;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #0e7490;
+  color: var(--r-ink);
 }
 
 /* Experience */
@@ -163,12 +148,12 @@
 }
 
 .resume-job-org {
-  color: #334155;
+  color: var(--r-ink-2);
 }
 
 .resume-job-period {
   font-size: 0.92em;
-  color: #64748b;
+  color: var(--r-ink-3);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -184,7 +169,7 @@
 }
 
 .resume-bullets li::marker {
-  color: #0e7490;
+  color: var(--r-ink-3);
 }
 
 /* Skills */
@@ -201,7 +186,7 @@
 
 .resume-skills-label {
   font-weight: 600;
-  color: #334155;
+  color: var(--r-ink-2);
 }
 
 /* Projects */
@@ -220,7 +205,7 @@
 }
 
 .resume-project-note {
-  color: #64748b;
+  color: var(--r-ink-3);
 }
 
 .resume-project p {
@@ -240,27 +225,51 @@
 /* --- Print ---------------------------------------------------------------- */
 
 @media print {
-  /* globals.css paints the body dark under prefers-color-scheme: dark;
-     force paper white, scoped to this route only. */
-  body:has(.resume-root) {
+  /* Explicit black on white, whatever theme the browser was in. */
+  .resume-page {
+    --r-paper: #ffffff;
+    --r-ink: #000000;
+    --r-ink-2: #333333;
+    --r-ink-3: #555555;
+    --r-rule: #c4c4c4;
+  }
+
+  /* globals.css paints the body from the theme; force paper white, scoped
+     to this route only. */
+  body:has(.resume-page) {
     background: #ffffff !important;
   }
 
-  .resume-topbar {
+  /* Site chrome goes: the nav <header> (not the sheet's own header), the
+     footer, and the download line. */
+  .resume-page header:not(.resume-header),
+  .resume-page footer,
+  .resume-download {
     display: none !important;
   }
 
-  .resume-root {
+  /* The PageShell wrapper and its <main> collapse to nothing so the sheet
+     alone fills the A4 content box. */
+  .resume-page,
+  .resume-page > div,
+  .resume-page main {
     min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
     background: #ffffff;
+    color: #000000;
   }
 
   .resume-sheet {
-    margin: 0;
     max-width: none;
-    box-shadow: none;
+    border: 0;
     padding: 0;
     font-size: 10.5px;
     line-height: 1.38;
+  }
+
+  .resume-sheet a {
+    text-decoration: none;
   }
 }

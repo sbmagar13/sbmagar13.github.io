@@ -1,20 +1,35 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import VimSurf from "@/components/VimSurf/VimSurf";
-import { Geist, Geist_Mono } from "next/font/google";
+import Fun from "@/components/Fun/Fun";
+import Palette from "@/components/Palette/Palette";
+import SunTheme from "@/components/Site/SunTheme";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Archivo carries the whole site: wide for the headline, normal for text,
+// narrow for map labels. One family, three voices, via the width axis.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// IBM Plex Mono is reserved for measured values and code.
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 const SITE_URL = "https://sagarbudhathoki.com";
+
+// First guess at the theme before paint, from the local hour, so there is no
+// flash. The atlas refines it from the actual sun altitude once it knows
+// roughly where the visitor is; a manual toggle (localStorage) wins over both.
+const THEME_BOOT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem('sb-theme');if(t!=='day'&&t!=='night'){var h=new Date().getHours();t=(h>=7&&h<18)?'day':'night'}d.setAttribute('data-theme',t)}catch(e){d.setAttribute('data-theme','night')}})();`;
 
 // JSON-LD identity graph, rendered once in the root layout so every
 // page carries it. The Person node has a stable @id that other pages
@@ -69,7 +84,7 @@ export const metadata: Metadata = {
     template: "%s | Sagar Budhathoki",
   },
   description:
-    "Sagar Budhathoki's portfolio. Senior DevOps / SRE engineer working on Kubernetes, Terraform, CI/CD, observability, and AI agents for ops. Interactive 3D experience with real production war stories, plus a terminal view.",
+    "Sagar Budhathoki, Senior DevOps / SRE engineer in Kathmandu. Only platform engineer on a European multi-tenant SaaS on AWS across three regions: Kubernetes, Terraform, CI/CD, observability, and AI agents for ops.",
   keywords: [
     "Sagar Budhathoki",
     "DevOps engineer",
@@ -89,7 +104,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: SITE_URL,
     types: {
-      "application/rss+xml": [{ url: "/feed.xml", title: "Sagar Budhathoki — Blog" }],
+      "application/rss+xml": [{ url: "/feed.xml", title: "Sagar Budhathoki, Blog" }],
     },
   },
   openGraph: {
@@ -99,14 +114,14 @@ export const metadata: Metadata = {
     siteName: "Sagar Budhathoki",
     title: "Sagar Budhathoki | Senior DevOps / SRE Engineer",
     description:
-      "Interactive 3D DevOps portfolio. Kubernetes, Terraform, CI/CD, observability, AI agents for ops, real production war stories.",
+      "Keeps a European SaaS running on AWS from Kathmandu. The home page is a working model of that platform. Go on, break it.",
     images: [{ url: "/og-card.png", width: 1200, height: 630, alt: "Sagar Budhathoki, Senior DevOps / SRE Engineer" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Sagar Budhathoki | Senior DevOps / SRE Engineer",
     description:
-      "Interactive 3D DevOps portfolio. Kubernetes, Terraform, CI/CD, observability, AI agents for ops, real production war stories.",
+      "Keeps a European SaaS running on AWS from Kathmandu. The home page is a working model of that platform. Go on, break it.",
     images: ["/og-card.png"],
   },
   robots: { index: true, follow: true },
@@ -125,7 +140,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: "#020617",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ECEEEA" },
+    { media: "(prefers-color-scheme: dark)", color: "#121A21" },
+  ],
 };
 
 export default function RootLayout({
@@ -134,17 +152,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${archivo.variable} ${plexMono.variable} antialiased`}
       >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
         />
         {children}
+        <SunTheme />
         <VimSurf />
+        <Fun />
+        <Palette />
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).
             Register the code 'sbmagar13' at goatcounter.com to activate;
             until then the beacon 404s harmlessly. */}

@@ -1,0 +1,352 @@
+/* Status. A hairline card with the situation, four mono codes as big
+   buttons, and the one line after a pick. The right code fills with ink;
+   the one wrong pick is the single signal accent. */
+
+.wrap {
+  max-width: 100%;
+}
+
+/* ---- head: which day, running counters ------------------------------- */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.6rem;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.headLine {
+  margin: 0;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+.headLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  cursor: pointer;
+}
+
+.headLink:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+/* The counters sit above the card so the reveal never pushes them about. */
+.stats {
+  margin: 0 0 0.85rem;
+}
+
+/* ---- the card ---------------------------------------------------------- */
+
+.card {
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--paper);
+}
+
+.prompt {
+  margin: 0;
+  min-height: 2.6em;
+  max-width: 58ch;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+  text-wrap: balance;
+  outline: none;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.option {
+  appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 1.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.08s ease;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .option:not(:disabled):hover {
+    border-color: var(--ink-3);
+  }
+}
+
+.option:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+/* The key number in the corner, only where there is a keyboard to press. */
+.key {
+  display: none;
+  position: absolute;
+  top: 0.3rem;
+  left: 0.45rem;
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+  letter-spacing: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key {
+    display: block;
+  }
+}
+
+.num {
+  display: block;
+}
+
+.option[data-state='right'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.option[data-state='right'] .key {
+  color: var(--paper);
+  opacity: 0.6;
+}
+
+.option[data-state='wrong'] {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+  color: var(--signal);
+}
+
+.option[data-state='wrong'] .key {
+  color: var(--signal);
+}
+
+.option[data-state='dim'] {
+  color: var(--ink-3);
+}
+
+/* ---- the reveal -------------------------------------------------------- */
+
+.reveal {
+  min-height: 2.75rem;
+  margin-top: 1.1rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.in {
+  animation: rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.verdict {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.verdictWrong {
+  color: var(--signal);
+}
+
+.line {
+  margin: 0.3rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.lineCode {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
+/* ---- the list ---------------------------------------------------------- */
+
+.list {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.listTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 106;
+  letter-spacing: -0.012em;
+}
+
+.listLede {
+  margin: 0 0 1rem;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.cls {
+  margin: 1.6rem 0 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.clsCode {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  color: var(--ink-2);
+}
+
+.dl {
+  margin: 0;
+}
+
+.row {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.dt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.dtCode {
+  flex: 0 0 3.25rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 1rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dtName {
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.missed {
+  margin-left: 0.6rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--signal);
+}
+
+.dd {
+  margin: 0.15rem 0 0 4rem;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ---- phones ------------------------------------------------------------ */
+
+@media (max-width: 639px) {
+  .card {
+    padding: 0.9rem 0.9rem 1rem;
+  }
+
+  .prompt {
+    min-height: 3.9em;
+    font-size: 1.125rem;
+  }
+
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .option {
+    min-height: 3.75rem;
+  }
+
+  .reveal {
+    min-height: 2.5rem;
+  }
+}
+
+/* ---- motion ------------------------------------------------------------ */
+
+.still .in {
+  animation: none;
+}
+
+.still .option {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .in {
+    animation: none;
+  }
+
+  .option {
+    transition: none;
+  }
+}

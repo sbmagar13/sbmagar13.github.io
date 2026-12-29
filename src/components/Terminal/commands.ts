@@ -1,5 +1,6 @@
 import { asciiArt } from './ascii';
 import { askSite, SAMPLE_QUESTIONS } from '@/lib/ask';
+import { FACTS, factForDay } from '@/data/facts';
 import {
   DISCOVERIES,
   getUnlocked,
@@ -121,6 +122,12 @@ const commands: Record<string, (args: string[]) => string> = {
   \x1b[1;36mascii [name]\x1b[0m         Show ASCII art
   \x1b[1;36mfortune\x1b[0m              Get a random DevOps fortune
   \x1b[1;36m404\x1b[0m                  Show a not found page
+  \x1b[1;36mplay [game]\x1b[0m          Nine small games, e.g. 'play ping'
+  \x1b[1;36mstamps\x1b[0m               What you have found on this site so far (alias: achievements)
+  \x1b[1;36mlearn [page]\x1b[0m         The field guide, e.g. 'learn nines'
+  \x1b[1;36mfact\x1b[0m                 One true thing about computers, the same for everyone today
+  \x1b[1;36mmap\x1b[0m                  Every room on this site, the ones you have seen inked
+  \x1b[1;36mcheatsheet\x1b[0m           One printable page of exit codes, ports, nines and the rest
 
 \x1b[90mTab completes. Up arrow recalls. Pipe to filter: 'skills | grep aws'.\x1b[0m
 \x1b[90mThere are more commands than this list admits.\x1b[0m
@@ -338,9 +345,99 @@ Opening the \x1b[1;36mTech Stack\x1b[0m tab (press 4 if it didn't switch).
 \x1b[1;33mOS:\x1b[0m Arch Linux (daily driver), Ubuntu on servers
 
 \x1b[90mFull, honest list: type 'skills'.\x1b[0m
+\x1b[90mLooking for the utilities (cron, chmod, CIDR, timestamps, base64, JWT)? Those are at /tools.\x1b[0m
 `;
   },
   
+  play: (args: string[]) => {
+    const games: [string, string][] = [
+      ['ping', 'Ping: guess the latency between two cities, daily'],
+      ['untangle', 'Untangle: drag the ports until no cables cross'],
+      ['on-call', 'On call: acknowledge the real alerts, leave the noise'],
+      ['cron', 'Cron: a drum machine where every row is a cron line'],
+      ['lights', 'Rack lights: Lights Out on a 5x5 rack, daily'],
+      ['type', 'Runbook: a typing test made of real shell'],
+      ['bisect', 'Bisect: find the bad commit in as few tests as you can, daily'],
+      ['bytes', 'Bytes: 2048 with storage sizes, get to a terabyte'],
+      ['status', 'Status: eight situations, four HTTP codes each, daily'],
+    ];
+    const slug = (args[0] || '').toLowerCase();
+    const hit = games.find(([g]) => g === slug);
+    if (hit) {
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => window.location.assign(`/play/${hit[0]}/`), 500);
+      }
+      return `\nOpening \x1b[1;36m/play/${hit[0]}\x1b[0m ...\n`;
+    }
+    const rows = games.map(([g, d]) => `  \x1b[1;36m${g.padEnd(10)}\x1b[0m ${d}`).join('\n');
+    const tail = slug ? `\n\x1b[1;31mNo game called '${slug}'.\x1b[0m\n` : '';
+    return `
+\x1b[1;32m=== PLAY ===\x1b[0m
+
+Small games for a long night. Nothing to install, all of them work on a phone.
+
+${rows}
+${tail}
+\x1b[90mType 'play ping' to open one, or visit /play for the lot.\x1b[0m
+`;
+  },
+
+  map: () => {
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => window.location.assign('/map/'), 500);
+    }
+    return `\nOpening \x1b[1;36m/map\x1b[0m ... every room on the premises, the ones you have been in inked.\n`;
+  },
+
+  cheatsheet: () => {
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => window.location.assign('/cheatsheet/'), 500);
+    }
+    return `\nOpening \x1b[1;36m/cheatsheet\x1b[0m ... print it, pin it, pretend you never look at it.\n`;
+  },
+
+  learn: (args: string[]) => {
+    const pages: [string, string][] = [
+      ['request', 'This page, timed: your own page load as a waterfall, DNS to paint'],
+      ['latency', 'The latency ladder: a nanosecond to the Atlantic on one scale'],
+      ['nines', 'The nines: what 99.9% buys you, and why chains of it disappoint'],
+      ['glossary', 'Words we say on call: the on-call vocabulary, defined, with the dry line'],
+    ];
+    const slug = (args[0] || '').toLowerCase();
+    const hit = pages.find(([p]) => p === slug);
+    if (hit) {
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => window.location.assign(`/learn/${hit[0]}/`), 500);
+      }
+      return `\nOpening \x1b[1;36m/learn/${hit[0]}\x1b[0m ...\n`;
+    }
+    const rows = pages.map(([p, d]) => `  \x1b[1;36m${p.padEnd(10)}\x1b[0m ${d}`).join('\n');
+    const tail = slug ? `\n\x1b[1;31mNo page called '${slug}'.\x1b[0m\n` : '';
+    return `
+\x1b[1;32m=== LEARN ===\x1b[0m
+
+A field guide to how the internet actually works, measured from your chair.
+
+${rows}
+${tail}
+\x1b[90mType 'learn nines' to open one, 'fact' for one true thing, or visit /learn.\x1b[0m
+`;
+  },
+
+  fact: (args: string[]) => {
+    const day = Math.floor(Date.now() / 86_400_000);
+    const random = (args[0] || '').toLowerCase() === 'random';
+    const f = random ? FACTS[Math.floor(Math.random() * FACTS.length)] : factForDay(day);
+    return `
+\x1b[1;32m=== ${random ? 'A TRUE THING' : "TODAY'S TRUE THING"} ===\x1b[0m
+
+${f.fact}
+\x1b[90m${f.note}\x1b[0m
+
+\x1b[90mSource: ${f.source}. Type 'fact random' for another; ${FACTS.length} in the bank.\x1b[0m
+`;
+  },
+
   whois: () => {
     return `
 \x1b[1;32m$ whois devops-expert\x1b[0m
@@ -532,6 +629,7 @@ ${rows}
   },
 
   trophies: (args: string[]) => commands['achievements'](args),
+  stamps: (args: string[]) => commands['achievements'](args),
 
   history: () => {
     if (commandHistory.length === 0) {

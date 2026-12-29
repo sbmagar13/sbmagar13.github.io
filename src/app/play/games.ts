@@ -1,0 +1,109 @@
+// The registry for /play. One entry per toy; the hub, the cross links under
+// each game, the sitemap, and the home page all read from here.
+
+export type Tag = 'daily' | 'keyboard' | 'touch' | 'sound' | 'quick';
+
+export interface Game {
+  slug: string;
+  title: string;
+  // One sentence for the hub card and the home page.
+  blurb: string;
+  // Meta description; a little longer, no second person imperative.
+  description: string;
+  tags: Tag[];
+}
+
+export const GAMES: Game[] = [
+  {
+    slug: 'ping',
+    title: 'Ping',
+    blurb:
+      'Two cities. How long does light take to get there and back? Five rounds a day, then one more measured from your own browser, with your ISP as the wildcard.',
+    description:
+      'A daily geography game about latency: guess the round trip time for light in fibre between two cities, five rounds a day, then a sixth round measured live from your browser to Stockholm.',
+    tags: ['daily', 'touch', 'quick'],
+  },
+  {
+    slug: 'untangle',
+    title: 'Untangle',
+    blurb: 'The cables behind the rack are crossed, because of course they are. Drag the ports until none of them cross.',
+    description:
+      'A planarity puzzle drawn as rack cabling: drag the ports until no two cables cross. Levels grow, the clock runs, and the daily rack is the same for everyone.',
+    tags: ['touch', 'keyboard'],
+  },
+  {
+    slug: 'on-call',
+    title: 'On call',
+    blurb:
+      'Alerts arrive faster than you can read them. Acknowledge the real ones, leave the noise. Miss three and someone senior gets woken up.',
+    description:
+      'A reaction game about being on call: alerts arrive on a pager, some real and some noise. Acknowledge the real ones in time, ignore the flapping ones, and see how long your shift lasts.',
+    tags: ['keyboard', 'touch'],
+  },
+  {
+    slug: 'cron',
+    title: 'Cron',
+    blurb: 'A drum machine where every row is a cron line. Tap a pattern, turn the tempo, share the link. The only cron job anyone has danced to.',
+    description:
+      'A sixteen step drum machine in the browser where each instrument row is written out as a cron expression. Patterns live in the link so you can share them.',
+    tags: ['sound', 'touch'],
+  },
+  {
+    slug: 'lights',
+    title: 'Rack lights',
+    blurb:
+      'Every LED you press flips its neighbours, which is not how LEDs work, but here we are. Turn the whole rack dark in as few presses as you can. A new rack every day.',
+    description:
+      'Lights Out on a server rack: pressing an LED flips it and its neighbours. Turn the rack dark in as few presses as possible. A daily rack, plus endless random ones.',
+    tags: ['daily', 'touch', 'keyboard', 'quick'],
+  },
+  {
+    slug: 'type',
+    title: 'Runbook',
+    blurb: 'A typing test with real shell in it. Your words per minute is the time to recovery. No pressure.',
+    description:
+      'A typing test made of real shell one liners and runbook steps. Words per minute, accuracy, and the time it would have taken you to recover.',
+    tags: ['keyboard'],
+  },
+  {
+    slug: 'bisect',
+    title: 'Bisect',
+    blurb:
+      'Something broke between two commits. Find the one that did it in as few tests as you can. It is always a tiny change, because it always is.',
+    description:
+      'A daily puzzle about git bisect: a bug appeared somewhere in a range of commits and each test says good or bad. Find the first bad commit in as few tests as possible; par is the binary search.',
+    tags: ['daily', 'touch', 'keyboard', 'quick'],
+  },
+  {
+    slug: 'bytes',
+    title: 'Bytes',
+    blurb:
+      'Slide the tiles, merge the equal ones, double the storage. Reach a terabyte before the grid fills up. The cloud bill is not simulated.',
+    description:
+      'A 2048 style sliding puzzle where the tiles are storage sizes: merge two 512 MB tiles into 1 GB and keep going until you reach a terabyte, or run out of room.',
+    tags: ['touch', 'keyboard'],
+  },
+  {
+    slug: 'status',
+    title: 'Status',
+    blurb:
+      'Eight situations, four HTTP status codes each. 418 is in there. So is 451, and you will have an opinion about it.',
+    description:
+      'A daily HTTP status code quiz: eight situations, four codes each, from the everyday 404 to 418 and 451, with the full list and a dry line about every code at the end.',
+    tags: ['daily', 'touch', 'quick'],
+  },
+];
+
+export function getGame(slug: string): Game {
+  const g = GAMES.find((x) => x.slug === slug);
+  if (!g) throw new Error(`unknown game ${slug}`);
+  return g;
+}
+
+export const TAG_LABEL: Record<Tag, string> = {
+  daily: 'daily',
+  keyboard: 'keyboard',
+  touch: 'touch',
+  sound: 'sound on',
+  quick: 'two minutes',
+};

@@ -1,0 +1,702 @@
+/* The system: board (nodes + wires), then the panel (metrics, controls, log). */
+
+.system {
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bad {
+  color: var(--signal);
+}
+
+.inlineLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.inlineLink:hover {
+  text-decoration-color: var(--signal);
+}
+
+/* ---- board ---------------------------------------------------------------- */
+
+.board {
+  position: relative;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'you sto dub'
+    '.   fra sagar';
+  column-gap: clamp(1.5rem, 3vw, 2.75rem);
+  row-gap: 2.25rem;
+  align-items: start;
+}
+
+.grid > :nth-child(1) {
+  grid-area: you;
+  align-self: center;
+}
+.grid > :nth-child(2) {
+  grid-area: sto;
+}
+.grid > :nth-child(3) {
+  grid-area: dub;
+}
+.grid > :nth-child(4) {
+  grid-area: fra;
+}
+.grid > :nth-child(5) {
+  grid-area: sagar;
+  justify-self: start;
+  align-self: center;
+}
+
+@media (max-width: 859px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'you'
+      'sto'
+      'dub'
+      'fra'
+      'sagar';
+    row-gap: 1.75rem;
+  }
+  .grid > :nth-child(1) {
+    justify-self: center;
+    text-align: center;
+    align-items: center;
+  }
+  .grid > :nth-child(5) {
+    justify-self: center;
+  }
+}
+
+/* nodes */
+
+.node {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease,
+    background-color 0.4s ease;
+}
+
+.nodeName {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.nodeSub {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+  white-space: nowrap;
+}
+
+.nodeBad {
+  border-color: var(--signal);
+}
+
+.nodeBad .nodeSub {
+  color: var(--signal);
+}
+
+.nodeDark {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+
+.you {
+  border-color: var(--signal);
+}
+
+.you .nodeName {
+  color: var(--signal);
+}
+
+.you .nodeSub {
+  white-space: normal;
+}
+
+.sagar .nodeSub {
+  white-space: normal;
+  max-width: 18rem;
+}
+
+/* regions */
+
+.region {
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  padding: 0.8rem 1rem 1rem;
+  /* No fill: the wires and the traffic run underneath, between the nodes. */
+  background: transparent;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.regionServing {
+  border-color: var(--ink-3);
+}
+
+.regionDark {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+
+.regionDark .node,
+.regionDark .task {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+
+.regionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.9375rem;
+}
+
+.regionId {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.regionCity {
+  color: var(--ink-2);
+}
+
+.regionStatus {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+.regionBody {
+  display: grid;
+  row-gap: 1.3rem;
+  justify-items: center;
+}
+
+.alb {
+  min-width: 7rem;
+  align-items: center;
+}
+
+.tasks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.task {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 4.4rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.taskId {
+  font-weight: 500;
+}
+
+.taskState {
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.taskStarting {
+  border-style: dashed;
+}
+
+.taskDead {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.taskDead .taskState {
+  color: var(--signal);
+}
+
+.taskDraining {
+  border-style: dashed;
+  border-color: var(--signal);
+  color: var(--ink-3);
+}
+
+.taskEmpty {
+  border-style: dashed;
+  color: var(--ink-3);
+  min-height: 2.4rem;
+  justify-content: center;
+  opacity: 0.7;
+}
+
+.data {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.fraBody {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* wires */
+
+.wire,
+.wireFaint,
+.wireDead,
+.wireTrunk,
+.wireTrunkDead,
+.wireRepl,
+.wireProbe,
+.wirePaging {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease;
+}
+
+.wire {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.wireFaint {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.wireDead {
+  stroke: var(--signal);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.wireTrunk {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.wireTrunkDead {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+}
+
+.wireRepl {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.wireProbe {
+  stroke: var(--rule);
+  stroke-width: 1;
+  stroke-dasharray: 1 5;
+}
+
+.wirePaging {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  animation: march 0.6s linear infinite;
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+.packet {
+  fill: var(--ink);
+}
+
+.packetBad {
+  fill: var(--signal);
+}
+
+/* ---- panel ---------------------------------------------------------------- */
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: clamp(2rem, 4vw, 3.5rem);
+  row-gap: 1.75rem;
+  margin-top: 2.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 859px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.metrics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 0;
+}
+
+@media (max-width: 859px) {
+  .metrics {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 1rem 2rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .metrics {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+.metric {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+}
+
+.metric dt {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.metric dd {
+  margin: 0;
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: color 0.3s ease;
+}
+
+.spark {
+  display: block;
+  margin-top: 0.1rem;
+}
+
+.sparkOk,
+.sparkBad {
+  fill: none;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.sparkOk {
+  stroke: var(--ink-3);
+}
+
+.sparkBad {
+  stroke: var(--signal);
+}
+
+.budgetBar {
+  display: block;
+  width: 120px;
+  height: 3px;
+  margin-top: 0.45rem;
+  background: var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.budgetFill {
+  display: block;
+  height: 100%;
+  background: var(--ink-3);
+  transition: width 0.5s ease;
+}
+
+/* controls */
+
+.controlsLede {
+  margin: 0 0 1rem;
+  max-width: 50ch;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 479px) {
+  .buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.button {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+.button:active {
+  background: var(--signal-soft);
+  transform: translateY(1px);
+}
+
+.buttonLabel {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.buttonHint {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.replay {
+  display: block;
+  margin: 0.35rem 0 0 0.1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  cursor: pointer;
+}
+
+.replay:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+.replay:disabled {
+  color: var(--signal);
+  text-decoration: none;
+  cursor: default;
+}
+
+.restoreRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.1rem;
+}
+
+.restore {
+  flex: none;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.restore:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.restoreNote {
+  flex: 1 1 16rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* log */
+
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  column-gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  animation: arrive 0.35s ease;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+.stamp {
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  padding-top: 0.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tone_you {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.tone_bad {
+  color: var(--signal);
+}
+
+.tone_good {
+  color: var(--ink);
+}
+
+.tone_info {
+  color: var(--ink-2);
+}
+
+/* ---- outage --------------------------------------------------------------- */
+
+.outage {
+  margin-top: clamp(4rem, 9vw, 7rem);
+  padding: clamp(2rem, 5vw, 3.5rem) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.outageCode {
+  margin: 0;
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9375rem;
+  color: var(--signal);
+}
+
+.outageTitle {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 600;
+  font-variation-settings: 'wdth' 110;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.outageBody {
+  margin: 1rem 0 0;
+  max-width: 56ch;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.outageRestore {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--signal);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wirePaging {
+    animation: none;
+  }
+  .line {
+    animation: none;
+  }
+}

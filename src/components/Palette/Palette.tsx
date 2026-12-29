@@ -1,0 +1,434 @@
+'use client';
+
+// The palette. Cmd K (Ctrl K elsewhere) or the button in the nav opens one
+// box that finds anything on this site: pages, games, tools, glossary terms,
+// ports, status codes, exit codes, the true things, posts, and a few actions.
+// The index is fetched from /search.json the first time it opens and never
+// before, so no page pays for it. Quiet on /3d and /terminal, which have
+// their own keys.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { unlockDiscovery } from '@/lib/discoveries';
+import { clearOverride, getTheme, hasOverride, setTheme } from '@/components/Site/theme';
+import { GROUP_LABEL, type Item } from './index';
+import { matchRanges, prepare, search, tokenize, type Prepared } from './search';
+import styles from './palette.module.css';
+
+export const OPEN_EVENT = 'sb:palette';
+const RECENT_KEY = 'site:palette-recent';
+const RECENT_MAX = 5;
+
+let cache: Item[] | null = null;
+let loading: Promise<Item[]> | null = null;
+
+function loadIndex(): Promise<Item[]> {
+  if (cache) return Promise.resolve(cache);
+  if (!loading) {
+    loading = fetch('/search.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j: { items: Item[] }) => {
+        cache = j.items;
+        return cache;
+      })
+      .finally(() => {
+        loading = null;
+      });
+  }
+  return loading;
+}
+
+function readRecent(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function pushRecent(id: string): void {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...readRecent().filter((x) => x !== id)].slice(0, RECENT_MAX)));
+  } catch {
+    /* fine */
+  }
+}
+
+// Rows the palette adds itself: things to do rather than places to go.
+type Action = Item & { run: () => string | void };
+
+function pick<T>(list: T[]): T | undefined {
+  return list.length ? list[Math.floor(Math.random() * list.length)] : undefined;
+}
+
+const SUGGESTED = ['home', 'map', 'cheatsheet', 'stamps', 'play', 'learn'];
+
+export default function Palette() {
+  const pathname = usePathname() ?? '/';
+  const router = useRouter();
+  const quiet = pathname.startsWith('/3d') || pathname.startsWith('/terminal');
+
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [items, setItems] = useState<Item[] | null>(cache);
+  const [failed, setFailed] = useState(false);
+  const [active, setActive] = useState(0);
+  const [status, setStatus] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    setQuery('');
+    setStatus('');
+    const el = returnTo.current;
+    returnTo.current = null;
+    if (el && document.contains(el)) el.focus();
+  }, []);
+
+  const show = useCallback(() => {
+    returnTo.current = document.activeElement as HTMLElement | null;
+    setRecent(readRecent());
+    setOpen(true);
+    unlockDiscovery('palette');
+    if (!cache) {
+      loadIndex()
+        .then((list) => setItems(list))
+        .catch(() => setFailed(true));
+    }
+  }, []);
+
+  // Cmd K / Ctrl K toggles; the nav button asks through a window event.
+  useEffect(() => {
+    if (quiet) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (open) close();
+        else show();
+      }
+    };
+    const onOpen = () => show();
+    window.addEventListener('keydown', onKey);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(OPEN_EVENT, onOpen);
+    };
+  }, [quiet, open, close, show]);
+
+  // Focus the box, lock the page, and let a route change close it.
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (open) setOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  const prepared = useMemo<Prepared[]>(() => (items ? prepare(items) : []), [items]);
+
+  const actions = useMemo<Action[]>(() => {
+    if (!items) return [];
+    const theme = getTheme();
+    const list: Action[] = [
+      {
+        id: 'act-theme',
+        title: theme === 'day' ? 'Switch to night' : 'Switch to day',
+        hint: 'The sun decides by default. This overrides it, until you say otherwise.',
+        group: 'action',
+        href: '#',
+        keys: 'theme dark light mode night day toggle',
+        run: () => setTheme(theme === 'day' ? 'night' : 'day', true),
+      },
+      {
+        id: 'act-random-game',
+        title: 'Pick a game for me',
+        hint: 'One of the nine, at random.',
+        group: 'action',
+        href: '#',
+        keys: 'random play surprise bored',
+        run: () => {
+          const g = pick(items.filter((i) => i.group === 'play'));
+          if (g) router.push(g.href);
+        },
+      },
+      {
+        id: 'act-random-fact',
+        title: 'Tell me a true thing',
+        hint: 'A random one from the bank, with its source.',
+        group: 'action',
+        href: '#',
+        keys: 'random fact trivia',
+        run: () => {
+          const f = pick(items.filter((i) => i.group === 'fact'));
+          if (f) window.location.assign(f.href);
+        },
+      },
+      {
+        id: 'act-copy',
+        title: 'Copy the link to this page',
+        hint: 'To the clipboard. Nothing else happens.',
+        group: 'action',
+        href: '#',
+        keys: 'copy url link share clipboard',
+        run: () => {
+          navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
+          return 'Copied.';
+        },
+      },
+    ];
+    if (hasOverride()) {
+      list.push({
+        id: 'act-sun',
+        title: 'Follow the sun again',
+        hint: 'Drop your theme choice and let the daylight where you are decide.',
+        group: 'action',
+        href: '#',
+        keys: 'theme auto sun reset',
+        run: () => clearOverride(),
+      });
+    }
+    return list;
+    // getTheme() is read when the palette opens; the theme rarely changes underneath it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, open, router]);
+
+  const preparedActions = useMemo(() => prepare(actions), [actions]);
+
+  const tokens = useMemo(() => tokenize(query), [query]);
+
+  // What the list shows: results for a query, or recents and suggestions.
+  const rows = useMemo<{ section?: string; item: Item }[]>(() => {
+    if (!items) return [];
+    if (tokens.length) {
+      const hits = search([...prepared, ...preparedActions], query, 12);
+      return hits.map((h) => ({ item: h.item }));
+    }
+    const byId = new Map<string, Item>();
+    for (const i of items) byId.set(i.id, i);
+    for (const a of actions) byId.set(a.id, a);
+    const out: { section?: string; item: Item }[] = [];
+    const rec = recent.map((id) => byId.get(id)).filter((x): x is Item => Boolean(x));
+    rec.forEach((item, i) => out.push({ section: i === 0 ? 'Recent' : undefined, item }));
+    const sugg = SUGGESTED.map((id) => byId.get(id))
+      .filter((x): x is Item => Boolean(x))
+      .filter((x) => !rec.includes(x))
+      .slice(0, 6);
+    sugg.forEach((item, i) => out.push({ section: i === 0 ? 'Somewhere to start' : undefined, item }));
+    actions.slice(0, 3).forEach((item, i) => out.push({ section: i === 0 ? 'Or' : undefined, item }));
+    return out;
+  }, [items, tokens, prepared, preparedActions, query, recent, actions]);
+
+  useEffect(() => {
+    setActive(0);
+  }, [query, open]);
+
+  useEffect(() => {
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`);
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
+  const go = useCallback(
+    (item: Item) => {
+      pushRecent(item.id);
+      const act = actions.find((a) => a.id === item.id);
+      if (act) {
+        const msg = act.run();
+        if (msg) {
+          setStatus(msg);
+          setRecent(readRecent());
+          return;
+        }
+        close();
+        return;
+      }
+      close();
+      // Anything with a query string or outside the app shell takes the long
+      // way round so the destination mounts fresh and reads its parameters.
+      if (item.href.includes('?') || item.href.endsWith('.xml')) {
+        window.location.assign(item.href);
+        return;
+      }
+      const [path, hash] = item.href.split('#');
+      const here = pathname.replace(/\/$/, '') === path.replace(/\/$/, '');
+      if (here && hash) {
+        window.location.hash = hash;
+        return;
+      }
+      router.push(item.href);
+    },
+    [actions, close, pathname, router],
+  );
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    } else if (e.key === 'ArrowDown' || (e.ctrlKey && e.key === 'n')) {
+      e.preventDefault();
+      setActive((a) => (rows.length ? (a + 1) % rows.length : 0));
+    } else if (e.key === 'ArrowUp' || (e.ctrlKey && e.key === 'p')) {
+      e.preventDefault();
+      setActive((a) => (rows.length ? (a - 1 + rows.length) % rows.length : 0));
+    } else if (e.key === 'Home') {
+      setActive(0);
+    } else if (e.key === 'End') {
+      setActive(Math.max(rows.length - 1, 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const r = rows[active];
+      if (r) go(r.item);
+    }
+  };
+
+  if (!open || quiet) return null;
+
+  const activeId = rows[active] ? `palette-opt-${rows[active].item.id}` : undefined;
+
+  return (
+    <div
+      className={styles.scrim}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div className={styles.panel} role="dialog" aria-modal="true" aria-label="Search this site">
+        <div className={styles.head}>
+          <span className={styles.prompt} aria-hidden>
+            &gt;
+          </span>
+          <input
+            ref={inputRef}
+            className={styles.input}
+            type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-activedescendant={activeId}
+            aria-autocomplete="list"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            placeholder="A page, a game, a term, a port number"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKeyDown}
+          />
+          <button type="button" className={styles.esc} onClick={close} aria-label="Close">
+            esc
+          </button>
+        </div>
+
+        {failed ? (
+          <p className={styles.empty}>The index did not load. The nav still works, and so does guessing the address.</p>
+        ) : !items ? (
+          <p className={styles.empty}>Loading the index. It is one small file, fetched once.</p>
+        ) : rows.length === 0 ? (
+          <p className={styles.empty}>
+            Nothing for &ldquo;{query.trim()}&rdquo;. The site is small. Try fewer letters, a number, or a path like /play.
+          </p>
+        ) : (
+          <ul id="palette-list" ref={listRef} className={styles.list} role="listbox" aria-label="Results">
+            {rows.map((r, i) => (
+              <Row
+                key={r.item.id}
+                index={i}
+                section={r.section}
+                item={r.item}
+                tokens={tokens}
+                selected={i === active}
+                onHover={() => setActive(i)}
+                onPick={() => go(r.item)}
+              />
+            ))}
+          </ul>
+        )}
+
+        <div className={styles.foot}>
+          {status ? (
+            <span className={styles.footStatus} role="status">
+              {status}
+            </span>
+          ) : (
+            <span>Try teapot, 137, 6379, thundering herd, or a path.</span>
+          )}
+          <span className={styles.footKeys}>
+            <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>enter</kbd> go, <kbd>esc</kbd> leave
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Row({
+  index,
+  section,
+  item,
+  tokens,
+  selected,
+  onHover,
+  onPick,
+}: {
+  index: number;
+  section?: string;
+  item: Item;
+  tokens: string[];
+  selected: boolean;
+  onHover: () => void;
+  onPick: () => void;
+}) {
+  return (
+    <>
+      {section ? (
+        <li className={styles.section} role="presentation">
+          {section}
+        </li>
+      ) : null}
+      <li
+        id={`palette-opt-${item.id}`}
+        data-index={index}
+        className={styles.row}
+        role="option"
+        aria-selected={selected}
+        onMouseMove={onHover}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={onPick}
+      >
+        <span className={styles.title}>
+          <Highlight text={item.title} tokens={tokens} />
+        </span>
+        <span className={styles.group}>{GROUP_LABEL[item.group]}</span>
+        {item.hint ? <span className={styles.hint}>{item.hint}</span> : null}
+      </li>
+    </>
+  );
+}
+
+function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
+  const ranges = tokens.length ? matchRanges(text, tokens) : [];
+  if (!ranges.length) return <>{text}</>;
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  ranges.forEach(([a, b], i) => {
+    if (a > last) parts.push(text.slice(last, a));
+    parts.push(<mark key={i}>{text.slice(a, b)}</mark>);
+    last = b;
+  });
+  if (last < text.length) parts.push(text.slice(last));
+  return <>{parts}</>;
+}

@@ -10,7 +10,8 @@ import {
 import { renderMarkdown, extractToc } from '@/lib/markdown';
 import { IDENTITY } from '@/data/career';
 import { SITE_URL, PERSON_ID, breadcrumb } from '@/lib/seo';
-import BlogNav from '../BlogNav';
+import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
+import { PostList, formatDate, linkClass } from '../PostCard';
 import styles from './post.module.css';
 
 export function generateStaticParams() {
@@ -57,6 +58,26 @@ export async function generateMetadata({
   };
 }
 
+// A neighbour row for the older / newer navigation: label left, title right.
+function AdjacentRow({
+  label,
+  rel,
+  post,
+}: {
+  label: string;
+  rel: 'prev' | 'next';
+  post: { slug: string; title: string };
+}) {
+  return (
+    <li className="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[6rem_1fr]">
+      <span className="text-sm text-ink-3 sm:pt-[0.15rem] sm:text-[0.9375rem]">{label}</span>
+      <Link href={`/blog/${post.slug}/`} rel={rel} className={`font-semibold ${linkClass}`}>
+        {post.title}
+      </Link>
+    </li>
+  );
+}
+
 export default async function BlogPostPage({
   params,
 }: {
@@ -93,7 +114,7 @@ export default async function BlogPostPage({
   ]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300">
+    <PageShell current="writing">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
@@ -102,157 +123,107 @@ export default async function BlogPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <BlogNav />
 
-      <main className="mx-auto max-w-3xl px-6 py-12">
-        <article>
-          <header>
-            <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-purple-300/80">
-              {post.date}
-              {post.series ? ` · ${post.series}${post.part ? ` · part ${post.part}` : ''}` : ''}
-            </p>
-            <h1 className="mt-3 font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              {post.title}
-            </h1>
-            <p className="mt-4 text-sm leading-relaxed text-slate-400">{post.excerpt}</p>
-            <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs text-slate-500">
-              <span>{post.readTime}</span>
-              <span aria-hidden>·</span>
-              {post.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/blog/tags/${tag}/`}
-                  className="rounded border border-slate-800 bg-slate-900/60 px-2 py-0.5 text-slate-400 transition-colors hover:border-cyan-300/40 hover:text-cyan-300"
-                >
+      <article>
+        <PageHeader
+          kicker={
+            <>
+              <time dateTime={post.date}>{formatDate(post.date)}</time>, {post.readTime} read
+            </>
+          }
+          title={post.title}
+          lede={post.excerpt}
+        >
+          <p className="mt-4 text-[0.9375rem] text-ink-2">
+            Tagged{' '}
+            {post.tags.map((tag, i) => (
+              <span key={tag}>
+                {i > 0 ? ', ' : ''}
+                <Link href={`/blog/tags/${tag}/`} className={linkClass}>
                   {tag}
                 </Link>
-              ))}
-            </p>
-          </header>
+              </span>
+            ))}
+            .
+          </p>
+        </PageHeader>
 
-          {post.cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={post.cover}
-              alt={post.title}
-              width={1200}
-              height={630}
-              className="mt-8 rounded-lg border border-slate-800/80"
-            />
-          ) : null}
-
-          {seriesPosts.length > 1 ? (
-            <aside
-              aria-label="Series"
-              className="mt-8 rounded-lg border border-slate-800/80 bg-slate-900/40 p-5"
-            >
-              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan-300">
-                {post.series} · {seriesPosts.length} parts
-              </p>
-              <ol className="mt-3 space-y-1.5 font-mono text-sm">
-                {seriesPosts.map((entry) => (
-                  <li key={entry.slug} className="flex gap-3">
-                    <span className="text-slate-600">{entry.part}.</span>
-                    {entry.slug === post.slug ? (
-                      <span className="text-slate-100">{entry.title} ◀</span>
-                    ) : (
-                      <Link
-                        href={`/blog/${entry.slug}/`}
-                        className="text-slate-400 transition-colors hover:text-cyan-300"
-                      >
-                        {entry.title}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </aside>
-          ) : null}
-
-          {toc.length > 2 ? (
-            <details className={`${styles.toc} mt-8`}>
-              <summary>On this page</summary>
-              <ul>
-                {toc.map((entry) => (
-                  <li key={entry.id} className={entry.depth === 3 ? styles.tocSub : undefined}>
-                    <a href={`#${entry.id}`}>{entry.text}</a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
-
-          <div
-            className={`${styles.body} mt-10`}
-            dangerouslySetInnerHTML={{ __html: contentHtml }}
+        {post.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={post.cover}
+            alt={post.title}
+            width={1200}
+            height={630}
+            className="mb-10 h-auto w-full border border-rule"
           />
-        </article>
+        ) : null}
 
-        {/* Prev / next, styled like a Vim statusline — same visual language
-            as the post covers. */}
-        <nav
-          aria-label="Adjacent posts"
-          className="mt-14 flex items-stretch overflow-hidden rounded border border-slate-800/80 bg-slate-900/80 font-mono text-xs"
-        >
-          <span className="flex items-center bg-cyan-300/90 px-3 py-2.5 font-bold uppercase tracking-wide text-slate-950">
-            {post.series && post.part ? `${post.part} of ${seriesPosts.length}` : 'post'}
-          </span>
-          {older ? (
-            <Link
-              href={`/blog/${older.slug}/`}
-              className="flex min-w-0 items-center gap-2 px-3 text-slate-400 transition-colors hover:text-cyan-300"
-              rel="prev"
-            >
-              <span aria-hidden>←</span>
-              <span className="truncate">{older.title}</span>
-            </Link>
-          ) : null}
-          {newer ? (
-            <Link
-              href={`/blog/${newer.slug}/`}
-              className="ml-auto flex min-w-0 items-center gap-2 px-3 text-slate-400 transition-colors hover:text-cyan-300"
-              rel="next"
-            >
-              <span className="truncate">{newer.title}</span>
-              <span aria-hidden>→</span>
-            </Link>
-          ) : null}
-        </nav>
+        {seriesPosts.length > 1 ? (
+          <nav aria-label="Series" className="mb-10 max-w-[65ch]">
+            <p className="text-[0.9375rem] text-ink-2">
+              Part {post.part} of {seriesPosts.length} in &ldquo;{post.series}&rdquo;.
+            </p>
+            <ol className="m-0 mt-3 list-none border-t border-rule p-0">
+              {seriesPosts.map((entry) => (
+                <li
+                  key={entry.slug}
+                  className="grid grid-cols-[2rem_1fr] gap-x-4 border-b border-rule py-2.5 text-[0.9375rem]"
+                >
+                  <span className="text-ink-3">{entry.part}</span>
+                  {entry.slug === post.slug ? (
+                    <span className="font-semibold text-ink" aria-current="page">
+                      {entry.title}
+                    </span>
+                  ) : (
+                    <Link href={`/blog/${entry.slug}/`} className={linkClass}>
+                      {entry.title}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
 
-        {related.length ? (
-          <section aria-label="Related posts" className="mt-12">
-            <h2 className="font-mono text-xs uppercase tracking-[0.3em] text-cyan-300">
-              Related
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {related.map((entry) => (
-                <li key={entry.slug}>
-                  <Link
-                    href={`/blog/${entry.slug}/`}
-                    className="text-slate-200 transition-colors hover:text-cyan-300"
-                  >
-                    {entry.title}
-                  </Link>
-                  <span className="ml-2 font-mono text-xs text-slate-600">
-                    {entry.readTime}
-                  </span>
+        {toc.length > 2 ? (
+          <details className={styles.toc}>
+            <summary>On this page</summary>
+            <ul>
+              {toc.map((entry) => (
+                <li key={entry.id} className={entry.depth === 3 ? styles.tocSub : undefined}>
+                  <a href={`#${entry.id}`}>{entry.text}</a>
                 </li>
               ))}
             </ul>
-          </section>
+          </details>
         ) : null}
 
-        <footer className="mt-16 border-t border-slate-800/80 pt-6">
-          <p className="text-sm text-slate-500">
-            <Link
-              href="/blog"
-              className="text-slate-400 underline decoration-slate-700 underline-offset-4 transition-colors hover:text-cyan-300"
-            >
-              ← All posts
-            </Link>
-          </p>
-        </footer>
-      </main>
-    </div>
+        <div className={styles.body} dangerouslySetInnerHTML={{ __html: contentHtml }} />
+      </article>
+
+      {older || newer ? (
+        <nav aria-labelledby="adjacent-h">
+          <SectionTitle id="adjacent-h">Keep reading</SectionTitle>
+          <ul className="m-0 list-none border-t border-rule p-0">
+            {newer ? <AdjacentRow label="Newer" rel="next" post={newer} /> : null}
+            {older ? <AdjacentRow label="Older" rel="prev" post={older} /> : null}
+          </ul>
+        </nav>
+      ) : null}
+
+      {related.length ? (
+        <section aria-labelledby="related-h">
+          <SectionTitle id="related-h">Related</SectionTitle>
+          <PostList posts={related} compact />
+        </section>
+      ) : null}
+
+      <p className="mt-10 text-[0.9375rem] text-ink-2">
+        <Link href="/blog" className={linkClass}>
+          All posts
+        </Link>
+      </p>
+    </PageShell>
   );
 }

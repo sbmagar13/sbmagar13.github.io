@@ -1,22 +1,62 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   Design tokens. Two themes, day and night, switched by data-theme on <html>.
+   Day is chart paper, not cream; night is a deep slate, not a tinted black.
+   One accent, the magenta of aeronautical charts, is reserved for the live
+   layer: the visitor, the arcs, the measured numbers.
+   ------------------------------------------------------------------------- */
+
+:root,
+:root[data-theme="day"] {
+  --paper: #eceeea;
+  --ink: #15191d;
+  --ink-2: #4f5a55;
+  --ink-3: #626c67;
+  --rule: #cbd0c8;
+  --land: #d8dcd4;
+  --land-stroke: #bcc3ba;
+  --grid: #dfe3dc;
+  --night: rgba(21, 25, 29, 0.09);
+  --signal: #b5276e;
+  --signal-soft: rgba(181, 39, 110, 0.12);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  color-scheme: light;
+}
+
+:root[data-theme="night"] {
+  --paper: #121a21;
+  --ink: #e6e8e2;
+  --ink-2: #a4ada6;
+  --ink-3: #808c86;
+  --rule: #2b3741;
+  --land: #1d2932;
+  --land-stroke: #2f3c47;
+  --grid: #1a252e;
+  --night: rgba(0, 0, 0, 0.3);
+  --signal: #f08bc1;
+  --signal-soft: rgba(240, 139, 193, 0.14);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Token colors as Tailwind utilities (text-ink-2, bg-paper, border-rule,
+     text-signal ...) so content pages can use utilities for layout and the
+     tokens for color. */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-land: var(--land);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-plex-mono);
 }
 
 html {
@@ -25,13 +65,23 @@ html {
 }
 
 body {
+  /* Older pages still reference the Geist variable names; point them at
+     the new families so nothing has to be touched to pick them up. */
+  --font-geist-sans: var(--font-archivo);
+  --font-geist-mono: var(--font-plex-mono);
+
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: none;
   text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

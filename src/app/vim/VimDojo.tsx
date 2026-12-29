@@ -7,11 +7,11 @@ import {
   PLAYGROUND,
   dailyHoleFor,
   rankFor,
-  type VimLevel,
   type DailyHole,
 } from '@/lib/vim/levels';
 import Buffer from './Buffer';
 import Confetti from './Confetti';
+import styles from './vim.module.css';
 
 const STORAGE_KEY = 'vim-dojo-progress';
 const SITE = 'https://sagarbudhathoki.com/vim';
@@ -50,7 +50,7 @@ function saveProgress(progress: Progress) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
-    // private mode — progress just won't persist
+    // private mode: progress just won't persist
   }
 }
 
@@ -73,14 +73,14 @@ function freshState(challenge: ActiveChallenge): VimState {
 
 const CHEATSHEET: { group: string; rows: [string, string][] }[] = [
   {
-    group: 'verbs (operators)',
+    group: 'Verbs (operators)',
     rows: [
       ['d', 'delete'],
       ['c', 'change (delete, then insert)'],
     ],
   },
   {
-    group: 'nouns (text objects)',
+    group: 'Nouns (text objects)',
     rows: [
       ['iw / aw', 'inner word / a word (+space)'],
       ['i" / a"', 'inside / around quotes'],
@@ -88,7 +88,7 @@ const CHEATSHEET: { group: string; rows: [string, string][] }[] = [
     ],
   },
   {
-    group: 'motions',
+    group: 'Motions',
     rows: [
       ['h j k l', 'left, down, up, right'],
       ['w b e', 'word forward / back / end'],
@@ -98,7 +98,7 @@ const CHEATSHEET: { group: string; rows: [string, string][] }[] = [
     ],
   },
   {
-    group: 'adverbs & multipliers',
+    group: 'Adverbs and multipliers',
     rows: [
       ['3w 3dd', 'counts: do it N times'],
       ['.', 'repeat the last change'],
@@ -106,7 +106,7 @@ const CHEATSHEET: { group: string; rows: [string, string][] }[] = [
     ],
   },
   {
-    group: 'small verbs & insert',
+    group: 'Small verbs and insert',
     rows: [
       ['x', 'delete char under cursor'],
       ['r{c}', 'replace char'],
@@ -117,6 +117,30 @@ const CHEATSHEET: { group: string; rows: [string, string][] }[] = [
     ],
   },
 ];
+
+// House button styles. Plain hairline buttons; the primary one is inked in.
+const BTN =
+  'border border-rule px-3 py-1.5 font-mono text-sm text-ink-2 transition-colors hover:border-ink hover:text-ink';
+const BTN_PRIMARY =
+  'border border-ink px-3 py-1.5 font-mono text-sm text-ink transition-colors hover:bg-land';
+const LINKISH =
+  'text-ink underline underline-offset-[3px] decoration-rule transition-colors hover:decoration-signal';
+const KBD = 'border border-rule bg-land px-1.5 py-0.5 font-mono text-ink';
+
+// Best score for a row: the number in mono, inked in signal when it made par.
+function BestScore({ best, par }: { best: number | undefined; par: number }) {
+  if (best === undefined) return null;
+  const atPar = best <= par;
+  return (
+    <span
+      className={`font-mono text-sm tabular-nums ${atPar ? 'text-signal' : 'text-ink-3'}`}
+      title={atPar ? `${best} keys, at par` : `${best} keys, par ${par}`}
+    >
+      {best}
+      <span className="sr-only">{atPar ? ' keys, at par' : ' keys'}</span>
+    </span>
+  );
+}
 
 export default function VimDojo() {
   const [entry, setEntry] = useState<Entry>({ kind: 'level', index: 0 });
@@ -247,7 +271,7 @@ export default function VimDojo() {
     ).join('');
     const total = LEVELS.reduce((sum, l) => sum + (progress[l.id] ?? 0), 0);
     const parTotal = LEVELS.reduce((sum, l) => sum + l.par, 0);
-    return `Vim Dojo — ${completedCount}/${LEVELS.length} cleared\n${row}  (${parCount} at par)\nkeys ${total} · par ${parTotal}\nrank: ${rank}\n${SITE}`;
+    return `Vim Dojo: ${completedCount}/${LEVELS.length} cleared\n${row}  (${parCount} at par)\nkeys ${total}, par ${parTotal}\nrank: ${rank}\n${SITE}`;
   }, [progress, completedCount, parCount, rank]);
 
   const copyShare = useCallback(async () => {
@@ -256,7 +280,7 @@ export default function VimDojo() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // clipboard blocked — show the text, user copies by hand
+      // clipboard blocked: show the text, user copies by hand
       window.prompt('copy your result:', shareText);
     }
   }, [shareText]);
@@ -264,39 +288,25 @@ export default function VimDojo() {
   const isPlayground = entry.kind === 'play';
   const rightStatus =
     isPlayground || !challenge.par
-      ? `${state.keystrokes} keys · sandbox`
-      : `${state.keystrokes} keys · par ${challenge.par}`;
+      ? `${state.keystrokes} keys, sandbox`
+      : `${state.keystrokes} keys, par ${challenge.par}`;
+
+  const dailyBest = daily ? progress[`daily:${daily.dateKey}`] : undefined;
+
+  const rowBase =
+    'grid w-full grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 border-b border-rule py-2.5 text-left transition-colors';
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
+    <div className="grid gap-10 lg:grid-cols-[15rem_1fr] lg:gap-14">
       {/* sidebar */}
       <aside className="order-2 lg:order-1">
-        {/* daily hole */}
-        <button
-          onClick={() => daily && load({ kind: 'daily' })}
-          disabled={!daily}
-          data-testid="daily-hole"
-          className={`flex w-full items-baseline gap-2 rounded border px-3 py-2 text-left font-mono text-sm transition-colors ${
-            entry.kind === 'daily'
-              ? 'border-amber-300/50 bg-slate-800/80 text-amber-200'
-              : 'border-slate-800 text-slate-400 hover:border-amber-300/40 hover:text-amber-300'
-          }`}
-        >
-          <span aria-hidden>⛳</span>
-          <span className="flex-1 truncate">
-            daily hole{daily ? ` · ${daily.hole.title.toLowerCase()}` : ''}
+        <p className="flex items-baseline justify-between text-sm text-ink-3">
+          <span>Levels</span>
+          <span>
+            {completedCount} of {LEVELS.length} cleared
           </span>
-          {daily && progress[`daily:${daily.dateKey}`] !== undefined ? (
-            <span className={progress[`daily:${daily.dateKey}`] <= daily.hole.par ? 'text-amber-300' : 'text-emerald-400'}>
-              {progress[`daily:${daily.dateKey}`]}
-            </span>
-          ) : null}
-        </button>
-
-        <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.3em] text-slate-500">
-          levels · {completedCount}/{LEVELS.length}
         </p>
-        <ol className="mt-2 space-y-1 font-mono text-sm">
+        <ol className="mt-2 border-t border-rule">
           {LEVELS.map((lvl, index) => {
             const best = progress[lvl.id];
             const current = entry.kind === 'level' && entry.index === index;
@@ -304,17 +314,14 @@ export default function VimDojo() {
               <li key={lvl.id}>
                 <button
                   onClick={() => load({ kind: 'level', index })}
-                  className={`flex w-full items-baseline gap-2 rounded px-2 py-1 text-left transition-colors ${
-                    current ? 'bg-slate-800/80 text-slate-100' : 'text-slate-400 hover:text-cyan-300'
-                  }`}
+                  aria-current={current ? 'true' : undefined}
+                  className={`${rowBase} ${current ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}
                 >
-                  <span className="text-slate-600">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="flex-1 truncate">{lvl.title}</span>
-                  {best !== undefined ? (
-                    <span className={best <= lvl.par ? 'text-amber-300' : 'text-emerald-400'}>
-                      {best <= lvl.par ? '⛳' : '✓'}
-                    </span>
-                  ) : null}
+                  <span className={`tabular-nums ${current ? 'text-signal' : 'text-ink-3'}`}>
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className={`truncate ${current ? 'font-semibold' : ''}`}>{lvl.title}</span>
+                  <BestScore best={best} par={lvl.par} />
                 </button>
               </li>
             );
@@ -323,30 +330,43 @@ export default function VimDojo() {
 
         <button
           onClick={() => load({ kind: 'play' })}
-          className={`mt-3 flex w-full items-baseline gap-2 rounded px-2 py-1 text-left font-mono text-sm transition-colors ${
-            isPlayground ? 'bg-slate-800/80 text-slate-100' : 'text-slate-400 hover:text-cyan-300'
-          }`}
+          aria-current={isPlayground ? 'true' : undefined}
+          className={`${rowBase} ${isPlayground ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}
         >
-          <span className="text-slate-600">∞</span>
-          <span>playground</span>
+          <span aria-hidden />
+          <span className={isPlayground ? 'font-semibold' : ''}>Playground</span>
+          <span />
+        </button>
+
+        {/* daily hole */}
+        <button
+          onClick={() => daily && load({ kind: 'daily' })}
+          disabled={!daily}
+          data-testid="daily-hole"
+          aria-current={entry.kind === 'daily' ? 'true' : undefined}
+          className={`${rowBase} ${entry.kind === 'daily' ? 'text-ink' : 'text-ink-2 hover:text-ink'} disabled:text-ink-3`}
+        >
+          <span aria-hidden />
+          <span className="min-w-0">
+            <span className={entry.kind === 'daily' ? 'font-semibold' : ''}>Daily hole</span>
+            {daily ? <span className="block truncate text-sm text-ink-3">{daily.hole.title}</span> : null}
+          </span>
+          {daily ? <BestScore best={dailyBest} par={daily.hole.par} /> : <span />}
         </button>
 
         {/* rank + share */}
-        <div className="mt-6 rounded border border-slate-800 bg-slate-900/40 p-3 font-mono text-xs">
-          <p className="text-slate-500">
-            rank: <span className={allDone ? 'text-amber-300' : 'text-slate-300'}>{rank}</span>
+        <div className="mt-6 text-sm text-ink-2">
+          <p>
+            Rank: <span className="text-ink">{rank}</span>
           </p>
-          <p className="mt-1 text-slate-600">⛳ {parCount} at par</p>
+          <p className="mt-1 text-ink-3">{parCount} at par</p>
           {allDone ? (
-            <div className="mt-3" data-testid="share-card">
-              <pre className="whitespace-pre-wrap rounded border border-slate-800 bg-[#0B0E13] p-2 text-[11px] leading-relaxed text-slate-400">
+            <div className="mt-4" data-testid="share-card">
+              <pre className="whitespace-pre-wrap border border-rule bg-land p-3 font-mono text-xs leading-relaxed text-ink">
                 {shareText}
               </pre>
-              <button
-                onClick={copyShare}
-                className="mt-2 w-full rounded bg-cyan-300/90 px-3 py-1.5 font-bold text-slate-950 transition-colors hover:bg-cyan-200"
-              >
-                {copied ? 'copied — go brag' : 'copy result'}
+              <button onClick={copyShare} className={`${BTN_PRIMARY} mt-2 w-full`}>
+                {copied ? 'Copied, go brag' : 'Copy result'}
               </button>
             </div>
           ) : null}
@@ -354,30 +374,40 @@ export default function VimDojo() {
       </aside>
 
       {/* main area */}
-      <section className="order-1 lg:order-2">
+      <section className="order-1 min-w-0 lg:order-2">
         <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 className="font-mono text-lg font-semibold text-slate-100">
-            {entry.kind === 'level'
-              ? `${String(entry.index + 1).padStart(2, '0')} · ${challenge.title}`
-              : entry.kind === 'daily'
-                ? `⛳ daily · ${challenge.title}`
-                : '∞ · playground'}
+          <h2 className="text-[1.25rem] font-semibold tracking-tight text-ink">
+            {entry.kind === 'level' ? (
+              <>
+                <span className="mr-2 font-normal tabular-nums text-ink-3">
+                  {String(entry.index + 1).padStart(2, '0')}
+                </span>
+                {challenge.title}
+              </>
+            ) : entry.kind === 'daily' ? (
+              <>
+                <span className="mr-2 font-normal text-ink-3">Daily hole</span>
+                {challenge.title}
+              </>
+            ) : (
+              'Playground'
+            )}
           </h2>
-          <span className="font-mono text-xs text-slate-500">keys: {challenge.keys}</span>
+          <span className="text-sm text-ink-3">
+            Keys: <span className="font-mono text-ink-2">{challenge.keys}</span>
+          </span>
         </header>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">{challenge.instruction}</p>
+        <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-ink-2">{challenge.instruction}</p>
 
         <div
           ref={bufferRef}
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className="group relative mt-4 cursor-text overflow-hidden rounded-lg border border-slate-800 bg-[#0E1116] outline-none focus:border-cyan-300/40"
-          aria-label="Vim buffer — click to focus, then use Vim keys"
+          className={`${styles.frame} ${styles.focusable} mt-4 cursor-text`}
+          aria-label="Vim buffer. Click to focus, then use Vim keys"
         >
           <Confetti nonce={confettiNonce} />
-          <div className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-center bg-slate-950/70 font-mono text-sm text-slate-300 group-focus:!hidden [@media(hover:hover)]:flex">
-            click here, then speak Vim
-          </div>
+          <div className={styles.veil}>Click here, then speak Vim</div>
           <Buffer
             state={state}
             filename={
@@ -396,11 +426,11 @@ export default function VimDojo() {
         </div>
 
         {/* message + key ticker */}
-        <div className="mt-2 flex min-h-6 items-center gap-3 font-mono text-xs">
-          {state.message ? <span className="text-rose-300">{state.message}</span> : null}
-          <span className="ml-auto flex flex-wrap justify-end gap-1 text-slate-600">
+        <div className="mt-2 flex min-h-6 items-center gap-3 text-xs">
+          {state.message ? <span className="font-mono text-signal">{state.message}</span> : null}
+          <span className="ml-auto flex flex-wrap justify-end gap-1">
             {keyLog.slice(-14).map((k, i) => (
-              <kbd key={`${i}-${k}`} className="rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5">
+              <kbd key={`${i}-${k}`} className={`${KBD} text-ink-2`}>
                 {k === ' ' ? '␣' : k}
               </kbd>
             ))}
@@ -409,110 +439,86 @@ export default function VimDojo() {
 
         {/* goal */}
         {challenge.goalLines && !done ? (
-          <div className="mt-4 rounded-lg border border-slate-800/80 bg-slate-900/40 p-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-purple-300/80">
-              target buffer
-            </p>
-            <pre className="mt-2 overflow-x-auto font-mono text-sm leading-6 text-slate-400">
+          <div className="mt-5">
+            <p className="text-sm text-ink-3">Target buffer</p>
+            <pre className="mt-2 overflow-x-auto border border-rule bg-land p-4 font-mono text-sm leading-6 text-ink">
               {challenge.goalLines.join('\n')}
             </pre>
           </div>
         ) : null}
 
         {/* controls */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 font-mono text-xs">
-          <button
-            onClick={() => load(entry)}
-            className="rounded border border-slate-800 px-3 py-1.5 text-slate-400 transition-colors hover:border-cyan-300/40 hover:text-cyan-300"
-          >
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <button onClick={() => load(entry)} className={BTN}>
             :restart
           </button>
-          <button
-            onClick={() => setShowHint((v) => !v)}
-            className="rounded border border-slate-800 px-3 py-1.5 text-slate-400 transition-colors hover:border-cyan-300/40 hover:text-cyan-300"
-          >
+          <button onClick={() => setShowHint((v) => !v)} className={BTN} aria-pressed={showHint}>
             :hint
           </button>
-          <button
-            onClick={() => setCheatOpen(true)}
-            className="rounded border border-slate-800 px-3 py-1.5 text-slate-400 transition-colors hover:border-cyan-300/40 hover:text-cyan-300"
-          >
+          <button onClick={() => setCheatOpen(true)} className={BTN}>
             :keys
           </button>
           {entry.kind === 'level' && entry.index < LEVELS.length - 1 ? (
-            <button
-              onClick={() => load({ kind: 'level', index: entry.index + 1 })}
-              className="rounded border border-slate-800 px-3 py-1.5 text-slate-400 transition-colors hover:border-cyan-300/40 hover:text-cyan-300"
-            >
+            <button onClick={() => load({ kind: 'level', index: entry.index + 1 })} className={BTN}>
               :next
             </button>
           ) : null}
         </div>
 
         {showHint ? (
-          <p className="mt-3 rounded border border-slate-800 bg-slate-900/60 p-3 font-mono text-xs leading-relaxed text-slate-400">
+          <p className="mt-4 max-w-[65ch] text-[0.9375rem] leading-relaxed text-ink-2">
+            <span className="text-ink-3">Hint: </span>
             {challenge.hint}
           </p>
         ) : null}
 
         {/* completion */}
         {done ? (
-          <div className="mt-4 rounded-lg border border-cyan-300/30 bg-slate-900/70 p-5">
-            <p className="font-mono text-sm text-cyan-300">
-              {entry.kind === 'daily' ? 'daily hole sunk' : 'level complete'} ·{' '}
-              {state.keystrokes} keys
+          <div className="mt-6 max-w-[65ch] border-t border-rule pt-5">
+            <p className="font-semibold text-ink">
+              {entry.kind === 'daily' ? 'Daily hole sunk' : 'Level complete'},{' '}
+              <span className="font-mono font-normal">{state.keystrokes}</span> keys
               {challenge.par !== undefined
                 ? state.keystrokes <= challenge.par
-                  ? ' · ⛳ PAR — clean.'
-                  : ` · par is ${challenge.par}`
-                : ''}
+                  ? ', at par. Clean.'
+                  : `, par is ${challenge.par}.`
+                : '.'}
             </p>
             {challenge.lesson ? (
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{challenge.lesson}</p>
+              <p className="mt-2 text-base leading-relaxed text-ink-2">{challenge.lesson}</p>
             ) : null}
             {challenge.parSolution && state.keystrokes > (challenge.par ?? 0) ? (
               revealPar ? (
-                <p className="mt-3 flex flex-wrap items-center gap-1 font-mono text-xs text-slate-400">
-                  <span className="mr-1 text-slate-500">the par line:</span>
+                <p className="mt-3 flex flex-wrap items-center gap-1 text-sm text-ink-2">
+                  <span className="mr-1 text-ink-3">The par line</span>
                   {challenge.parSolution.map((k, i) => (
-                    <kbd
-                      key={i}
-                      className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-cyan-200"
-                    >
+                    <kbd key={i} className={`${KBD} text-xs`}>
                       {k === 'Escape' ? '⎋' : k}
                     </kbd>
                   ))}
                 </p>
               ) : (
-                <button
-                  onClick={() => setRevealPar(true)}
-                  className="mt-3 font-mono text-xs text-slate-500 underline decoration-slate-700 underline-offset-4 transition-colors hover:text-cyan-300"
-                >
-                  reveal the par line (or :restart and golf it yourself)
+                <button onClick={() => setRevealPar(true)} className={`${LINKISH} mt-3 text-sm`}>
+                  Reveal the par line (or :restart and golf it yourself)
                 </button>
               )
             ) : null}
-            <div className="mt-4 flex flex-wrap gap-3 font-mono text-xs">
-              <button
-                onClick={() => load(entry)}
-                className="rounded border border-slate-700 px-3 py-1.5 text-slate-300 transition-colors hover:border-cyan-300/40 hover:text-cyan-300"
-              >
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button onClick={() => load(entry)} className={BTN}>
                 :again
               </button>
               {entry.kind === 'level' && entry.index < LEVELS.length - 1 ? (
                 <button
                   onClick={() => load({ kind: 'level', index: entry.index + 1 })}
-                  className="rounded bg-cyan-300/90 px-3 py-1.5 font-bold text-slate-950 transition-colors hover:bg-cyan-200"
+                  className={BTN_PRIMARY}
                 >
                   :next level
                 </button>
               ) : entry.kind === 'daily' ? (
-                <span className="flex items-center text-amber-300">
-                  new hole tomorrow — same time, same dojo
-                </span>
+                <span className="text-sm text-ink-2">New hole tomorrow, same time, same dojo.</span>
               ) : allDone ? (
-                <span className="flex items-center text-amber-300">
-                  dojo cleared ⛳ — copy your result from the sidebar
+                <span className="text-sm text-ink-2">
+                  Dojo cleared. Copy your result below the level list.
                 </span>
               ) : null}
             </div>
@@ -522,48 +528,42 @@ export default function VimDojo() {
         {/* cheatsheet overlay */}
         {cheatOpen ? (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-paper/80 p-4 sm:p-6"
             onClick={() => setCheatOpen(false)}
           >
             <div
-              className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-lg border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+              className="max-h-[85vh] w-full max-w-lg overflow-y-auto border border-rule bg-paper p-5 sm:p-6"
               onClick={(e) => e.stopPropagation()}
               data-testid="cheatsheet"
+              role="dialog"
+              aria-label="The grammar: a Vim cheatsheet"
             >
               <div className="flex items-baseline justify-between">
-                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan-300">
-                  the grammar
-                </p>
+                <h3 className="text-[1.125rem] font-semibold tracking-tight text-ink">The grammar</h3>
                 <button
                   onClick={() => setCheatOpen(false)}
-                  className="font-mono text-xs text-slate-500 hover:text-cyan-300"
+                  className="font-mono text-sm text-ink-2 transition-colors hover:text-ink"
                 >
                   :q
                 </button>
               </div>
               {CHEATSHEET.map(({ group, rows }) => (
-                <div key={group} className="mt-4">
-                  <p className="font-mono text-xs font-bold uppercase tracking-wide text-slate-500">
-                    {group}
-                  </p>
-                  <table className="mt-1 w-full font-mono text-sm">
-                    <tbody>
+                <div key={group} className="mt-5">
+                  <p className="text-sm text-ink-3">{group}</p>
+                  <table className="mt-1 w-full border-t border-rule text-sm">
+                    <tbody className="divide-y divide-rule">
                       {rows.map(([keys, desc]) => (
                         <tr key={keys}>
-                          <td className="w-28 py-1 pr-4 align-top">
-                            <kbd className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-cyan-200">
-                              {keys}
-                            </kbd>
-                          </td>
-                          <td className="py-1 text-slate-400">{desc}</td>
+                          <td className="w-28 py-1.5 pr-4 align-top font-mono text-ink">{keys}</td>
+                          <td className="py-1.5 text-ink-2">{desc}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               ))}
-              <p className="mt-4 font-mono text-xs text-slate-600">
-                verb + noun = sentence. count = adverb. that&apos;s the whole language.
+              <p className="mt-5 text-sm text-ink-3">
+                Verb + noun = sentence. Count = adverb. That&apos;s the whole language.
               </p>
             </div>
           </div>

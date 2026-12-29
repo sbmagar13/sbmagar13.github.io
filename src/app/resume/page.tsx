@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import {
   IDENTITY,
   RACKS,
@@ -13,10 +12,11 @@ import {
   type SkillData,
 } from '@/data/career';
 import { SITE_URL, breadcrumb } from '@/lib/seo';
+import { PageShell } from '@/components/Site/Page';
 import './resume.css';
 
 // =============================================================================
-// /resume · print-perfect one-page A4 resume, server-rendered.
+// /resume, a print-perfect one-page A4 resume, server-rendered.
 //
 // Every fact on this page comes from src/data/career.ts. Bullets reference
 // STORIES bodies and RACKS descriptions directly; the handful of strings that
@@ -25,7 +25,9 @@ import './resume.css';
 // change career.ts first, then re-sync the tagged literals.
 //
 // The orchestrator prints this page to /resume.pdf with headless Chrome, so
-// resume.css owns the typography (em-based, rescaled once for print).
+// resume.css owns the typography (em-based, rescaled once for print). On
+// screen the sheet sits inside the site chrome (PageShell); in print the
+// chrome is hidden and the sheet alone fills the A4 page.
 // =============================================================================
 
 export const metadata: Metadata = {
@@ -63,6 +65,16 @@ function firstSentences(text: string, count: number): string {
   return head.endsWith('.') ? head : `${head}.`;
 }
 
+// career.ts joins a few pairs with a middle dot. The resume uses plain
+// punctuation instead: "a to b" for a range, commas for everything else.
+function range(text: string): string {
+  return text.replace(/\s*·\s*/g, ' to ');
+}
+
+function commas(text: string): string {
+  return text.replace(/\s*·\s*/g, ', ');
+}
+
 function skillsFor(categories: Category[]): SkillData[] {
   return SKILLS.filter((s) => categories.includes(s.category));
 }
@@ -92,8 +104,8 @@ const JOBS: ResumeJob[] = [
     // MILESTONES '2023': "Joined Threadcode Technologies as DevOps / SRE for
     // EventLogic, a Swedish multi-tenant event-management SaaS."
     role: 'DevOps / SRE Engineer',
-    org: 'Threadcode Technologies Pvt. Ltd. · EventLogic, Swedish multi-tenant event-management SaaS · Lalitpur, Nepal',
-    period: 'May 2023 · present',
+    org: 'Threadcode Technologies Pvt. Ltd. (EventLogic, Swedish multi-tenant event-management SaaS), Lalitpur, Nepal',
+    period: 'May 2023 to present',
     bullets: [
       // Verbatim from MILESTONES '2023'.
       'Owner of the entire AWS platform end to end: ECS Fargate, Aurora PostgreSQL, ElastiCache Redis, Amazon MQ in eu-north-1.',
@@ -111,8 +123,8 @@ const JOBS: ResumeJob[] = [
     // MILESTONES '2021': "Joined Cloudyfox Technology in September as DevOps
     // Engineer."
     role: 'DevOps Engineer',
-    org: 'Cloudyfox Technology Pvt. Ltd. · Kathmandu, Nepal',
-    period: 'Sep 2021 · Apr 2023',
+    org: 'Cloudyfox Technology Pvt. Ltd., Kathmandu, Nepal',
+    period: 'Sep 2021 to Apr 2023',
     bullets: [
       // Verbatim from MILESTONES '2022'.
       'Ran Kubernetes for containerized workloads at Cloudyfox. Built CI/CD on GitLab CI and Jenkins for both app and infra deploys.',
@@ -125,8 +137,8 @@ const JOBS: ResumeJob[] = [
   {
     // MILESTONES '2020': companies, verbatim.
     role: 'AI/ML and Backend Engineer (earlier roles)',
-    org: 'VolgAI · Genese Cloud Academy · IBZ Networks · Kathmandu, Nepal',
-    period: '2020 · 2021',
+    org: 'VolgAI, Genese Cloud Academy and IBZ Networks, Kathmandu, Nepal',
+    period: '2020 to 2021',
     bullets: [
       // Verbatim from MILESTONES '2020'.
       'Built AI chatbots with RASA (NLP), backend APIs with Django and Flask, RTSP/FFmpeg pipelines for CCTV image processing.',
@@ -182,131 +194,133 @@ export default function ResumePage() {
   const city = IDENTITY.location.split(' · ')[0];
 
   return (
-    <div className="resume-root">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_JSON_LD) }}
-      />
-      <div className="resume-topbar print:hidden">
-        <Link href="/">{bare(IDENTITY.links.site)}</Link>
-        <div>
-          <a className="resume-download" href="/resume.pdf" download>
-            Download PDF
+    <div className="resume-page">
+      <PageShell current="resume" wide>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_JSON_LD) }}
+        />
+
+        {/* Screen only; resume.css hides it in print. */}
+        <p className="resume-download">
+          <a href="/resume.pdf" download>
+            Download as PDF
           </a>
-          <span className="resume-topbar-hint">or press Cmd+P</span>
-        </div>
-      </div>
+        </p>
 
-      <main className="resume-sheet">
-        <header className="resume-header">
-          <h1 className="resume-name">{IDENTITY.name}</h1>
-          <p className="resume-title">{IDENTITY.title}</p>
-          <p className="resume-contact">
-            {city} (remote)
-            {' · '}
-            <a href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}</a>
-            {' · '}
-            <a href={IDENTITY.links.site}>{bare(IDENTITY.links.site)}</a>
-            {' · '}
-            <a href={IDENTITY.links.github}>{bare(IDENTITY.links.github)}</a>
-            {' · '}
-            <a href={IDENTITY.links.linkedin}>{bare(IDENTITY.links.linkedin)}</a>
-          </p>
-        </header>
+        <article className="resume-sheet">
+          <header className="resume-header">
+            <h1 className="resume-name">{IDENTITY.name}</h1>
+            <p className="resume-title">{IDENTITY.title}</p>
+            <p className="resume-contact">
+              {city} (remote)
+              {', '}
+              <a href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}</a>
+              {', '}
+              <a href={IDENTITY.links.site}>{bare(IDENTITY.links.site)}</a>
+              {', '}
+              <a href={IDENTITY.links.github}>{bare(IDENTITY.links.github)}</a>
+              {', '}
+              <a href={IDENTITY.links.linkedin}>{bare(IDENTITY.links.linkedin)}</a>
+            </p>
+          </header>
 
-        <Section title="Summary">
-          <p>{SUMMARY}</p>
-        </Section>
+          <Section title="Summary">
+            <p>{SUMMARY}</p>
+          </Section>
 
-        <Section title="Experience" flow>
-          {JOBS.map((job) => (
-            <article key={job.org} className="resume-job">
-              <div className="resume-job-head">
-                <p>
-                  <span className="resume-job-role">{job.role}</span>
-                  <span className="resume-job-org"> · {job.org}</span>
-                </p>
-                <span className="resume-job-period">{job.period}</span>
-              </div>
-              <ul className="resume-bullets">
-                {job.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </Section>
-
-        <Section title="Skills">
-          <ul className="resume-skills">
-            {SKILL_GROUPS.map((group) => {
-              const skills = skillsFor(group.categories);
-              if (!skills.length) return null;
-              return (
-                <li key={group.label}>
-                  <span className="resume-skills-label">{group.label}: </span>
-                  {skills.map((skill, i) => (
-                    <span key={skill.id}>
-                      {PRIMARY_SKILL_IDS.has(skill.id) ? (
-                        <strong>{skill.name}</strong>
-                      ) : (
-                        skill.name
-                      )}
-                      {i < skills.length - 1 ? ', ' : ''}
-                    </span>
+          <Section title="Experience" flow>
+            {JOBS.map((job) => (
+              <article key={job.org} className="resume-job">
+                <div className="resume-job-head">
+                  <p>
+                    <span className="resume-job-role">{job.role}</span>
+                    <span className="resume-job-org">, {job.org}</span>
+                  </p>
+                  <span className="resume-job-period">{job.period}</span>
+                </div>
+                <ul className="resume-bullets">
+                  {job.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
                   ))}
-                </li>
-              );
-            })}
-          </ul>
-        </Section>
+                </ul>
+              </article>
+            ))}
+          </Section>
 
-        <Section title="Projects">
-          {PROJECTS.map(({ rack, sentences }) => (
-            <div key={rack.id} className="resume-project">
-              <p>
-                <span className="resume-project-name">
-                  {rack.github ? bare(rack.github).split('/').pop() : rack.label}
-                </span>
-                <span className="resume-project-note"> · {rack.sublabel}</span>
-                {rack.github ? (
-                  <>
-                    {' · '}
-                    <a href={rack.github}>{bare(rack.github)}</a>
-                  </>
-                ) : null}
-              </p>
-              <p>{firstSentences(rack.description, sentences)}</p>
-            </div>
-          ))}
-        </Section>
+          <Section title="Skills">
+            <ul className="resume-skills">
+              {SKILL_GROUPS.map((group) => {
+                const skills = skillsFor(group.categories);
+                if (!skills.length) return null;
+                return (
+                  <li key={group.label}>
+                    <span className="resume-skills-label">{group.label}: </span>
+                    {skills.map((skill, i) => (
+                      <span key={skill.id}>
+                        {PRIMARY_SKILL_IDS.has(skill.id) ? (
+                          <strong>{skill.name}</strong>
+                        ) : (
+                          skill.name
+                        )}
+                        {i < skills.length - 1 ? ', ' : ''}
+                      </span>
+                    ))}
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
 
-        <Section title="Certifications & Recognition">
-          {CERTIFICATIONS.map((cert) => (
-            <div key={cert.title} className="resume-edu">
-              <p>
-                {cert.title}
-                <span className="resume-job-org"> · {cert.issuer}</span>
-              </p>
-              <span className="resume-job-period">{cert.year}</span>
-            </div>
-          ))}
-        </Section>
+          <Section title="Projects">
+            {PROJECTS.map(({ rack, sentences }) => (
+              <div key={rack.id} className="resume-project">
+                <p>
+                  <span className="resume-project-name">
+                    {rack.github ? bare(rack.github).split('/').pop() : rack.label}
+                  </span>
+                  <span className="resume-project-note">, {commas(rack.sublabel)}</span>
+                  {rack.github ? (
+                    <>
+                      {', '}
+                      <a href={rack.github}>{bare(rack.github)}</a>
+                    </>
+                  ) : null}
+                </p>
+                <p>{firstSentences(rack.description, sentences)}</p>
+              </div>
+            ))}
+          </Section>
 
-        <Section title="Education">
-          {/* EDUCATION: Bachelor in Computer Engineering, Tribhuvan University,
-              Western Regional Campus (IOE), Pokhara, 2016 to 2020. */}
-          {EDUCATION.map((edu) => (
-            <div key={edu.degree} className="resume-edu">
-              <p>
-                {edu.degree}
-                <span className="resume-job-org"> · {edu.institution} · {edu.location}</span>
-              </p>
-              <span className="resume-job-period">{edu.period}</span>
-            </div>
-          ))}
-        </Section>
-      </main>
+          <Section title="Certifications & Recognition">
+            {CERTIFICATIONS.map((cert) => (
+              <div key={cert.title} className="resume-edu">
+                <p>
+                  {cert.title}
+                  <span className="resume-job-org">, {cert.issuer}</span>
+                </p>
+                <span className="resume-job-period">{range(cert.year)}</span>
+              </div>
+            ))}
+          </Section>
+
+          <Section title="Education">
+            {/* EDUCATION: Bachelor in Computer Engineering, Tribhuvan University,
+                Western Regional Campus (IOE), Pokhara, 2016 to 2020. */}
+            {EDUCATION.map((edu) => (
+              <div key={edu.degree} className="resume-edu">
+                <p>
+                  {edu.degree}
+                  <span className="resume-job-org">
+                    , {edu.institution}, {edu.location}
+                  </span>
+                </p>
+                <span className="resume-job-period">{range(edu.period)}</span>
+              </div>
+            ))}
+          </Section>
+        </article>
+      </PageShell>
     </div>
   );
 }

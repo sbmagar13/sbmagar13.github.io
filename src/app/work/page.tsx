@@ -13,6 +13,8 @@ import {
 } from '@/data/career';
 import { askSite, SAMPLE_QUESTIONS } from '@/lib/ask';
 import { SITE_URL, PERSON_ID, breadcrumb, faqPage } from '@/lib/seo';
+import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
+import styles from './work.module.css';
 
 export const metadata: Metadata = {
   title: 'Work',
@@ -68,76 +70,35 @@ const CATEGORY_LABELS: Record<Category, string> = {
   development: 'Development',
   security: 'Security',
   'ai-ml': 'AI / ML',
-  os: 'Operating Systems',
+  os: 'Operating systems',
   misc: 'Misc',
 };
 
-function TopNav() {
+// career.ts separates compound labels with a middle dot ("2024 · production").
+// This page reads them as plain text, so the dot becomes a comma on display,
+// or "to" where the two halves are the ends of a span ("2016 · 2020").
+function plain(text: string): string {
+  return text.replace(/\s*·\s*/g, ', ');
+}
+function span(text: string): string {
+  return text.replace(/\s*·\s*/g, ' to ');
+}
+
+// One hairline row: a short key in the left column, anything on the right.
+function Row({ k, tight, children }: { k: ReactNode; tight?: boolean; children: ReactNode }) {
   return (
-    <header className="border-b border-slate-800/80">
-      <nav className="mx-auto flex max-w-3xl flex-wrap items-baseline gap-x-5 gap-y-2 px-6 py-4 font-mono text-xs tracking-wide">
-        <Link href="/" className="text-slate-100 transition-colors hover:text-cyan-300">
-          sagar budhathoki
-        </Link>
-        <span aria-hidden className="text-slate-700">·</span>
-        <Link href="/work" className="text-cyan-300">/work</Link>
-        <Link href="/writing/redis-keys-outage" className="text-slate-400 transition-colors hover:text-cyan-300">
-          /writing
-        </Link>
-        <Link href="/colophon" className="text-slate-400 transition-colors hover:text-cyan-300">
-          /colophon
-        </Link>
-        <Link href="/terminal" className="text-slate-400 transition-colors hover:text-cyan-300">
-          /terminal
-        </Link>
-      </nav>
-    </header>
+    <li className={tight ? `${styles.row} ${styles.rowTight}` : styles.row}>
+      <span className={styles.key}>{k}</span>
+      <div>{children}</div>
+    </li>
   );
 }
 
-function SiteFooter() {
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <footer className="mt-16 border-t border-slate-800/80">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-baseline gap-x-5 gap-y-2 px-6 py-6 font-mono text-xs">
-        <a
-          href={IDENTITY.links.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-slate-400 transition-colors hover:text-cyan-300"
-        >
-          GitHub
-        </a>
-        <a
-          href={IDENTITY.links.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-slate-400 transition-colors hover:text-cyan-300"
-        >
-          LinkedIn
-        </a>
-        <a
-          href={IDENTITY.links.blog}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-slate-400 transition-colors hover:text-cyan-300"
-        >
-          Blog
-        </a>
-        <a href={`mailto:${IDENTITY.email}`} className="text-slate-400 transition-colors hover:text-cyan-300">
-          Email
-        </a>
-        <span className="ml-auto text-slate-600">sagarbudhathoki.com</span>
-      </div>
-    </footer>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-14">
-      <h2 className="font-mono text-xs uppercase tracking-[0.3em] text-cyan-300">{title}</h2>
-      <div className="mt-5">{children}</div>
-    </section>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.link}>
+      {children}
+    </a>
   );
 }
 
@@ -147,7 +108,7 @@ export default function WorkPage() {
   const groups = skillsByCategory();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300">
+    <PageShell current="work">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(PROFILE_JSON_LD) }}
@@ -160,262 +121,205 @@ export default function WorkPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
-      <TopNav />
 
-      <main className="mx-auto max-w-3xl px-6 py-12">
-        {/* Header: every line is an IDENTITY string, verbatim. */}
-        <section>
-          <h1 className="font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            {IDENTITY.name}
-          </h1>
-          <p className="mt-2 font-mono text-sm text-cyan-300">{IDENTITY.title}</p>
-          <p className="mt-1 font-mono text-xs text-slate-400">
-            {IDENTITY.yearsLabel} · {IDENTITY.location}
-          </p>
-          <p className="mt-1 font-mono text-xs uppercase tracking-wider text-slate-500">
-            {IDENTITY.tagline}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs">
-            <a
-              href="/resume.pdf"
-              className="text-emerald-300 underline underline-offset-4 transition-colors hover:text-emerald-200"
-            >
-              resume.pdf
-            </a>
-            <Link
-              href="/"
-              className="text-purple-300 underline underline-offset-4 transition-colors hover:text-purple-200"
-            >
-              interactive version
-            </Link>
-          </div>
-        </section>
+      <PageHeader
+        kicker={`${IDENTITY.name}, ${IDENTITY.title}`}
+        title="Work"
+        lede={`Production work, war stories, the journey so far, and the full skills list. ${IDENTITY.yearsLabel.toLowerCase()} in the field, based in Kathmandu, Nepal, building AI agents for ops and open to remote senior roles.`}
+      >
+        <p className={styles.headerNote}>
+          Also as a{' '}
+          <a href="/resume.pdf" className={styles.link}>
+            PDF resume
+          </a>
+          , or the{' '}
+          <Link href="/" className={styles.link}>
+            interactive version
+          </Link>{' '}
+          on the home page, where the platform is a working model you can break.
+        </p>
+      </PageHeader>
 
-        <Section title="Selected work">
-          <div className="space-y-5">
-            {projects.map((p) => (
-              <article key={p.id} className="rounded-md border border-slate-800 bg-slate-900/40 p-5">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="font-mono text-base text-white">{p.label}</h3>
-                  <span className="font-mono text-xs text-slate-500">{p.sublabel}</span>
-                  <span className="ml-auto rounded border border-cyan-500/30 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-cyan-300/90">
-                    {p.status}
-                  </span>
-                </div>
-                <p className="mt-3 text-sm leading-relaxed">{p.description}</p>
-                {p.metrics ? (
-                  <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs">
-                    {p.metrics.map((m) => (
-                      <div key={m.label} className="flex gap-2">
-                        <dt className="uppercase tracking-wider text-slate-500">{m.label}</dt>
-                        <dd className="text-slate-300">{m.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : null}
-                <p className="mt-3 font-mono text-xs text-slate-400">{p.tech.join(' · ')}</p>
-                {p.github ? (
-                  <a
-                    href={p.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block font-mono text-xs text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-                  >
-                    {p.github.replace('https://', '')}
-                  </a>
-                ) : null}
-              </article>
-            ))}
-          </div>
-        </Section>
+      <section aria-labelledby="selected-work">
+        <SectionTitle id="selected-work">Selected work</SectionTitle>
+        <ul className={styles.rows}>
+          {projects.map((p) => (
+            <Row key={p.id} k={p.status}>
+              <h3 className={styles.title}>{p.label}</h3>
+              <p className={styles.sub}>{plain(p.sublabel)}</p>
+              <p className={styles.body}>{p.description}</p>
+              {p.metrics ? (
+                <dl className={styles.metrics}>
+                  {p.metrics.map((m) => (
+                    <div key={m.label}>
+                      <dt>{m.label}</dt>
+                      <dd>{plain(m.value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              <p className={styles.meta}>{p.tech.join(', ')}</p>
+              {p.github ? (
+                <p className={styles.rowLinks}>
+                  <ExternalLink href={p.github}>{p.github.replace('https://', '')}</ExternalLink>
+                </p>
+              ) : null}
+            </Row>
+          ))}
+        </ul>
+      </section>
 
-        <Section title="Side projects">
-          <article className="rounded-md border border-slate-800 bg-slate-900/40 p-5">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h3 className="font-mono text-base text-white">Recipe Jar</h3>
-              <span className="font-mono text-xs text-slate-500">local-first recipe keeper</span>
-              <span className="ml-auto rounded border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-emerald-300/90">
-                Live
-              </span>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed">
+      <section aria-labelledby="side-projects">
+        <SectionTitle id="side-projects">Side projects</SectionTitle>
+        <ul className={styles.rows}>
+          <Row k="Live">
+            <h3 className={styles.title}>Recipe Jar</h3>
+            <p className={styles.sub}>Local-first recipe keeper</p>
+            <p className={styles.body}>
               Paste a recipe link, get a clean card: ingredients and steps, nothing else. Unlimited
               saves that live in your browser, no account, works offline. A static site plus one
               stateless Cloudflare proxy, so it costs nothing to run at any scale and stays free
               forever.
             </p>
-            <p className="mt-3 font-mono text-xs text-slate-400">
-              Svelte 5 · TypeScript · IndexedDB · Cloudflare Pages · PWA
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs">
-              <a
-                href="https://recipejar.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-              >
-                recipejar.app
-              </a>
-              <a
-                href="https://github.com/sbmagar13/recipe-jar"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-              >
+            <p className={styles.meta}>Svelte 5, TypeScript, IndexedDB, Cloudflare Pages, PWA</p>
+            <p className={styles.rowLinks}>
+              <ExternalLink href="https://recipejar.app">recipejar.app</ExternalLink>
+              <ExternalLink href="https://github.com/sbmagar13/recipe-jar">
                 github.com/sbmagar13/recipe-jar
-              </a>
-            </div>
+              </ExternalLink>
+            </p>
             <a
               href="https://www.producthunt.com/products/recipe-jar?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-recipe-jar"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-block"
+              className="inline-block"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 alt="Recipe Jar - Just the recipe, yours to keep. Free, offline, unlimited | Product Hunt"
                 width={250}
                 height={54}
+                className={styles.badgeDay}
+                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1190857&theme=light"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                alt=""
+                aria-hidden
+                width={250}
+                height={54}
+                className={styles.badgeNight}
                 src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1190857&theme=dark"
               />
             </a>
-          </article>
-        </Section>
+          </Row>
+        </ul>
+      </section>
 
-        <Section title="War stories">
-          <div className="space-y-5">
-            {stories.map((s) => (
-              <article key={s.id} className="border-l-2 border-purple-500/40 pl-4">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="font-mono text-sm text-white">{s.title}</h3>
-                  <span className="font-mono text-xs text-slate-500">{s.when}</span>
-                </div>
-                <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-purple-300/80">
-                  {s.tool}
+      <section aria-labelledby="war-stories">
+        <SectionTitle id="war-stories">War stories</SectionTitle>
+        <ul className={`${styles.rows} ${styles.rowsWide}`}>
+          {stories.map((s) => (
+            <Row key={s.id} k={plain(s.when)}>
+              <h3 className={styles.title}>{s.title}</h3>
+              <p className={styles.sub}>{s.tool}</p>
+              <p className={styles.body}>{s.body}</p>
+            </Row>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="journey">
+        <SectionTitle id="journey">Journey</SectionTitle>
+        <ol className={styles.rows}>
+          {MILESTONES.map((m) => (
+            <Row key={m.year} k={m.year}>
+              <h3 className={styles.title}>{m.title}</h3>
+              <p className={styles.body}>{m.description}</p>
+            </Row>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="skills">
+        <SectionTitle id="skills">Skills</SectionTitle>
+        <ul className={styles.rows}>
+          {(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => {
+            const skills = groups[cat];
+            if (!skills.length) return null;
+            return (
+              <Row key={cat} k={CATEGORY_LABELS[cat]} tight>
+                <p className={styles.skills}>
+                  {skills.map((s, i) => (
+                    <span key={s.id}>
+                      <span className={s.highlight ? styles.skillOwn : undefined}>{s.name}</span>{' '}
+                      <span className={styles.years}>{s.years}y</span>
+                      {i < skills.length - 1 ? ', ' : ''}
+                    </span>
+                  ))}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed">{s.body}</p>
-              </article>
-            ))}
-          </div>
-        </Section>
+              </Row>
+            );
+          })}
+        </ul>
+      </section>
 
-        <Section title="Journey">
-          <ol className="space-y-5">
-            {MILESTONES.map((m) => (
-              <li key={m.year} className="border-l-2 border-cyan-500/40 pl-4">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-mono text-sm text-cyan-300">{m.year}</span>
-                  <h3 className="font-mono text-sm text-white">{m.title}</h3>
-                </div>
-                <p className="mt-2 text-sm leading-relaxed">{m.description}</p>
-              </li>
-            ))}
-          </ol>
-        </Section>
+      <section aria-labelledby="education">
+        <SectionTitle id="education">Education</SectionTitle>
+        <ul className={styles.rows}>
+          {EDUCATION.map((edu) => (
+            <Row key={edu.degree} k={span(edu.period)} tight>
+              <h3 className={styles.title}>{edu.degree}</h3>
+              <p className={styles.sub}>
+                {edu.institution}, {edu.location}
+              </p>
+            </Row>
+          ))}
+        </ul>
+      </section>
 
-        <Section title="Skills">
-          <div className="space-y-4">
-            {(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => {
-              const skills = groups[cat];
-              if (!skills.length) return null;
-              return (
-                <div key={cat}>
-                  <h3 className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                    {CATEGORY_LABELS[cat]}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-300">
-                    {skills.map((s) => `${s.name} (${s.years}y)`).join(', ')}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </Section>
+      <section aria-labelledby="certifications">
+        <SectionTitle id="certifications">Certifications and recognition</SectionTitle>
+        <ul className={styles.rows}>
+          {CERTIFICATIONS.map((cert) => (
+            <Row key={cert.title} k={cert.year} tight>
+              <h3 className={styles.title}>{cert.title}</h3>
+              <p className={styles.sub}>{cert.issuer}</p>
+            </Row>
+          ))}
+        </ul>
+      </section>
 
-        <Section title="Education">
-          <div className="space-y-3">
-            {EDUCATION.map((edu) => (
-              <div key={edu.degree} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 className="font-mono text-sm text-white">{edu.degree}</h3>
-                <span className="font-mono text-xs text-slate-500">
-                  {edu.institution} · {edu.location}
-                </span>
-                <span className="ml-auto font-mono text-xs text-cyan-300">{edu.period}</span>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        <Section title="Certifications & Recognition">
-          <ul className="space-y-3">
-            {CERTIFICATIONS.map((cert) => (
-              <li key={cert.title} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 className="font-mono text-sm text-white">{cert.title}</h3>
-                <span className="font-mono text-xs text-slate-500">{cert.issuer}</span>
-                <span className="ml-auto font-mono text-xs text-cyan-300">{cert.year}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        <Section title="Contact">
-          <ul className="space-y-2 font-mono text-sm">
-            <li>
-              <span className="text-slate-500">email · </span>
-              <a
-                href={`mailto:${IDENTITY.email}`}
-                className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-              >
-                {IDENTITY.email}
-              </a>
-            </li>
-            <li>
-              <span className="text-slate-500">github · </span>
-              <a
-                href={IDENTITY.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-              >
-                {IDENTITY.links.github.replace('https://', '')}
-              </a>
-            </li>
-            <li>
-              <span className="text-slate-500">linkedin · </span>
-              <a
-                href={IDENTITY.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-              >
-                {IDENTITY.links.linkedin.replace('https://', '')}
-              </a>
-            </li>
-            <li>
-              <span className="text-slate-500">blog · </span>
-              <a
-                href={IDENTITY.links.blog}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-300 underline underline-offset-4 transition-colors hover:text-cyan-200"
-              >
-                {IDENTITY.links.blog.replace('https://', '')}
-              </a>
-            </li>
-            <li>
-              <span className="text-slate-500">resume · </span>
-              <a
-                href="/resume.pdf"
-                className="text-emerald-300 underline underline-offset-4 transition-colors hover:text-emerald-200"
-              >
-                /resume.pdf
-              </a>
-            </li>
-          </ul>
-        </Section>
-      </main>
-
-      <SiteFooter />
-    </div>
+      <section aria-labelledby="contact">
+        <SectionTitle id="contact">Contact</SectionTitle>
+        <ul className={styles.rows}>
+          <Row k="Email" tight>
+            <a href={`mailto:${IDENTITY.email}`} className={`${styles.link} ${styles.contactValue}`}>
+              {IDENTITY.email}
+            </a>
+          </Row>
+          <Row k="GitHub" tight>
+            <ExternalLink href={IDENTITY.links.github}>
+              {IDENTITY.links.github.replace('https://', '')}
+            </ExternalLink>
+          </Row>
+          <Row k="LinkedIn" tight>
+            <ExternalLink href={IDENTITY.links.linkedin}>
+              {IDENTITY.links.linkedin.replace('https://', '')}
+            </ExternalLink>
+          </Row>
+          <Row k="Blog" tight>
+            <ExternalLink href={IDENTITY.links.blog}>
+              {IDENTITY.links.blog.replace('https://', '')}
+            </ExternalLink>
+          </Row>
+          <Row k="Resume" tight>
+            <a href="/resume.pdf" className={styles.link}>
+              /resume.pdf
+            </a>
+          </Row>
+        </ul>
+      </section>
+    </PageShell>
   );
 }

@@ -1,11 +1,15 @@
 'use client';
 
 // A tiny canvas confetti burst, fired whenever `nonce` changes (and is > 0).
-// No dependencies; respects prefers-reduced-motion.
+// No dependencies; respects prefers-reduced-motion. Colours are the page's
+// signal and the buffer's ink, each at a few opacities, read from the
+// surrounding frame at fire time so they follow the theme.
 
 import { useEffect, useRef } from 'react';
 
-const COLORS = ['#67e8f9', '#98C379', '#E0A344', '#C678DD', '#F3D64E'];
+const FALLBACK_SIGNAL = '#f08bc1';
+const FALLBACK_INK = '#e6e8e2';
+const ALPHAS = [1, 0.75, 0.5];
 
 interface Particle {
   x: number;
@@ -14,9 +18,17 @@ interface Particle {
   vy: number;
   size: number;
   color: string;
+  alpha: number;
   rotation: number;
   vr: number;
   life: number;
+}
+
+function paletteFor(el: Element): string[] {
+  const cs = getComputedStyle(el);
+  const signal = cs.getPropertyValue('--signal').trim() || FALLBACK_SIGNAL;
+  const ink = cs.getPropertyValue('--buf-ink').trim() || FALLBACK_INK;
+  return [signal, signal, ink];
 }
 
 export default function Confetti({ nonce }: { nonce: number }) {
@@ -39,13 +51,15 @@ export default function Confetti({ nonce }: { nonce: number }) {
     if (!ctx) return;
     ctx.scale(dpr, dpr);
 
+    const colors = paletteFor(parent);
     const particles: Particle[] = Array.from({ length: 90 }, () => ({
       x: rect.width / 2 + (Math.random() - 0.5) * rect.width * 0.3,
       y: rect.height * 0.45,
       vx: (Math.random() - 0.5) * 9,
       vy: -4 - Math.random() * 7,
       size: 3 + Math.random() * 4,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: ALPHAS[Math.floor(Math.random() * ALPHAS.length)],
       rotation: Math.random() * Math.PI,
       vr: (Math.random() - 0.5) * 0.3,
       life: 1,
@@ -66,7 +80,7 @@ export default function Confetti({ nonce }: { nonce: number }) {
         if (p.life <= 0 || p.y > rect.height + 20) continue;
         alive = true;
         ctx.save();
-        ctx.globalAlpha = p.life;
+        ctx.globalAlpha = p.life * p.alpha;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rotation);
         ctx.fillStyle = p.color;

@@ -1,0 +1,258 @@
+/* The small sitewide toys: the stamp toast, the barrel roll, the stamps
+   panel on /play. Everything reads the page tokens. */
+
+.toastHost {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .toastHost {
+    left: 24px;
+    right: auto;
+    bottom: 24px;
+  }
+}
+
+.toast {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.75rem;
+  width: 100%;
+  max-width: 24rem;
+  padding: 0.8rem 0.95rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+  animation: rise 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.toast::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+  background: var(--signal);
+}
+
+.toastKicker {
+  grid-column: 1;
+  color: var(--signal);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.toastTitle {
+  grid-column: 1;
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.toastBody {
+  grid-column: 1;
+  margin-top: 0.1rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.toastLink {
+  grid-column: 1;
+  margin-top: 0.4rem;
+  justify-self: start;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.toastLink:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+.toastClose {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.toastClose:hover {
+  color: var(--ink);
+  background: var(--signal-soft);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Konami. One full turn around the middle of the viewport, then back to work. */
+.roll {
+  transform-origin: 50% var(--fun-roll-y, 50vh);
+  animation: roll 1.25s cubic-bezier(0.45, 0, 0.2, 1) 1;
+}
+
+@keyframes roll {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- stamps panel on /play ------------------------------------------------- */
+
+.stampsLede {
+  margin: -0.5rem 0 1.25rem;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.stampsCount {
+  color: var(--ink);
+}
+
+.stamps {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .stamps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1000px) {
+  .stamps {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.stamp {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: 0.1rem 0.75rem;
+  padding: 0.8rem 0.9rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--ink-3);
+  transition: border-color 0.18s ease;
+}
+
+.stamp[data-found] {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.stampMark {
+  grid-row: 1 / span 2;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  position: relative;
+}
+
+.stamp[data-found] .stampMark {
+  border-color: var(--signal);
+}
+
+.stamp[data-found] .stampMark::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.stampTitle {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+}
+
+.stampBody {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.stamp[data-found] .stampBody {
+  color: var(--ink-2);
+}
+
+/* ---- footer status ---------------------------------------------------------- */
+
+.status {
+  display: block;
+  margin: 0.5rem 0 0;
+  max-width: 70ch;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* ---- 404 ----------------------------------------------------------------------- */
+
+.paged {
+  margin: 0.75rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  min-height: 1.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .roll {
+    animation: none;
+  }
+}
+
+@media print {
+  .toastHost {
+    display: none;
+  }
+}

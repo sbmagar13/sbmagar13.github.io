@@ -1,0 +1,571 @@
+/* /tools: nine small utilities. Everything reads the page tokens. Inputs and
+   results are in the mono face because they are measured values; the prose
+   around them stays in Archivo. */
+
+/* ---- in-page contents ---------------------------------------------------- */
+
+.contents {
+  margin: 0;
+  padding: 0;
+  max-width: 780px;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.contentsItem {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  column-gap: 1.5rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.contentsLink {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.contentsLink:hover {
+  text-decoration-color: var(--signal);
+}
+
+.contentsBody {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 639px) {
+  .contentsItem {
+    grid-template-columns: 1fr;
+    row-gap: 0.15rem;
+  }
+}
+
+/* ---- a tool ------------------------------------------------------------- */
+
+.tool {
+  scroll-margin-top: 1.25rem;
+}
+
+.toolLede {
+  margin: -0.5rem 0 1rem;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.frame {
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--paper);
+}
+
+/* ---- inputs -------------------------------------------------------------- */
+
+.field {
+  display: block;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  margin: 0 0 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.input,
+.textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  /* 16px so iOS does not zoom the page when the field takes focus */
+  font-size: 1rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-3);
+}
+
+.input:hover,
+.textarea:hover {
+  border-color: var(--ink-3);
+}
+
+.input[aria-invalid='true'],
+.textarea[aria-invalid='true'] {
+  border-color: var(--signal);
+}
+
+.textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+
+.textareaShort {
+  min-height: 5.25rem;
+}
+
+/* input plus a button on the same line; wraps on phones */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.row > .field {
+  flex: 1 1 14rem;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+/* example chips under an input */
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examplesLabel {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+/* the five fields called out under the cron input */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fields > li {
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
+.fieldValue {
+  display: block;
+  overflow: hidden;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fieldName {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-variation-settings: 'wdth' 92;
+  line-height: 1.3;
+}
+
+@media (max-width: 479px) {
+  .fields {
+    gap: 0.35rem;
+  }
+
+  .fields > li {
+    padding: 0.3rem 0.35rem;
+  }
+
+  .fieldValue {
+    font-size: 0.8125rem;
+  }
+
+  .fieldName {
+    font-size: 0.6875rem;
+  }
+}
+
+/* ---- results ------------------------------------------------------------- */
+
+.dl {
+  margin: 1.25rem 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.dlRow {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.2rem 1.25rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.dlRow > dt {
+  padding-top: 0.1rem;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+.dlRow > dd {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* a sentence, not a measured value */
+.dlRow > dd.text {
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.live {
+  color: var(--signal);
+}
+
+.quiet {
+  color: var(--ink-3);
+}
+
+@media (max-width: 559px) {
+  .dlRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.runs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.runs > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.pre {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 3px;
+  background: var(--land);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: 0.6rem 0 0;
+  color: var(--signal);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.error:empty {
+  display: none;
+}
+
+.note {
+  margin: 1rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ---- two column layouts ----------------------------------------------------- */
+
+.split {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .split {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+}
+
+.pair {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+/* ---- chmod grid --------------------------------------------------------- */
+
+.perms {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.perms th {
+  padding: 0.25rem 0.4rem;
+  color: var(--ink-3);
+  font-weight: 400;
+  text-align: center;
+}
+
+.perms th[scope='row'] {
+  text-align: left;
+  color: var(--ink-2);
+  padding-right: 0.75rem;
+}
+
+.perms td {
+  padding: 0;
+  text-align: center;
+}
+
+.check {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.specials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.specialLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.specialLabel input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+/* ---- toggles --------------------------------------------------------------- */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+/* a short numeric input: exit codes, link speeds */
+.inputShort {
+  max-width: 12rem;
+}
+
+/* ---- tables (signals, ports) --------------------------------------------- */
+
+.subhead {
+  margin: 1.75rem 0 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--rule);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.table th {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-weight: 400;
+  font-variation-settings: 'wdth' 92;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.table td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  vertical-align: top;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+/* the row the current result points at */
+.hit td {
+  background: var(--signal-soft);
+  color: var(--ink);
+}
+
+.hit td:first-child {
+  border-left: 2px solid var(--signal);
+  padding-left: 0.5rem;
+}
+
+/* a measured value inside a table cell */
+.code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "tcp and udp" may break on phones */
+.codeWrap {
+  white-space: normal;
+}
+
+.code .sub {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+.service {
+  display: block;
+  color: var(--ink);
+}
+
+/* the quiet second line in a cell */
+.sub {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* a button that reads as a link, for table cells */
+.linkBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  margin: -0.5rem 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  text-decoration-color: var(--signal);
+}
+
+@media (max-width: 479px) {
+  .table {
+    font-size: 0.8125rem;
+  }
+
+  .table th,
+  .table td {
+    padding-right: 0.5rem;
+  }
+
+  .code,
+  .linkBtn {
+    font-size: 0.8125rem;
+  }
+
+  .sub {
+    font-size: 0.75rem;
+  }
+}

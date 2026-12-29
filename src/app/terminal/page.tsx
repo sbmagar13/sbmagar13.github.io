@@ -527,12 +527,20 @@ export default function Home() {
                     the two views read as one product. Lives inside the header
                     flow on the left, far from the top-right effect selector +
                     online badge, and stays reachable on touch under the 980px
-                    layout viewport (no fixed overlay). '3D' links home; 'CLI'
-                    is the current page, so it's an inert active marker. */}
+                    layout viewport (no fixed overlay). 'HOME' is the front
+                    page, '3D' the Three.js scene; 'CLI' is the current page,
+                    so it's an inert active marker. */}
                 <div className="mt-2 flex justify-center sm:justify-start">
                   <div className="inline-flex items-center gap-0.5 rounded-full border border-cyan-500/30 bg-slate-950/70 p-0.5 font-mono text-[10px] sm:text-xs backdrop-blur-sm">
                     <motion.a
                       href="/"
+                      className="relative rounded-full px-3 py-1 tracking-widest text-slate-400 hover:text-white transition-colors"
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      HOME
+                    </motion.a>
+                    <motion.a
+                      href="/3d"
                       className="relative rounded-full px-3 py-1 tracking-widest text-slate-400 hover:text-white transition-colors"
                       whileTap={{ scale: 0.95 }}
                     >

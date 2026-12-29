@@ -1,0 +1,137 @@
+/* Shared surfaces for the field guide. Prose measure, figures, small
+   tables, callouts. Everything reads the page tokens. */
+
+.prose {
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.prose p {
+  margin: 0 0 1rem;
+}
+
+.prose code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  color: var(--ink-2);
+}
+
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.prose a:hover {
+  text-decoration-color: var(--signal);
+}
+
+/* A framed figure: a drawing or a live readout. */
+.figure {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
+.figureCaption {
+  margin: 0.6rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* Measured values in mono. */
+.value {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.valueLive {
+  color: var(--signal);
+}
+
+/* A quiet source line under a section. */
+.source {
+  margin: 1rem 0 0;
+  max-width: 62ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* A dry aside, hairline left edge in signal. */
+.aside {
+  position: relative;
+  margin: 1.25rem 0;
+  padding: 0.6rem 0 0.6rem 1.1rem;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.aside::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--signal);
+}
+
+/* Small tables. */
+.table {
+  width: 100%;
+  max-width: 62ch;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--ink-3);
+  font-weight: 400;
+  font-size: 0.8125rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+.table td.num {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Controls: a labelled range input. */
+.control {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1rem 0;
+  max-width: 62ch;
+}
+
+.controlLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--signal);
+}

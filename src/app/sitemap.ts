@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllBlogPosts, getAllTags } from "@/lib/blog";
+import { GAMES } from "@/app/play/games";
+import { LEARN } from "@/app/learn/pages";
 
 export const dynamic = "force-static";
 
@@ -7,6 +9,8 @@ const SITE_URL = "https://sagarbudhathoki.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date("2026-06-11");
+  const playDate = new Date("2026-12-28");
+  const learnDate = new Date("2026-12-29");
 
   const blogEntries: MetadataRoute.Sitemap = getAllBlogPosts().map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}/`,
@@ -33,11 +37,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/work/`, lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/blog/`, lastModified: latestPostDate, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/vim/`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/play/`, lastModified: playDate, changeFrequency: "monthly", priority: 0.8 },
+    ...GAMES.map((g) => ({
+      url: `${SITE_URL}/play/${g.slug}/`,
+      lastModified: playDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    { url: `${SITE_URL}/tools/`, lastModified: playDate, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/learn/`, lastModified: learnDate, changeFrequency: "monthly", priority: 0.8 },
+    ...LEARN.map((p) => ({
+      url: `${SITE_URL}/learn/${p.slug}/`,
+      lastModified: learnDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    { url: `${SITE_URL}/cheatsheet/`, lastModified: learnDate, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/map/`, lastModified: learnDate, changeFrequency: "monthly", priority: 0.4 },
     ...blogEntries,
     ...tagEntries,
     { url: `${SITE_URL}/writing/redis-keys-outage/`, lastModified, changeFrequency: "yearly", priority: 0.8 },
     { url: `${SITE_URL}/resume/`, lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/terminal/`, lastModified, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/3d/`, lastModified, changeFrequency: "yearly", priority: 0.5 },
     { url: `${SITE_URL}/colophon/`, lastModified, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

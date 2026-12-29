@@ -600,7 +600,7 @@ export function processKey(prev: VimState, key: string, replaying = false): VimS
   if (parsed.motion && !parsed.operator) {
     const target = resolveMotion(state, parsed.motion, parsed.motionChar, count);
     if (!target) {
-      state.message = 'nope — nothing there';
+      state.message = 'nope, nothing there';
       return state;
     }
     state.row = target.row;
@@ -656,7 +656,7 @@ export function processKey(prev: VimState, key: string, replaying = false): VimS
       if (parsed.linewise) {
         const target = resolveMotion(state, motion, parsed.motionChar, count);
         if (!target) {
-          state.message = 'nope — nothing there';
+          state.message = 'nope, nothing there';
           state.undoStack = state.undoStack.slice(0, -1);
           return state;
         }
@@ -673,7 +673,7 @@ export function processKey(prev: VimState, key: string, replaying = false): VimS
       } else {
         const target = resolveMotion(state, motion, parsed.motionChar, count);
         if (!target) {
-          state.message = 'nope — nothing there';
+          state.message = 'nope, nothing there';
           state.undoStack = state.undoStack.slice(0, -1);
           return state;
         }
@@ -697,7 +697,7 @@ export function processKey(prev: VimState, key: string, replaying = false): VimS
 
     if (state.mode === 'insert') {
       state.recording = replaying ? null : commandKeys;
-      narration += ' — now typing (Esc when done)';
+      narration += ', now typing (Esc when done)';
     } else if (!replaying) {
       state.lastChange = commandKeys;
     }
@@ -721,7 +721,7 @@ export function processKey(prev: VimState, key: string, replaying = false): VimS
     case 'r': {
       const line = state.lines[state.row];
       if (state.col + count > line.length) {
-        state.message = 'nope — line too short';
+        state.message = 'nope, line too short';
         return state;
       }
       pushUndo(state);
@@ -742,7 +742,7 @@ export function processKey(prev: VimState, key: string, replaying = false): VimS
       if (parsed.action === 'C') {
         state.mode = 'insert';
         state.recording = replaying ? null : commandKeys;
-        narrate(state, commandKeys, 'change to end of line — now typing');
+        narrate(state, commandKeys, 'change to end of line, now typing');
       } else {
         clampNormalCol(state);
         if (!replaying) state.lastChange = commandKeys;
@@ -823,7 +823,7 @@ export function processKey(prev: VimState, key: string, replaying = false): VimS
       narrate(
         replayState,
         commandKeys,
-        `repeat last change (${seq.join('').split('Escape').join('⎋')}) — the rubber stamp`
+        `repeat last change (${seq.join('').split('Escape').join('⎋')}), the rubber stamp`
       );
       return replayState;
     }

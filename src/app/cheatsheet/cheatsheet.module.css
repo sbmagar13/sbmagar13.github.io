@@ -1,0 +1,243 @@
+/* The cheat sheet: hairline cards in CSS columns, sized in em inside .sheet
+   so the print block can rescale the whole thing with one font-size.
+   Colours read the page tokens; in print the tokens are repinned to ink on
+   white, since paper is paper. */
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+.root {
+  color: var(--ink);
+}
+
+/* Print button and the line beside it, inside the page header. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.25rem;
+}
+
+.fits {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Where this came from, shown beside the title on paper only. */
+.fromTop {
+  display: none;
+}
+
+/* ---- the sheet ----------------------------------------------------------- */
+
+.sheet {
+  columns: 1;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+@media (min-width: 720px) {
+  .sheet {
+    columns: 2;
+    column-gap: 0.75rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .sheet {
+    columns: 3;
+  }
+}
+
+.card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
+.title {
+  margin: 0 0 0.45em;
+  font-size: 1.154em;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.table th,
+.table td {
+  padding: 0.12em 0;
+  vertical-align: baseline;
+  text-align: left;
+  font-weight: 400;
+}
+
+/* Column headings, where a card has them. */
+.table thead th {
+  padding-bottom: 0.3em;
+  color: var(--ink-3);
+  font-size: 0.923em;
+  font-variation-settings: 'wdth' 92;
+  white-space: nowrap;
+}
+
+.table thead th:first-child {
+  padding-right: 0.75em;
+}
+
+/* The key: mono, never wraps, as narrow as its content. */
+.table .k {
+  width: 1%;
+  padding-right: 0.75em;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 1em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* The value: words by default, mono where the card says so. */
+.v {
+  min-width: 0;
+  font-size: 1em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.mono .v {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The quieter words after a value, run on so the sheet stays dense. */
+.sub {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-variant-numeric: normal;
+  font-size: 0.923em;
+  color: var(--ink-3);
+}
+
+.sub::before {
+  content: '\00B7';
+  margin: 0 0.35em 0 0.3em;
+}
+
+.note {
+  margin: 0.6em 0 0;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-size: 0.923em;
+  line-height: 1.4;
+}
+
+/* ---- the lines under the sheet ----------------------------------------- */
+
+.sources {
+  margin: 1.5rem 0 0;
+  max-width: 72ch;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.from {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+/* ---- paper --------------------------------------------------------------- */
+
+@media print {
+  /* Paper is paper: repin the tokens to ink on white, whatever the theme.
+     Scoped to the sheet (the chrome is hidden in print), because a CSS
+     module may not restyle html itself. */
+  .root {
+    --paper: #fff;
+    --ink: #111;
+    --ink-2: #333;
+    --ink-3: #555;
+    --rule: #999;
+    background: #fff;
+  }
+
+  .root,
+  .root * {
+    color: #111;
+  }
+
+  .root .sub,
+  .root .note,
+  .root .sources,
+  .root .from,
+  .root .table thead th {
+    color: #444;
+  }
+
+  .noPrint,
+  .head p {
+    display: none;
+  }
+
+  .head header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4mm;
+    margin-bottom: 4mm;
+  }
+
+  .head p.fromTop {
+    display: block;
+    margin: 0;
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-size: 8pt;
+    color: #444;
+  }
+
+  .head h1 {
+    font-size: 15pt;
+    letter-spacing: -0.01em;
+  }
+
+  .sheet {
+    columns: 3;
+    column-gap: 6mm;
+    font-size: 8.5pt;
+  }
+
+  .card {
+    margin-bottom: 4mm;
+    padding: 2.5mm 3mm;
+    border-color: #999;
+  }
+
+  .sources {
+    margin-top: 3mm;
+    max-width: none;
+    font-size: 7.5pt;
+  }
+
+  .from {
+    margin-top: 1mm;
+    font-size: 7.5pt;
+  }
+}

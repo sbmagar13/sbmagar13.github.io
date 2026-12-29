@@ -2,16 +2,20 @@
 
 Source for my personal site at https://sagarbudhathoki.com.
 
-It's a terminal-driven DevOps portfolio. The landing page boots into a fake shell where you can poke around with `help`, `about`, `projects`, `skills`, and `blog`. There's also a separate `/experience3d` route that loads a heavier Three.js scene.
+The home page is a working model of the platform I run for a living: a production region, a standby region, and a watcher region that holds the pager. Visitors get controls that break it (kill a task, run `KEYS *` on Redis, lose a region) and watch it fail over, with an incident log in plain sentences. Round trips to the three AWS regions are measured from the visitor's browser; the page theme follows the sun at the visitor's location. If you take both regions down, the rest of the page goes 503 until service is restored.
+
+`/play` is a small arcade for anyone, not just people hiring: Ping (a daily latency geography game), Untangle (planarity puzzle drawn as rack cabling), On call (a pager reaction game), Cron (a drum machine where every row is a cron line), Rack lights (Lights Out on a rack), Runbook (a typing test made of real shell), Bisect (a daily git bisect puzzle), Bytes (2048 with storage sizes) and Status (a daily HTTP status code quiz). Daily games store a result per local day, keep streaks, and make challenge links (`?c=<day>.<score>`) that open the same puzzle for a friend with no backend. Share images under `public/og/` come from `node scripts/og-play.mjs` with the dev server up. `/tools` holds client-side utilities: a cron explainer, chmod, CIDR, timestamps, base64 and a JWT decoder. There is also a Vim trainer (`/vim`), a fake shell (`/terminal`) with `help`, `about`, `projects`, `skills`, `blog` and `ask`, and the previous Three.js front door (`/3d`). `/learn` is a field guide (`src/app/learn/`, registry in `pages.ts`, frame in `src/components/Learn/`): the visitor's own page load timed from Navigation Timing, the latency ladder with their measured round trips, the nines with error budget and composition arithmetic, and an on-call glossary; a daily checked fact comes from `src/data/facts.ts`. `/cheatsheet` is one printable page built from the same data modules as the tools and the field guide, `/map` is a floor plan of every page with the visited rooms inked from local storage (and a forget-me button), and Cmd K on any page opens a palette (`src/components/Palette/`) over `/search.json`, a build-time index of every page, game, tool, term, port, status code, fact and post. Twenty-eight stamps (`src/lib/discoveries.ts`) are scattered across all of it, for playing well and for doing things you were not supposed to; they are listed at the bottom of `/play` and live only in the visitor's browser.
 
 ## Stack
 
 - Next.js 15 (App Router, static export)
 - React 19, TypeScript
-- Tailwind 4
-- framer-motion for transitions
-- @react-three/fiber + drei for the 3D route (dynamic-loaded so it doesn't block the landing bundle)
+- Tailwind 4 plus CSS modules; design tokens on `html[data-theme]` in `src/app/globals.css`
+- Archivo (variable width axis) and IBM Plex Mono via `next/font`
+- framer-motion for transitions on the older routes
+- @react-three/fiber + drei for the `/3d` route (dynamic-loaded)
 - xterm for the terminal feel
+- Playwright smoke tests against the static export (`npm run test:e2e`)
 - gray-matter + remark for the blog posts in `content/blog/`
 
 ## Local dev
@@ -42,15 +46,22 @@ To deploy manually: `npm run deploy` (uses the `gh-pages` package).
 ```
 src/
   app/                # Next.js routes
-    page.tsx          # terminal-first landing
-    experience3d/     # heavier 3D route
+    page.tsx          # home: hero, the system model, field notes, atlas, lab, writing
+    3d/               # the Three.js scene (previous home)
+    play/             # the arcade: games.ts is the registry, one folder per game
+    tools/            # client-side utilities (cron, chmod, cidr, time, base64, jwt)
+    terminal/ vim/    # the shell and the Vim trainer
+    work/ blog/ resume/ colophon/ writing/
     sitemap.ts        # SEO
     robots.ts         # SEO
   components/
+    System/           # the platform model: sim.ts (state + tick), System.tsx (board, controls, log)
+    Atlas/            # the map: geo, time-zone lookup, browser-side region pings
+    Site/             # shared chrome: nav, footer, theme, page shell, visitor store
+    Play/             # shared game pieces: seeded random, storage, share, the game page frame
     Terminal/         # the fake shell + commands
-    About/ Projects/ Tools/ Blog/   # sections
-    Effects/          # NeuralNetwork, ParticleField, MatrixRain
-    Avatar/ Hero/ Loading/ Mobile/  # 3D-route pieces
+    Experience3D/     # 3D-route pieces
+  data/career.ts      # single source of truth for every career fact
   lib/ hooks/ utils/
 content/blog/         # markdown posts
 public/               # static assets

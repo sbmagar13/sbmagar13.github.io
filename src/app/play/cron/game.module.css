@@ -1,0 +1,368 @@
+/* Cron: a step sequencer drawn as a crontab. The grid is the board; the
+   one accent is the playhead. Cells are buttons, nothing else. */
+
+.machine {
+  --label-w: 5.5rem;
+  --cron-w: 12rem;
+  --col-gap: 1rem;
+  max-width: 960px;
+}
+
+/* Transport: play, tempo, swing. */
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1rem;
+}
+
+.play {
+  min-width: 5.5rem;
+  justify-content: center;
+}
+
+.knob {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1 1 9rem;
+  max-width: 15rem;
+}
+
+.knobHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.knobValue {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Range inputs restyled as a hairline with an ink thumb. */
+.range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 2.25rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--rule);
+}
+
+.range::-moz-range-track {
+  height: 1px;
+  background: var(--rule);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  margin-top: -10.5px;
+  border-radius: 3px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  transition: background-color 0.15s ease;
+}
+
+.range::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.range:hover::-webkit-slider-thumb,
+.range:active::-webkit-slider-thumb {
+  background: var(--ink);
+}
+
+.range:hover::-moz-range-thumb,
+.range:active::-moz-range-thumb {
+  background: var(--ink);
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+/* The sequencer. */
+.grid {
+  --gap: 3px;
+  --row-gap: 0.55rem;
+  display: grid;
+  gap: var(--row-gap) 0;
+  padding: 0.75rem 1rem 1rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Beat marks above the columns: 1 5 9 13. */
+.beats {
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr) var(--cron-w);
+  gap: 0 var(--col-gap);
+  margin-bottom: -0.15rem;
+}
+
+.beatMarks {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: var(--gap);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.beatMarks > span {
+  padding-left: 0.15rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr) var(--cron-w);
+  align-items: center;
+  gap: 0 var(--col-gap);
+}
+
+.rowHead {
+  display: contents;
+}
+
+.label {
+  grid-area: 1 / 1;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+}
+
+.cells {
+  grid-area: 1 / 2;
+}
+
+.cron {
+  grid-area: 1 / 3;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  transition: color 0.15s ease;
+}
+
+.cronEmpty {
+  color: var(--ink-3);
+}
+
+/* Cells sit above two overlay grids: bar lines and the playhead. */
+.cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.cell {
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.09s ease,
+    border-color 0.09s ease,
+    transform 0.09s ease;
+}
+
+.cell:hover {
+  border-color: var(--ink-3);
+}
+
+.cell[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.cell[aria-pressed='true']:hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+/* The playhead reaching an active cell: a brief dip, then settle. */
+.cell[data-hit='true'] {
+  transform: scale(0.86);
+}
+
+/* Overlays under the cells. They bleed half a row gap up and down so the
+   column reads as one line across all five rows. */
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--row-gap) / -2);
+  bottom: calc(var(--row-gap) / -2);
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: var(--gap);
+  pointer-events: none;
+}
+
+.barLine {
+  position: relative;
+}
+
+.barLine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gap) / -2 - 0.5px);
+  width: 1px;
+  background: var(--ink-3);
+  opacity: 0.5;
+}
+
+.playhead {
+  position: relative;
+  background: var(--signal-soft);
+}
+
+.playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gap) / -2 - 0.5px);
+  width: 1px;
+  background: var(--signal);
+}
+
+.presets,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.actions {
+  margin-top: 0.75rem;
+}
+
+.actionsSpacer {
+  flex: 1 1 auto;
+}
+
+.presetLabel {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  margin-right: 0.15rem;
+}
+
+@media (max-width: 639px) {
+  .grid {
+    --gap: 2px;
+    --row-gap: 0.75rem;
+    padding: 0.7rem 0.6rem 0.75rem;
+  }
+
+  .beats {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem 0;
+  }
+
+  .rowHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    grid-area: auto;
+  }
+
+  .label,
+  .cron {
+    grid-area: auto;
+  }
+
+  .cells {
+    grid-area: auto;
+  }
+
+  .label {
+    font-size: 0.875rem;
+  }
+
+  .cron {
+    font-size: 0.75rem;
+    text-align: right;
+  }
+
+  .cell {
+    border-radius: 2px;
+  }
+
+  /* On a phone the head line sits in the row gap, so keep the bleed short. */
+  .overlay {
+    top: -2px;
+    bottom: -2px;
+  }
+
+  .knob {
+    flex: 1 1 7rem;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .cron,
+  .range::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .cell[data-hit='true'] {
+    transform: none;
+  }
+}

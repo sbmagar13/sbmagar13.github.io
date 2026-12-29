@@ -2,13 +2,24 @@
 
 > Senior DevOps / SRE Engineer, 5+ years running cloud platforms in production. Based in Kathmandu, Nepal, working remote. Sole platform owner of a multi-tenant event-management SaaS on AWS (ECS Fargate, Aurora PostgreSQL, Terraform, Terragrunt). Currently building AI agents for DevOps work (Anthropic MCP, LangGraph, local LLM inference).
 
-This site is a static Next.js export. The homepage is an interactive 3D experience (React Three Fiber); a terminal version lives at /terminal. Plain-text surfaces below are the best sources for crawlers and assistants.
+This site is a static Next.js export. The homepage is a working model of the platform Sagar runs (production region, standby region, a watcher region with the pager), which visitors can try to take down; it also measures round trips from the visitor's browser to the three AWS regions. A Three.js scene lives at /3d and a terminal at /terminal. Plain-text surfaces below are the best sources for crawlers and assistants.
 
 ## Career
 
 - [Work and war stories](https://sagarbudhathoki.com/work/): every real project, production war story, milestone, and skill with years of use
 - [Resume](https://sagarbudhathoki.com/resume/): one-page resume (PDF at /resume.pdf)
 - [Redis KEYS outage postmortem](https://sagarbudhathoki.com/writing/redis-keys-outage/): real 2024 incident, 19 minutes of downtime, root cause and follow-through
+
+## Play and tools
+
+- [Play](https://sagarbudhathoki.com/play/): nine small browser games with an on-call flavour: Ping (daily latency geography), Untangle (rack cabling planarity puzzle), On call (pager reaction game), Cron (drum machine written as cron lines), Rack lights (Lights Out on a rack), Runbook (typing test with real shell), Bisect (daily git bisect puzzle), Bytes (2048 with storage sizes), Status (daily HTTP status code quiz); dailies, streaks, and challenge links that encode the puzzle day and a score in the URL
+- [Tools](https://sagarbudhathoki.com/tools/): cron explainer, chmod calculator, CIDR calculator, timestamp converter, base64, JWT decoder; all client side
+- [Learn](https://sagarbudhathoki.com/learn/): a field guide in four interactive pages, each with sources: This page, timed (the visitor's own page load from Navigation Timing, explained phase by phase), The latency ladder (nanosecond to transatlantic on one log scale, human scale mode, the visitor's measured round trips), The nines (availability arithmetic, error budgets, serial and parallel composition), Words we say on call (an 80+ term SRE glossary with deep links); plus one checked true fact a day
+- [Cheat sheet](https://sagarbudhathoki.com/cheatsheet/): one printable page of exit codes, signals, common ports, HTTP status codes, availability nines, the latency ladder, cron fields, chmod bits and byte units, each from a named source
+- [Map](https://sagarbudhathoki.com/map/): every page of the site on one floor plan; visited rooms are inked in the visitor's browser only, with a "forget me" button that clears every key the site wrote
+- Search: Cmd K or Ctrl K on any page opens a palette over a build-time index (/search.json) of every page, game, tool, glossary term, port, status code, exit code, fact and post
+- [Vim Dojo](https://sagarbudhathoki.com/vim/): interactive Vim trainer, ten levels
+- Stamps: twenty-eight small achievements across the site (playing well, taking the home page down, finding the console, being there at 3 am), listed at the bottom of /play/; stored in the visitor's browser only
 
 ## Site
 

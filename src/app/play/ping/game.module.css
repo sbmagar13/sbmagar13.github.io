@@ -1,0 +1,507 @@
+/* Ping: the map board, the log slider and the reveal. Everything reads the
+   page tokens; the signal colour is the cursor (the slider thumb), the drawn
+   great circle, and the number that counts up. */
+
+.game {
+  position: relative;
+}
+
+/* ---- head: round counter and running score ----------------------------- */
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.headRound {
+  font-variation-settings: 'wdth' 92;
+}
+
+.headScore {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+.headScore b {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.headLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  cursor: pointer;
+}
+
+.headLink:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+/* ---- the map ------------------------------------------------------------ */
+
+.map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.2 / 1;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mapMobile {
+  aspect-ratio: 1.25 / 1;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.graticule {
+  fill: none;
+  stroke: var(--grid);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.land {
+  fill: var(--land);
+  stroke: var(--land-stroke);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The route before the answer: a faint dashed hint of the shape. */
+.guide {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.7;
+}
+
+/* The answer draws itself in. Stroke width comes inline in map units (a
+   normalized pathLength plus non-scaling-stroke makes Chrome dash in screen
+   pixels, which breaks the draw-on). */
+.arc {
+  fill: none;
+  stroke: var(--signal);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.arcOn {
+  stroke-dashoffset: 0;
+}
+
+/* ---- markers (HTML, so the type stays crisp) --------------------------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.dotCity {
+  background: var(--ink);
+}
+
+.dotYou {
+  background: var(--signal);
+}
+
+.label {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink);
+  font-variation-settings: 'wdth' 90;
+  letter-spacing: 0.005em;
+  text-shadow:
+    0 0 2px var(--paper),
+    0 0 6px var(--paper);
+}
+
+.labelSub {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.labelRight {
+  left: 10px;
+  top: 0;
+  transform: translateY(-50%);
+}
+
+.labelLeft {
+  right: 10px;
+  top: 0;
+  transform: translateY(-50%);
+  text-align: right;
+}
+
+.labelAbove {
+  left: 0;
+  bottom: 9px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.labelBelow {
+  left: 0;
+  top: 10px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.labelAbove.alignStart,
+.labelBelow.alignStart {
+  left: -5px;
+  transform: none;
+  text-align: left;
+}
+
+.labelAbove.alignEnd,
+.labelBelow.alignEnd {
+  left: 5px;
+  transform: translateX(-100%);
+  text-align: right;
+}
+
+@media (max-width: 639px) {
+  .label {
+    font-size: 11px;
+  }
+  .labelSub {
+    font-size: 10px;
+  }
+}
+
+/* ---- the panel under the map: question, readout, slider ---------------- */
+
+.panel {
+  min-height: 17.5rem;
+  margin-top: 1rem;
+}
+
+.route {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.question {
+  margin: 0.15rem 0 0;
+  max-width: 48ch;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.readoutRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.sliderLabel {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.big {
+  font-size: 2.75rem;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.bigLive {
+  color: var(--signal);
+}
+
+.unit {
+  font-size: 1rem;
+  color: var(--ink-3);
+}
+
+.sliderRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.nudge {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.nudge:hover {
+  border-color: var(--ink-3);
+}
+
+.nudge:active {
+  transform: translateY(1px);
+}
+
+.nudge:disabled {
+  color: var(--ink-3);
+  cursor: default;
+  transform: none;
+}
+
+.track {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.range {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.range:focus {
+  outline: none;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--rule);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -10px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--signal);
+  transition: transform 0.12s ease;
+}
+
+.range::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--rule);
+}
+
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--signal);
+}
+
+.range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--signal);
+}
+
+.range:disabled {
+  cursor: default;
+}
+
+.range:disabled::-webkit-slider-thumb {
+  background: var(--ink-3);
+}
+
+.range:disabled::-moz-range-thumb {
+  background: var(--ink-3);
+}
+
+/* Scale marks under the track, at the log positions. The track is inset by
+   half a thumb on each side, so the marks are too. */
+.ticks {
+  position: relative;
+  height: 1rem;
+  margin: 0 11px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.tick::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -0.55rem;
+  width: 1px;
+  height: 0.3rem;
+  background: var(--rule);
+}
+
+.tickFirst {
+  transform: none;
+}
+
+.tickFirst::before {
+  left: 0;
+}
+
+.tickLast {
+  transform: translateX(-100%);
+}
+
+.tickLast::before {
+  left: auto;
+  right: 0;
+}
+
+/* ---- reveal ------------------------------------------------------------- */
+
+.verdict {
+  margin: 0.15rem 0 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.waiting {
+  margin: 0.9rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+}
+
+/* ---- end card extras ---------------------------------------------------- */
+
+.streak {
+  color: var(--ink-3);
+}
+
+/* The share text, one block per line so a long line wraps with a hanging
+   indent under the route instead of breaking mid number on a phone. */
+.share {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.shareLine {
+  display: block;
+  padding-left: 11ch;
+  text-indent: -11ch;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 639px) {
+  .share {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc,
+  .range::-webkit-slider-thumb {
+    transition: none;
+  }
+}

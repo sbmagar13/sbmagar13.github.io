@@ -1,0 +1,77 @@
+.kicker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.4rem;
+}
+
+.back {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.back:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+.how {
+  margin: 0.9rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.others {
+  margin-top: clamp(3rem, 7vw, 5rem);
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+}
+
+.othersTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.othersList {
+  display: grid;
+  gap: 0.6rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .othersList {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.othersList li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-width: 44ch;
+}
+
+.otherLink {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.otherLink:hover {
+  text-decoration-color: var(--signal);
+}
+
+.otherBlurb {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}

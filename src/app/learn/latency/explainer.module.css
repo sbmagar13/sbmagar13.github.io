@@ -1,0 +1,334 @@
+/* The latency ladder: one SVG drawn in the page tokens. Labels are Archivo,
+   narrowed a touch; values and decade marks are Plex Mono. The signal colour
+   is the live layer only: the visitor's own round trips. */
+
+.explainer {
+  position: relative;
+}
+
+/* The ladder figure gives its drawing a little more room on phones. */
+.ladderFigure {
+  padding: 1rem 1.1rem 1rem;
+}
+
+@media (max-width: 479px) {
+  .ladderFigure {
+    padding: 0.9rem 0.65rem 0.9rem;
+  }
+}
+
+.ladderHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 0.85rem;
+}
+
+/* ---- the human scale switch ------------------------------------------- */
+
+.switch {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.switch:hover {
+  border-color: var(--ink-3);
+}
+
+.switch[aria-checked='true'] {
+  border-color: var(--ink);
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 18px;
+  border: 1px solid var(--ink-3);
+  border-radius: 3px;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.switch[aria-checked='true'] .track {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--ink-3);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.switch[aria-checked='true'] .knob {
+  transform: translateX(16px);
+  background: var(--signal);
+}
+
+.switchText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.switchHint {
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+/* ---- the drawing -------------------------------------------------------- */
+
+.ladder {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.placeholder {
+  width: 100%;
+}
+
+.grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.gridMajor {
+  stroke: var(--rule);
+}
+
+.axis {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+
+.decade {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  fill: var(--ink-3);
+}
+
+.row text {
+  white-space: pre;
+}
+
+.label {
+  font-size: 13px;
+  fill: var(--ink);
+  font-variation-settings: 'wdth' 94;
+}
+
+.sub {
+  font-size: 11px;
+  fill: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.value {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 13px;
+  fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.compact .label {
+  font-size: 12px;
+}
+
+.compact .value {
+  font-size: 12px;
+}
+
+.compact .sub {
+  font-size: 10.5px;
+}
+
+.dot {
+  fill: var(--ink);
+}
+
+.leader {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  fill: none;
+  opacity: 0.75;
+}
+
+.live .dot,
+.live .label,
+.live .value {
+  fill: var(--signal);
+}
+
+.live .sub {
+  fill: var(--signal);
+  opacity: 0.8;
+}
+
+.live .leader {
+  stroke: var(--signal);
+}
+
+.live {
+  animation: appear 0.4s ease both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Human scale: the two readings of every value sit on top of each other
+   and swap, a few milliseconds later for each rung down the ladder, so the
+   change runs down the page like a cursor. */
+.swap {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+  transition-delay: calc(var(--i, 0) * 28ms);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.swapOff {
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+}
+
+.swapOn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap {
+    transition-delay: 0ms;
+  }
+
+  .live {
+    animation: none;
+  }
+}
+
+/* ---- the readout under the ladder ---------------------------------------- */
+
+.readout {
+  margin: 0.9rem 0 0;
+  max-width: 60ch;
+  min-height: 4.5em;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.readout b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---- your own rungs -------------------------------------------------------- */
+
+.liveBlock {
+  margin: 1.5rem 0 0;
+  max-width: 62ch;
+}
+
+.liveTitle {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.liveList {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liveRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  align-items: baseline;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.liveName {
+  flex: 1 1 16ch;
+}
+
+.liveVal {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--signal);
+}
+
+.liveValQuiet {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  color: var(--ink-3);
+}
+
+.liveMeta {
+  flex-basis: 100%;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.quiet {
+  margin: 0.75rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.quietRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  margin-top: 0.9rem;
+}

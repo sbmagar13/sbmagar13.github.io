@@ -1,0 +1,156 @@
+/* Runbook. The board is paper with one mono line on it; the caret and a
+   wrong character are the only signal. */
+
+.modes {
+  display: inline-flex;
+  margin: 0 0 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mode {
+  appearance: none;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mode + .mode {
+  border-left: 1px solid var(--rule);
+}
+
+.mode:hover {
+  color: var(--ink);
+}
+
+.mode[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mode:focus-visible {
+  outline-offset: -2px;
+}
+
+.board {
+  padding: 0.9rem 1.1rem 1.1rem;
+  cursor: text;
+  transition: border-color 0.15s ease;
+}
+
+.board:focus-within {
+  border-color: var(--ink-3);
+}
+
+/* The real field. Present for the keyboard, not for the eye. */
+.input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+/* A key hint is only useful where there are keys. */
+.keysOnly {
+  display: none;
+}
+
+@media (hover: hover) {
+  .keysOnly {
+    display: inline;
+  }
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.7rem;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  min-height: 1.2em;
+}
+
+.line {
+  margin: 0;
+  min-height: 3.3em;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+@media (max-width: 420px) {
+  .line {
+    font-size: 0.875rem;
+  }
+}
+
+.ch {
+  color: var(--ink-3);
+  border-radius: 2px;
+}
+
+.ok {
+  color: var(--ink);
+}
+
+.bad {
+  color: var(--signal);
+  background: var(--signal-soft);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin: 0 -1px;
+  border-radius: 1px;
+  background: var(--signal);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+
+.idle .caret {
+  background: var(--ink-3);
+  animation: none;
+}
+
+.still .caret {
+  animation: none;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.next {
+  margin: 0.6rem 0 0;
+  min-height: 1.6em;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-3);
+}

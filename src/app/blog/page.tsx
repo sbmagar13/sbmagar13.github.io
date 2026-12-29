@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { coverSources } from '@/lib/covers';
 import { getAllBlogPosts, getAllTags } from '@/lib/blog';
 import { IDENTITY } from '@/data/career';
 import { SITE_URL, PERSON_ID, breadcrumb } from '@/lib/seo';
@@ -86,13 +87,16 @@ export default function BlogIndexPage() {
           className="grid gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start md:gap-10"
         >
           {featured.cover ? (
-            <Link href={`/blog/${featured.slug}/`} className="block">
+            // The title link beside it carries the name; this one is decoration.
+            <Link href={`/blog/${featured.slug}/`} className="block" tabIndex={-1} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={featured.cover}
+                {...coverSources(featured.cover)}
                 alt=""
                 width={1200}
                 height={630}
+                fetchPriority="high"
+                decoding="async"
                 className="aspect-[1200/630] w-full border border-rule object-cover"
               />
             </Link>

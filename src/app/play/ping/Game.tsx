@@ -11,6 +11,7 @@ import { unlockDiscovery } from '@/lib/discoveries';
 import { dayIndex, dayLabelFor, mulberry32, seedForDay } from '@/components/Play/lib';
 import { useReducedMotion, useStored } from '@/components/Play/hooks';
 import ShareButton from '@/components/Play/ShareButton';
+import Keys from '@/components/Play/Keys';
 import shared from '@/components/Play/play.module.css';
 import styles from './game.module.css';
 import PingMap from './PingMap';
@@ -24,9 +25,12 @@ import {
   challengeFrom,
   challengeText,
   dailyRounds,
+  daySummary,
   finish,
+  firstByteMs,
   fmtGuess,
   fmtKm,
+  fmtPercent,
   fmtTruth,
   measuredNote,
   measuredRound,
@@ -35,6 +39,7 @@ import {
   nudge,
   nudgeCoarse,
   practiceRound,
+  reachPercent,
   scalePercent,
   scoreRound,
   shareCard,
@@ -42,6 +47,7 @@ import {
   totalQuip,
   verdict,
   versusLine,
+  type Band,
   type Challenge,
   type Finished,
   type Place,
@@ -49,9 +55,21 @@ import {
   type RoundResult,
   type Streak,
 } from './logic';
+import { scaleLine, soundLine } from './scale';
 
 const MOBILE_QUERY = '(max-width: 639px)';
 const TICKS = [1, 10, 100, 400];
+const KEYS = [
+  { keys: ['←', '→'], does: 'nudge' },
+  { keys: ['-', '+'], does: 'one millisecond' },
+  { keys: ['Enter'], does: 'lock in, then next' },
+];
+// The practice filter: short hops are under 2,500 km, long hops 8,000 km and more.
+const HOP_FILTERS: { band: Band | null; label: string }[] = [
+  { band: 'near', label: 'Short hops' },
+  { band: 'far', label: 'Long hops' },
+  { band: null, label: 'Any' },
+];
 
 interface PlayState {
   idx: number;
@@ -139,6 +157,8 @@ export default function Game() {
   const [practice, setPractice] = useState(false);
   const [practiceRounds, setPracticeRounds] = useState<Round[]>([]);
   const practiceRand = useRef<() => number>(() => Math.random());
+  // Which hops practice deals: in memory only, forgotten on reload.
+  const [hops, setHops] = useState<Band | null>(null);
 
   const you: Place | null = useMemo(
     () => (visitor ? { name: 'you', sub: visitor.label, lat: visitor.pos.lat, lon: visitor.pos.lon, kind: 'you' } : null),
@@ -223,7 +243,8 @@ export default function Game() {
     if (play.phase !== 'reveal') return;
     touched.current = true;
     if (practice) {
-      setPracticeRounds((rs) => [...rs, practiceRound(practiceRand.current)]);
+      const r = practiceRound(practiceRand.current, undefined, hops);
+      setPracticeRounds((rs) => [...rs, r]);
       setPlay((p) => ({ ...p, idx: p.idx + 1, phase: 'guess', guess: GUESS_START }));
       return;
     }
@@ -235,7 +256,7 @@ export default function Game() {
     } else {
       finishGame(play.results, false);
     }
-  }, [play, practice, ping.status, finishGame]);
+  }, [play, practice, hops, ping.status, finishGame]);
 
   // If the measurement turns out blocked while round six is waiting, skip it.
   useEffect(() => {
@@ -244,15 +265,29 @@ export default function Game() {
 
   const startPractice = useCallback(() => {
     practiceRand.current = mulberry32((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
-    setPracticeRounds([practiceRound(practiceRand.current)]);
+    setPracticeRounds([practiceRound(practiceRand.current, undefined, hops)]);
     setPlay(FRESH);
     setPractice(true);
-  }, []);
+  }, [hops]);
 
   const stopPractice = useCallback(() => {
     setPractice(false);
     setPlay(FRESH);
   }, []);
+
+  // Changing the filter mid guess swaps the pair on the board for one that
+  // fits; after a reveal it applies from the next pair.
+  const chooseHops = useCallback(
+    (b: Band | null) => {
+      setHops(b);
+      if (!practice || play.phase !== 'guess') return;
+      const r = practiceRound(practiceRand.current, undefined, b);
+      const at = play.idx;
+      setPracticeRounds((rs) => rs.map((x, i) => (i === at ? r : x)));
+      setPlay((p) => ({ ...p, guess: GUESS_START }));
+    },
+    [practice, play.phase, play.idx],
+  );
 
   // Keys: Enter locks in or moves on, arrows nudge coarsely when the slider
   // is not focused (it handles its own arrows), - and + nudge by one ms.
@@ -306,6 +341,9 @@ export default function Game() {
   const revealed = play.phase === 'reveal';
   const last = revealed ? play.results[play.results.length - 1] : null;
   const counted = useCountUp(last ? last.truth : null, reduced);
+  // The reach bar fills in step with the number counting up (and at once
+  // under reduced motion, since the count does too).
+  const progress = last && counted !== null && last.truth > 0 ? Math.min(1, counted / last.truth) : 0;
   const runningTotal = play.results.reduce((s, r) => s + r.score, 0);
 
   // ---- end card ------------------------------------------------------------
@@ -313,6 +351,7 @@ export default function Game() {
   if (showingEnd && result && day !== null && puzzleDay !== null) {
     const share = shareCard(result, dayLabelFor(puzzleDay));
     const link = challengeText(result.total, puzzleDay, day);
+    const summary = daySummary(result.results);
     const streakLine = otherDay
       ? stored
         ? 'Today’s pairs are done too.'
@@ -333,6 +372,11 @@ export default function Game() {
               : ''}
             <span className={styles.streak}>{streakLine}</span>
           </p>
+          {summary ? (
+            <p className={shared.resultBody} data-summary>
+              {summary}
+            </p>
+          ) : null}
           {challenge ? <p className={shared.versus}>{versusLine(result.total, challenge.score)}</p> : null}
           <p className={styles.share} data-share>
             {share.split('\n').map((line, i) => (
@@ -410,6 +454,22 @@ export default function Game() {
           </span>
         )}
       </div>
+      {practice ? (
+        <div className={styles.filters} role="group" aria-label="Hop length">
+          <span className={styles.filtersLabel}>Hops</span>
+          {HOP_FILTERS.map((f) => (
+            <button
+              key={f.label}
+              type="button"
+              className={styles.filter}
+              aria-pressed={hops === f.band}
+              onClick={() => chooseHops(f.band)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {round ? (
         <PingMap from={round.from} to={round.to} revealed={revealed} mobile={mobile} />
@@ -436,6 +496,11 @@ export default function Game() {
                 <span className={styles.unit}>ms</span>
               </span>
             </div>
+            {!last.measured ? (
+              <p className={styles.scale} data-scale>
+                {scaleLine(last.truth)} {soundLine(last.truth)}
+              </p>
+            ) : null}
             <ul className={shared.bar} aria-hidden>
               <li>
                 <span className={shared.barLabel}>You said</span>
@@ -450,7 +515,24 @@ export default function Game() {
                 <span className={shared.barValue}>{last.score} / 100</span>
               </li>
             </ul>
-            {last.measured ? <p className={shared.note}>{measuredNote(last.km, last.truth)}</p> : null}
+            <div className={styles.reach} data-reach>
+              <div className={styles.reachTrack} aria-hidden>
+                <span className={styles.reachFill} style={{ width: `${reachPercent(last.km) * progress}%` }} />
+              </div>
+              <span className={styles.reachText}>
+                {fmtPercent(reachPercent(last.km))} of the way to the far side of the Earth
+              </span>
+            </div>
+            {last.measured ? (
+              <p className={shared.note}>{measuredNote(last.km, last.truth)}</p>
+            ) : (
+              <p className={styles.request} data-request>
+                Over HTTPS on this path, the first byte needs at least three round trips: TCP handshake, TLS 1.3
+                handshake, then the request. That is at least{' '}
+                <span className={styles.requestValue}>{fmtTruth(firstByteMs(last.truth))} ms</span> before anything
+                arrives, with the server right there in {last.to}.
+              </p>
+            )}
             <div className={shared.btnRow}>
               <button type="button" ref={nextRef} className={shared.btnPrimary} onClick={next}>
                 {nextLabel}
@@ -491,6 +573,16 @@ export default function Game() {
                   step={1}
                   value={msToSlider(play.guess)}
                   onChange={(e) => setGuess(sliderToMs(Number(e.target.value)))}
+                  onKeyDown={(e) => {
+                    // The native arrow step is a slider position, which below
+                    // about 25 ms is less than the rounding and goes nowhere.
+                    // Nudge the way the body keys do instead.
+                    if (e.metaKey || e.ctrlKey || e.altKey) return;
+                    const dir = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+                    if (dir === 0) return;
+                    setGuess(nudgeCoarse(play.guess, dir));
+                    e.preventDefault();
+                  }}
                   disabled={!round}
                   aria-valuemin={MS_MIN}
                   aria-valuemax={MS_MAX}
@@ -519,6 +611,7 @@ export default function Game() {
                 +
               </button>
             </div>
+            <Keys items={KEYS} />
             {waiting ? <p className={styles.waiting}>Measuring your round trip to Stockholm, hold on.</p> : null}
             <div className={shared.btnRow}>
               <button type="button" className={shared.btnPrimary} onClick={lockIn} disabled={!round}>

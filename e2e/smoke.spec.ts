@@ -95,6 +95,132 @@ test.describe('play', () => {
     });
   }
 
+  test('every game shows its keyboard legend only where there is a keyboard', async ({ page, isMobile }) => {
+    for (const slug of ['ping', 'untangle', 'on-call', 'cron', 'lights', 'type', 'bisect', 'bytes', 'status']) {
+      await page.goto(`/play/${slug}/`);
+      const legend = page.getByRole('list', { name: 'Keyboard shortcuts' }).first();
+      if (isMobile) await expect(legend).toBeHidden();
+      else await expect(legend).toBeVisible();
+    }
+  });
+
+  test('/play/ dailies strip knows all seven dailies', async ({ page }) => {
+    await page.goto('/play/');
+    const strip = page.getByLabel("Today's dailies");
+    for (const name of ['Ping', 'Rack lights', 'Bisect', 'Status', 'Runbook', 'Bytes', 'Cron']) {
+      await expect(strip.getByRole('link', { name })).toBeVisible();
+    }
+  });
+
+  test('/play/type/ has a daily, a sprint and six incidents that explain themselves', async ({ page }) => {
+    await page.goto('/play/type/');
+    await expect(page.getByRole('button', { name: /Today.s runbook/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: '30 seconds' })).toBeVisible();
+    await page.getByRole('button', { name: 'Incident' }).click();
+    const picker = page.getByRole('list', { name: 'Incidents' });
+    await expect(picker.getByRole('button')).toHaveCount(6);
+    await expect(picker.getByRole('button', { name: /Disk full/ })).toBeVisible();
+  });
+
+  test('/play/bytes/ deals the same daily board to everyone and keeps it across a reload', async ({ page }) => {
+    await page.goto('/play/bytes/');
+    const board = page.getByRole('grid');
+    await expect(board).toBeVisible();
+    await board.focus();
+    for (const key of ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']) await page.keyboard.press(key);
+    const saved = await page.evaluate(() => {
+      const d = new Date();
+      const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+      return JSON.parse(localStorage.getItem(`play:bytes:${day}`) ?? 'null');
+    });
+    expect(saved).not.toBeNull();
+    expect(saved.done).toBe(false);
+    expect(saved.moves).toBeGreaterThan(0);
+    // Cells name their tile ("4 GB" or "empty"); the tile layer also holds
+    // the ghosts of the last merge, so it is not the thing to compare.
+    const cells = () => page.getByRole('gridcell').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).join());
+    const before = await cells();
+    expect(before).toContain('GB');
+    await page.reload();
+    await expect(page.getByRole('grid')).toBeVisible();
+    await expect.poll(cells).toBe(before);
+  });
+
+  test('/play/cron/ reads a row back in words and sets three schedules a day', async ({ page }) => {
+    await page.goto('/play/cron/');
+    await expect(page.getByText('every 4th step from 0').first()).toBeVisible();
+    await page.getByRole('tab', { name: /Today/ }).click();
+    await expect(page.locator('[data-target]')).toHaveCount(3);
+  });
+
+  test('/play/lights/ has a ladder that starts at 3 by 3', async ({ page }) => {
+    await page.goto('/play/lights/');
+    await page.getByRole('button', { name: 'Ladder' }).click();
+    await expect(page.getByText(/Rung 1 of 5, 3 by 3/).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /row 1, column 1/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /row 4/ })).toHaveCount(0);
+  });
+
+  test('/play/status/ can be answered by typing the code', async ({ page }) => {
+    await page.goto('/play/status/');
+    await page.getByRole('button', { name: 'Type the code' }).click();
+    await expect(page.locator('#status-typed')).toBeVisible();
+    await expect(page.getByText(/1xx/).first()).toBeVisible();
+  });
+
+  test('/play/bisect/ reads like a git session and marks commits that do not build', async ({ page }) => {
+    await page.goto('/play/bisect/?c=20813.9');
+    await expect(page.getByText('git bisect start').first()).toBeVisible();
+    await expect(page.getByText(/Bisecting: \d+ revisions left/).first()).toBeVisible();
+    await expect(page.getByText(/does not build/).first()).toBeVisible();
+  });
+
+  test('/play/untangle/ hint marks a port and costs ten seconds', async ({ page }) => {
+    await page.goto('/play/untangle/?level=1&seed=7');
+    const board = page.locator('[data-crossings]');
+    await expect(board).toHaveAttribute('data-solved', 'false');
+    await page.getByRole('button', { name: 'Hint' }).click();
+    await expect(board).toHaveAttribute('data-hints', '1');
+    await expect(page.getByText('0:10').first()).toBeVisible();
+  });
+
+  test('/play/on-call/ names the phase of the night', async ({ page }) => {
+    await page.goto('/play/on-call/');
+    await page.getByRole('button', { name: 'Start a shift' }).click();
+    await expect(page.getByText('Quiet night').first()).toBeVisible();
+  });
+
+  test('/play/ping/ puts every answer on a scale', async ({ page }) => {
+    await page.goto('/play/ping/');
+    const lock = page.getByRole('button', { name: 'Lock in' });
+    await expect(lock).toBeEnabled();
+    await lock.click();
+    await expect(page.getByText(/frames? at|mains cycle|around the equator|far side of the Earth|geostationary|Moon/).first()).toBeVisible();
+    await expect(page.getByText(/sound in air travels/).first()).toBeVisible();
+    await expect(page.getByText(/first byte needs at least three round trips/).first()).toBeVisible();
+  });
+
+  test('the new dailies honour challenge links for another day without writing storage', async ({ page }) => {
+    const d = new Date();
+    const yesterday = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000) - 1;
+    const cases: [string, RegExp][] = [
+      [`/play/bytes/?c=${yesterday}.40`, /Someone merged 40 GB on the board from .*Beat it\./],
+      [`/play/cron/?c=${yesterday}.600`, /Someone matched .*Beat it\./],
+      [`/play/type/?c=${yesterday}.1`, /Someone typed .*Beat it\./],
+    ];
+    for (const [path, banner] of cases) {
+      await page.goto(path);
+      // Bytes' fact strip is a note too; the banner is the one that says so.
+      const note = page.getByRole('note').filter({ hasText: 'A challenge' });
+      await expect(note).toBeVisible();
+      await expect(note).toContainText(banner);
+      const written = await page.evaluate((day) => {
+        return Object.keys(localStorage).filter((k) => k.endsWith(`:${day}`));
+      }, yesterday);
+      expect(written).toEqual([]);
+    }
+  });
+
   test('/tools/ explains a cron expression', async ({ page }) => {
     await page.goto('/tools/');
     await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();

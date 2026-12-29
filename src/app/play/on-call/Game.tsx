@@ -2,21 +2,54 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRaf, useReducedMotion, useStored } from '@/components/Play/hooks';
-import { fmtMs, mulberry32 } from '@/components/Play/lib';
+import { fmtMs, mulberry32, SITE } from '@/components/Play/lib';
 import { unlockDiscovery } from '@/lib/discoveries';
+import Keys from '@/components/Play/Keys';
 import ShareButton from '@/components/Play/ShareButton';
 import shared from '@/components/Play/play.module.css';
 import styles from './game.module.css';
-import { ack, create, median, pause, resume, shiftQuip, start, tagText, tick, type Alert, type State } from './logic';
+import { lessonFor, meansFor } from './lessons';
+import {
+  ack,
+  create,
+  median,
+  nightPhase,
+  pause,
+  resume,
+  shiftQuip,
+  start,
+  tagText,
+  tick,
+  topSymptoms,
+  type Alert,
+  type State,
+} from './logic';
 
 const BEST_KEY = 'play:on-call:best';
-const SHARE_URL = 'sagarbudhathoki.com/play/on-call';
+const CAREER_KEY = 'play:on-call:career';
+const SHARE_URL = `${SITE}/play/on-call/`;
 
 interface Best {
   ms: number;
   acked: number;
   medianMs: number | null;
 }
+
+// Totals over every shift played here.
+interface Career {
+  shifts: number;
+  acked: number;
+  strikes: number;
+  ms: number;
+}
+
+const NO_CAREER: Career = { shifts: 0, acked: 0, strikes: 0, ms: 0 };
+
+const KEYS = [
+  { keys: ['1', 'to', '4'], does: 'acknowledge' },
+  { keys: ['Space'], does: 'start' },
+  { keys: ['Esc'], does: 'pause' },
+];
 
 // Time to acknowledge, always in seconds with one decimal: "0.8 s".
 function fmtAck(ms: number): string {
@@ -27,6 +60,18 @@ function fmtAck(ms: number): string {
 function clock(ms: number): string {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// Time on call over a career: fmtMs under an hour, "1 h 02 m" past it.
+function fmtLong(ms: number): string {
+  if (ms < 3_600_000) return fmtMs(ms);
+  const h = Math.floor(ms / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000);
+  return `${h} h ${String(m).padStart(2, '0')} m`;
+}
+
+function times(n: number): string {
+  return n === 2 ? 'twice' : `${n} times`;
 }
 
 export default function Game() {
@@ -45,6 +90,7 @@ export default function Game() {
   useEffect(() => {
     bestRef.current = best;
   }, [best]);
+  const [career, setCareer] = useStored<Career>(CAREER_KEY, NO_CAREER);
   // Decided once per shift, when it ends.
   const [verdict, setVerdict] = useState<{ newBest: boolean; before: Best | null } | null>(null);
 
@@ -57,12 +103,18 @@ export default function Game() {
         const before = bestRef.current;
         const newBest = !before || next.t > before.ms;
         if (newBest) setBest({ ms: next.t, acked: next.acked, medianMs: median(next.ackTimes) });
+        setCareer((c) => ({
+          shifts: c.shifts + 1,
+          acked: c.acked + next.acked,
+          strikes: c.strikes + next.strikes.length,
+          ms: c.ms + next.t,
+        }));
         if (next.t >= 120_000) unlockDiscovery('shift');
         setVerdict({ newBest, before });
       }
       if (next.rev !== prev.rev) setView(next);
     },
-    [setBest],
+    [setBest, setCareer],
   );
 
   const begin = useCallback(() => {
@@ -151,7 +203,8 @@ export default function Game() {
   const strikes = view.strikes.length;
   const running = view.phase === 'running';
   const announce = view.phase === 'over' ? `${view.last ?? ''} Shift over after ${fmtMs(view.t)}.` : (view.last ?? '');
-  const shareLine = `On call: ${fmtMs(view.t)} shift, ${view.acked} acknowledged, median ${medianText}, ${SHARE_URL}`;
+  const shareLine = `On call: ${fmtMs(view.t)} shift, ${view.acked} acknowledged, median ${medianText}\n${SHARE_URL}`;
+  const learned = view.phase === 'over' ? topSymptoms(view.ackedSymptoms, 6) : [];
 
   return (
     <div>
@@ -203,6 +256,12 @@ export default function Game() {
           </span>
         </li>
         <li>
+          <span className={shared.barLabel}>Right now</span>
+          <span className={styles.barWord} data-night>
+            {nightPhase(view.t)}
+          </span>
+        </li>
+        <li>
           <span className={shared.barLabel}>Acknowledged</span>
           <span className={shared.barValue}>{view.acked}</span>
         </li>
@@ -215,6 +274,8 @@ export default function Game() {
           <span className={`${shared.barValue} ${strikes > 0 ? shared.barValueLive : ''}`}>{strikes} of 3</span>
         </li>
       </ul>
+
+      <Keys items={KEYS} />
 
       <div className={shared.srOnly} aria-live="polite" aria-atomic="true">
         {announce}
@@ -235,14 +296,46 @@ export default function Game() {
             {view.acked} acknowledged, median {medianText} to ack, longest streak {view.bestStreak} without a strike.{' '}
             {shiftQuip(view.t)}
           </p>
-          <ul className={styles.strikes} aria-label="Strikes">
+
+          <h3 className={styles.sub} id="on-call-debrief">
+            Debrief
+          </h3>
+          <ol className={styles.debrief} aria-labelledby="on-call-debrief">
             {view.strikes.map((k, i) => (
-              <li key={i}>
+              <li key={i} className={styles.strike}>
                 <span className={styles.strikeAt}>{clock(k.at)}</span>
-                <span>{k.reason}</span>
+                <span className={styles.strikeBody}>
+                  <span className={styles.strikeReason}>{k.reason}</span>
+                  <span className={styles.lesson}>
+                    {k.kind === 'missed' && meansFor(k.symptom) ? (
+                      <span className={styles.lessonKey}>{k.symptom}. </span>
+                    ) : null}
+                    {lessonFor(k.kind, k.symptom)}
+                  </span>
+                </span>
               </li>
             ))}
-          </ul>
+          </ol>
+
+          {learned.length > 0 ? (
+            <>
+              <h3 className={styles.sub} id="on-call-learned">
+                What you acknowledged
+              </h3>
+              <dl className={styles.learned} aria-labelledby="on-call-learned">
+                {learned.map((x) => (
+                  <div key={x.symptom} className={styles.learnedRow}>
+                    <dt className={styles.learnedDt}>
+                      <span>{x.symptom}</span>
+                      {x.count > 1 ? <span className={styles.learnedCount}>{times(x.count)}</span> : null}
+                    </dt>
+                    <dd className={styles.learnedDd}>{meansFor(x.symptom) ?? 'A real one. Acknowledge, then look.'}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ) : null}
+
           {verdict ? (
             <p className={styles.best}>
               {verdict.newBest ? (
@@ -254,6 +347,10 @@ export default function Game() {
               ) : null}
             </p>
           ) : null}
+          <p className={styles.career} data-career>
+            {career.shifts} {career.shifts === 1 ? 'shift' : 'shifts'}, {fmtLong(career.ms)} on call, {career.acked}{' '}
+            acknowledged.
+          </p>
           <div className={shared.btnRow}>
             <button type="button" className={shared.btnPrimary} onClick={begin}>
               Start another shift
@@ -304,6 +401,7 @@ function Slot({
           className={styles.card}
           data-status={alert.status}
           data-kind={alert.tag === 'firing' ? 'real' : 'noise'}
+          data-tag-kind={alert.tag}
           aria-hidden
         >
           <span className={styles.head}>

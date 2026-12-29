@@ -47,9 +47,73 @@
   text-decoration-color: var(--signal);
 }
 
-/* The counters sit above the card so the reveal never pushes them about. */
-.stats {
+/* The counters and the answer toggle sit above the card so the reveal never
+   pushes them about. On a phone the toggle drops to its own line. */
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
   margin: 0 0 0.85rem;
+}
+
+.stats {
+  margin: 0;
+}
+
+/* ---- four options or type the code --------------------------------------- */
+
+.modes {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mode {
+  appearance: none;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mode + .mode {
+  border-left: 1px solid var(--rule);
+}
+
+/* Hover darkens the unpressed side only; the pressed one is already ink. */
+@media (hover: hover) {
+  .mode:not(:disabled):not([aria-pressed='true']):hover {
+    color: var(--ink);
+  }
+}
+
+.mode[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Locked once the round has started; the pressed one still says which. */
+.mode:disabled {
+  cursor: default;
+}
+
+.mode:disabled:not([aria-pressed='true']) {
+  color: var(--ink-3);
+}
+
+.mode:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
 }
 
 /* ---- the card ---------------------------------------------------------- */
@@ -171,6 +235,90 @@
   color: var(--ink-3);
 }
 
+/* ---- the typed field ---------------------------------------------------- */
+
+.typed {
+  margin-top: 1rem;
+}
+
+.typedLabel {
+  display: block;
+  margin: 0 0 0.35rem;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+.typedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.typedInput {
+  appearance: none;
+  width: 6.5rem;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.typedInput:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.typedInput:disabled {
+  color: var(--ink-2);
+}
+
+.typedInput[data-state='right'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.typedInput[data-state='wrong'] {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+  color: var(--signal);
+}
+
+/* Submit is a quiet hairline until three digits are in, then solid ink. */
+.submit:disabled {
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--ink-3);
+}
+
+/* The one line about the classes, for when memory needs a nudge. */
+.classes {
+  margin: 0.6rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.classesCode {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  color: var(--ink-2);
+}
+
 /* ---- the reveal -------------------------------------------------------- */
 
 .reveal {
@@ -222,6 +370,20 @@
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.875rem;
   color: var(--ink);
+}
+
+/* Why that class, after a wrong pick from the wrong hundred. */
+.contrast {
+  margin: 0.3rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* "Day 3 in a row." on the end card. */
+.streak {
+  color: var(--ink-3);
 }
 
 /* ---- the list ---------------------------------------------------------- */
@@ -329,6 +491,11 @@
   .reveal {
     min-height: 2.5rem;
   }
+
+  .typedInput {
+    flex: 1 1 6.5rem;
+    min-height: 3.75rem;
+  }
 }
 
 /* ---- motion ------------------------------------------------------------ */
@@ -337,7 +504,9 @@
   animation: none;
 }
 
-.still .option {
+.still .option,
+.still .typedInput,
+.still .mode {
   transition: none;
 }
 
@@ -346,7 +515,9 @@
     animation: none;
   }
 
-  .option {
+  .option,
+  .typedInput,
+  .mode {
     transition: none;
   }
 }

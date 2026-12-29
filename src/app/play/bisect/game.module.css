@@ -1,7 +1,8 @@
 /* Bisect. One horizontal track of commits: known good filled in ink on the
    left, known bad in the soft signal tint on the right with a signal edge,
-   the unknown range on paper in between. The one accent is the signal:
-   the bad edge, the picked commit, the word "bad" in the log. */
+   the unknown range on paper in between, hatched ticks where a commit does
+   not build. The one accent is the signal: the bad edge, the picked commit,
+   the word "bad" in the log. */
 
 .wrap {
   max-width: 100%;
@@ -249,13 +250,75 @@
   }
 }
 
-/* The log of tests, newest first, like a terminal. */
+/* Commits that do not build: hatched ticks on the track. The pattern lives
+   in a zero size svg so the legend swatch can share it. */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.skips {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--ink-3);
+}
+
+.skip {
+  transition: opacity 0.45s ease;
+}
+
+.skipOut {
+  opacity: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.45rem;
+  margin: 0.35rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  color: var(--ink-3);
+}
+
+.legendNums {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The ideal picks on the end card, and the button under them. */
+.idealPicks {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.replayRow {
+  margin-top: 0.9rem;
+}
+
+/* The log: a terminal session, oldest first. The opening block (start,
+   bad, good) then one entry per test: the command the player effectively
+   ran, the commit it ran on, and git's progress line. */
 .log {
-  display: grid;
-  gap: 0.35rem;
   margin: 1.1rem 0 0;
-  padding: 0;
-  list-style: none;
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -263,12 +326,64 @@
   font-variant-numeric: tabular-nums;
 }
 
-.logLine {
+.entries {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  gap: 0.05rem;
+  animation: settle 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.line {
+  display: block;
+  white-space: pre-wrap;
+}
+
+.prompt {
+  color: var(--ink-3);
+}
+
+.verb[data-bad] {
+  color: var(--signal);
+}
+
+.verb[data-skip] {
+  color: var(--ink-3);
+}
+
+/* What the command meant, as a comment to the right. */
+.annot {
+  display: inline-block;
+  margin-left: 0.9rem;
+  color: var(--ink-3);
+}
+
+.annot::before {
+  content: '# ';
+}
+
+/* Git's output under a command. */
+.status {
+  display: block;
+  color: var(--ink-2);
+  white-space: normal;
+}
+
+.statusFinal {
+  color: var(--ink);
+}
+
+.detail {
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.9rem;
   align-items: baseline;
-  animation: settle 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .logNo {
@@ -281,17 +396,14 @@
   flex: 0 0 10ch;
 }
 
+.logNote {
+  flex: 0 0 auto;
+  color: var(--ink-3);
+}
+
 .logHash {
   flex: 0 0 7ch;
   color: var(--ink-2);
-}
-
-.logVerdict {
-  flex: 0 0 4ch;
-}
-
-.logVerdict[data-bad] {
-  color: var(--signal);
 }
 
 .logMsg {
@@ -331,14 +443,6 @@
   }
 }
 
-.empty {
-  margin: 1.1rem 0 0;
-  color: var(--ink-3);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  max-width: 56ch;
-}
-
 .code {
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.8125rem;
@@ -352,7 +456,8 @@
 .still .marker,
 .still .knob,
 .still .label,
-.still .logLine,
+.still .skip,
+.still .entry,
 .still .dots > i,
 .still .edgeLine::after {
   transition: none;

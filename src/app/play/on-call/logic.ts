@@ -3,15 +3,17 @@
 // milliseconds: the component feeds frame deltas, so a background tab or a
 // slow frame never piles alerts up.
 
-export type Tag = 'firing' | 'flapping' | 'resolved' | 'staging';
+export type Tag = 'firing' | 'flapping' | 'resolved' | 'staging' | 'duplicate';
 export type Status = 'live' | 'acked' | 'wrong' | 'missed' | 'out';
 export type Phase = 'idle' | 'running' | 'paused' | 'over';
+// Why a strike happened. The debrief on the end card picks its lesson by it.
+export type StrikeKind = 'missed' | 'flapping' | 'resolved' | 'staging' | 'duplicate';
 
 export interface Alert {
   id: number;
   service: string;
   symptom: string;
-  // 'firing' is real; the other three are noise.
+  // 'firing' is real; the other four are noise.
   tag: Tag;
   // ms a live card stays before it drains (real) or leaves (noise).
   window: number;
@@ -27,6 +29,8 @@ export interface Alert {
 export interface Strike {
   at: number;
   service: string;
+  symptom: string;
+  kind: StrikeKind;
   reason: string;
 }
 
@@ -47,6 +51,11 @@ export interface State {
   rev: number;
   // Latest line for the live region.
   last: string | null;
+  // Real alerts acknowledged lately, by shift time, so a noise pick can page
+  // the same service again as a duplicate.
+  recent: { service: string; at: number }[];
+  // The symptom of every real alert acknowledged, in order, for the debrief.
+  ackedSymptoms: string[];
 }
 
 export const SLOTS = 4;
@@ -59,6 +68,26 @@ export const EXIT_MS = 120;
 export const NOISE_SHARE = 0.35;
 // The pace ramps over this long, then holds.
 export const RAMP_MS = 90_000;
+// A service acknowledged within this long can come back as a duplicate,
+// on this share of noise picks.
+export const DUPLICATE_WINDOW_MS = 8000;
+export const DUPLICATE_SHARE = 1 / 3;
+export const DUPLICATE_SYMPTOM = 'same alert, again';
+
+// What the night is doing, by shift time. The pace ramps on its own
+// numbers above; these are the words over it.
+export const NIGHT: { from: number; label: string }[] = [
+  { from: 0, label: 'Quiet night' },
+  { from: 30_000, label: 'A deploy went out' },
+  { from: 60_000, label: 'Traffic spike' },
+  { from: 90_000, label: 'Everything at once' },
+];
+
+export function nightPhase(t: number): string {
+  let label = NIGHT[0].label;
+  for (const n of NIGHT) if (t >= n.from) label = n.label;
+  return label;
+}
 
 export const SERVICES = [
   'api-gateway',
@@ -128,9 +157,11 @@ export const NOISE_SYMPTOMS: Record<Exclude<Tag, 'firing'>, string[]> = {
     'staging deploy in progress',
     'synthetic check from staging',
   ],
+  duplicate: [DUPLICATE_SYMPTOM],
 };
 
-const NOISE_TAGS: Exclude<Tag, 'firing'>[] = ['flapping', 'resolved', 'staging'];
+// The noise picked at random. A duplicate is picked on its own rule.
+const NOISE_TAGS: Exclude<Tag, 'firing' | 'duplicate'>[] = ['flapping', 'resolved', 'staging'];
 
 const clamp01 = (k: number) => Math.min(1, Math.max(0, k));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -170,6 +201,8 @@ export function create(): State {
     nextId: 1,
     rev: 0,
     last: null,
+    recent: [],
+    ackedSymptoms: [],
   };
 }
 
@@ -192,9 +225,19 @@ export function makeAlert(s: State, rand: () => number): Alert {
   // is how to acknowledge.
   const real = s.spawned === 0 || rand() >= NOISE_SHARE;
   const onBoard = new Set(s.slots.filter((a): a is Alert => a !== null).map((a) => a.service));
+  const blank = { id: s.nextId, age: 0, status: 'live' as Status, since: 0, ackMs: null };
+  if (!real) {
+    // One noise pick in three repeats a service acknowledged in the last few
+    // seconds, once its card has left the board.
+    const repeats = s.recent.filter((r) => s.t - r.at <= DUPLICATE_WINDOW_MS && !onBoard.has(r.service));
+    if (repeats.length > 0 && rand() < DUPLICATE_SHARE) {
+      const service = pick(repeats, rand).service;
+      return { ...blank, service, tag: 'duplicate', symptom: DUPLICATE_SYMPTOM, window: noiseWindow(rand) };
+    }
+  }
   let service = pick(SERVICES, rand);
   for (let i = 0; i < 8 && onBoard.has(service); i++) service = pick(SERVICES, rand);
-  const base = { id: s.nextId, service, age: 0, status: 'live' as Status, since: 0, ackMs: null };
+  const base = { ...blank, service };
   if (real) {
     return { ...base, tag: 'firing', symptom: pick(REAL_SYMPTOMS, rand), window: realWindow(s.t) };
   }
@@ -214,6 +257,14 @@ export function tick(s: State, dt: number, rand: () => number): State {
   let streak = s.streak;
   let last = s.last;
 
+  // The night moves on. Say so, unless a strike in the same frame has more
+  // to say.
+  const night = nightPhase(t);
+  if (night !== nightPhase(s.t)) {
+    rev++;
+    last = `${night}.`;
+  }
+
   const slots = s.slots.map((a) => {
     if (!a) return a;
     const age = a.age + dt;
@@ -222,7 +273,7 @@ export function tick(s: State, dt: number, rand: () => number): State {
       rev++;
       if (a.tag === 'firing') {
         const reason = `${a.service} drained, paged out to the CEO`;
-        strikes = [...strikes, { at: t, service: a.service, reason }];
+        strikes = [...strikes, { at: t, service: a.service, symptom: a.symptom, kind: 'missed', reason }];
         last = strikeLine(strikes.length, reason);
         streak = 0;
         return { ...a, age, status: 'missed' as Status, since: age };
@@ -297,16 +348,19 @@ export function ack(s: State, slot: number): State {
       streak,
       bestStreak: Math.max(s.bestStreak, streak),
       rev: s.rev + 1,
+      recent: [...s.recent.filter((r) => s.t - r.at <= DUPLICATE_WINDOW_MS), { service: a.service, at: s.t }],
+      ackedSymptoms: [...s.ackedSymptoms, a.symptom],
     };
   }
-  const lead =
-    a.tag === 'flapping'
-      ? `${a.service} was only flapping`
-      : a.tag === 'resolved'
-        ? `${a.service} had already resolved`
-        : `${a.service} was a staging alert`;
-  const reason = `${lead}, paged the whole team for nothing`;
-  const strikes = [...s.strikes, { at: s.t, service: a.service, reason }];
+  const reason =
+    a.tag === 'duplicate'
+      ? `${a.service} was already acknowledged, the pager should have grouped it`
+      : a.tag === 'flapping'
+        ? `${a.service} was only flapping, paged the whole team for nothing`
+        : a.tag === 'resolved'
+          ? `${a.service} had already resolved, paged the whole team for nothing`
+          : `${a.service} was a staging alert, paged the whole team for nothing`;
+  const strikes = [...s.strikes, { at: s.t, service: a.service, symptom: a.symptom, kind: a.tag, reason }];
   slots[slot] = { ...a, status: 'wrong', since: a.age };
   const over = strikes.length >= STRIKES_TO_END;
   return {
@@ -325,6 +379,16 @@ export function median(xs: number[]): number | null {
   const a = xs.slice().sort((p, q) => p - q);
   const mid = a.length >> 1;
   return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+}
+
+// Distinct symptoms, most frequent first, ties in the order they first came
+// up. For the acknowledged list on the end card.
+export function topSymptoms(xs: string[], n: number): { symptom: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const x of xs) counts.set(x, (counts.get(x) ?? 0) + 1);
+  return Array.from(counts, ([symptom, count]) => ({ symptom, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, n);
 }
 
 // What the card's state tag should say.

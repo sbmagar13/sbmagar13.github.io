@@ -10,8 +10,9 @@ export default function Page() {
       how={
         <>
           Type the line on the board. A wrong character stays marked until you backspace it; the last character, or
-          Enter once the line is full, moves you on. Esc restarts. Five lines make a runbook, or take the 30 second
-          sprint.
+          Enter once the line is full, moves you on. Each command tells you what it does once you have typed it. Five
+          lines make today&rsquo;s runbook, thirty seconds make a sprint, and an incident is a scripted recovery with
+          the clock running.
         </>
       }
     >

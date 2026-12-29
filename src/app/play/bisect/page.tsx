@@ -10,7 +10,8 @@ export default function Page() {
       how={
         <>
           Tap or drag along the track to pick a commit and press Test this commit, or use the arrow keys (Shift moves
-          ten, Home and End jump to the edges) or type a commit number, then press Enter.
+          ten, Home and End jump to the edges) or type a commit number, then press Enter. Hatched commits do not
+          build: testing one tells you nothing and still counts.
         </>
       }
     >

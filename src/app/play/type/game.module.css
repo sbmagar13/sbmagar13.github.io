@@ -1,9 +1,17 @@
 /* Runbook. The board is paper with one mono line on it; the caret and a
-   wrong character are the only signal. */
+   wrong character are the only signal. Under the board, a quiet strip says
+   what the last command did. The end card is a timeline. */
+
+.wrap {
+  max-width: 100%;
+}
+
+/* ---- modes ------------------------------------------------------------- */
 
 .modes {
   display: inline-flex;
-  margin: 0 0 0.9rem;
+  max-width: 100%;
+  margin: 0 0 0.75rem;
   border: 1px solid var(--rule);
   border-radius: 3px;
   overflow: hidden;
@@ -11,6 +19,7 @@
 
 .mode {
   appearance: none;
+  flex: 0 1 auto;
   min-height: 2.5rem;
   padding: 0.3rem 0.95rem;
   border: 0;
@@ -18,6 +27,7 @@
   color: var(--ink-2);
   font: inherit;
   font-size: 0.9375rem;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -32,6 +42,10 @@
   color: var(--ink);
 }
 
+.mode:disabled {
+  cursor: default;
+}
+
 .mode[aria-pressed='true'] {
   background: var(--ink);
   color: var(--paper);
@@ -40,6 +54,39 @@
 .mode:focus-visible {
   outline-offset: -2px;
 }
+
+@media (max-width: 420px) {
+  .modes {
+    display: flex;
+  }
+
+  .mode {
+    flex: 1 1 auto;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Which day, which incident. */
+.head {
+  margin: 0 0 0.7rem;
+  max-width: 64ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.headTitle {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+/* ---- the board ---------------------------------------------------------- */
 
 .board {
   padding: 0.9rem 1.1rem 1.1rem;
@@ -134,10 +181,6 @@
   animation: none;
 }
 
-.still .caret {
-  animation: none;
-}
-
 @keyframes blink {
   50% {
     opacity: 0;
@@ -153,4 +196,294 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--ink-3);
+}
+
+/* ---- the strip: what the last command did ------------------------------ */
+
+.teach {
+  min-height: 2.9em;
+  margin: 0.6rem 0 0;
+  padding: 0 0.15rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.teachIn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.75rem;
+  margin: 0;
+  animation: rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.teachCmd {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.teachSaid {
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.teachDoes {
+  color: var(--ink-2);
+  max-width: 64ch;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- the incident picker ----------------------------------------------- */
+
+.picker {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .picker {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pick {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.85rem 1rem 0.9rem 2.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.pick:hover {
+  border-color: var(--ink-3);
+}
+
+.pick:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* The key number, only where there is a keyboard to press. */
+.pickKey {
+  display: none;
+  position: absolute;
+  top: 0.9rem;
+  left: 0.8rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pickKey {
+    display: block;
+  }
+}
+
+@media (hover: none) {
+  .pick {
+    padding-left: 1rem;
+  }
+}
+
+.pickBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.pickTitle {
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.pickSit {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.pickMeta {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+/* ---- the end card: analytics and the timeline -------------------------- */
+
+.stats {
+  display: grid;
+  gap: 0.75rem 2rem;
+  margin: 1.1rem 0 0;
+}
+
+@media (min-width: 640px) {
+  .stats {
+    grid-template-columns: auto auto;
+    justify-content: start;
+  }
+}
+
+.table {
+  border-collapse: collapse;
+  color: var(--ink);
+}
+
+.caption {
+  padding: 0 0 0.3rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.table th,
+.table td {
+  padding: 0.25rem 0.9rem 0.25rem 0;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table td:last-child {
+  padding-right: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.dim {
+  color: var(--ink-3);
+}
+
+.steps {
+  margin-top: 1.25rem;
+}
+
+.stepsTitle {
+  margin: 0 0 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.stepList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.stepHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.stepNum {
+  flex: 0 0 1.4rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepShell {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.stepProse {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+
+.stepTime {
+  flex: 0 0 auto;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stepMiss {
+  color: var(--signal);
+}
+
+.stepDoes {
+  margin: 0.2rem 0 0 2rem;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .stepHead {
+    flex-wrap: wrap;
+  }
+
+  .stepTime {
+    flex-basis: 100%;
+    margin-left: 2rem;
+  }
+}
+
+/* ---- motion ------------------------------------------------------------ */
+
+.still .caret,
+.still .teachIn {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret,
+  .teachIn {
+    animation: none;
+  }
 }

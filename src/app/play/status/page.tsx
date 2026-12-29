@@ -9,8 +9,8 @@ export default function Page() {
       slug="status"
       how={
         <>
-          Read the situation and tap the status code it ends in; on a keyboard, 1 to 4 answer and Enter or Space
-          moves on.
+          Read the situation and pick the status code it ends in, from four options or typed from memory. On a
+          keyboard, 1 to 4 answer, digits fill the field, and Enter moves on.
         </>
       }
     >

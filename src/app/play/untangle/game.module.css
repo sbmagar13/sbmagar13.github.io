@@ -34,6 +34,21 @@
   overflow: visible;
 }
 
+/* The generating lines, shown behind the cables once the arrangement is
+   revealed. Hairlines, dashed, so they read as construction marks. */
+.runs {
+  pointer-events: none;
+}
+
+.run {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  stroke-linecap: round;
+  opacity: 0.55;
+  fill: none;
+}
+
 .cable {
   stroke: var(--ink);
   stroke-width: 1.4;
@@ -120,12 +135,74 @@
   }
 }
 
+/* A hint: a ring on the port to move, a ghost square where it goes, and a
+   dashed lead between them. None of it takes the pointer. */
+.hintLayer {
+  pointer-events: none;
+}
+
+.hintRing {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hintPulse {
+  animation: hintPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes hintPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.55;
+  }
+}
+
+.hintGhost {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.hintLead {
+  stroke: var(--signal);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   margin-top: 1rem;
+}
+
+/* How the rack was made, under the controls once the arrangement is shown. */
+.story {
+  margin: 0.9rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Measured values and formulas on the end card. */
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -135,7 +212,8 @@
   }
 
   .settled .port,
-  .overlay .port {
+  .overlay .port,
+  .hintPulse {
     animation: none;
   }
 }

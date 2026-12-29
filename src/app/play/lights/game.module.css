@@ -1,12 +1,69 @@
-/* Rack lights. A hairline rack with a rail on each side, 25 LEDs. The one
-   accent is the lit LED; everything else is paper and rule. */
+/* Rack lights. A hairline rack with a rail on each side and n by n LEDs,
+   n from 3 to 7. The one accent is the lit LED (and the ring a hint
+   draws); everything else is paper and rule. */
 
 .wrap {
   max-width: 100%;
 }
 
-.head {
+/* Mode: Today's, Random, Ladder. One hairline box, the active one in ink. */
+.modes {
+  display: inline-flex;
+  margin: 0 0 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mode {
+  appearance: none;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mode + .mode {
+  border-left: 1px solid var(--rule);
+}
+
+.mode:hover {
+  color: var(--ink);
+}
+
+.mode:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.mode[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mode:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   margin: 0 0 0.75rem;
+}
+
+.head {
+  margin: 0;
   color: var(--ink-3);
   font-size: 0.875rem;
   line-height: 1.4;
@@ -17,19 +74,90 @@
   font-size: 0.8125rem;
 }
 
+/* The five rungs, by board side. Locked ones are dimmed. */
+.rungs {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.rung {
+  appearance: none;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.rung:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.rung[aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.rung:disabled {
+  color: var(--ink-3);
+  border-color: var(--rule);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.rung:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* The rack sizes itself to the board: a 3 by 3 is a small box, a 7 by 7
+   fills the column. --n is set inline. */
 .rack {
+  --n: 5;
+  --cell: 3.7rem;
+  --gap: 6px;
   display: grid;
   grid-template-columns: 0.85rem 1fr 0.85rem;
   gap: 0.55rem;
-  max-width: 24rem;
+  max-width: calc(var(--n) * var(--cell) + (var(--n) - 1) * var(--gap) + 4rem);
   padding: 0.6rem;
+}
+
+.rack[data-n='7'] {
+  --gap: 4px;
+}
+
+/* On a phone the two biggest rungs give up their rails and most of their
+   padding, so the LEDs stay close to a fingertip's width. */
+@media (max-width: 420px) {
+  .rack[data-n='6'],
+  .rack[data-n='7'] {
+    --gap: 3px;
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0.4rem;
+  }
+
+  .rack[data-n='6'] .rail,
+  .rack[data-n='7'] .rail {
+    display: none;
+  }
 }
 
 /* Rails: a faint strip with a mounting hole per row. */
 .rail {
   display: grid;
-  grid-template-rows: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-rows: repeat(var(--n), 1fr);
+  gap: var(--gap);
   place-items: center;
   border-inline: 1px solid var(--rule);
   background: var(--land);
@@ -47,8 +175,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: var(--gap);
 }
 
 .cell {
@@ -57,8 +185,8 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 0;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -108,6 +236,17 @@
   transition: opacity 0.15s ease;
 }
 
+/* The hint ring, and the rings of a shortest solution after a solve. */
+.mark {
+  display: block;
+  width: 84%;
+  height: 84%;
+  border: 2px solid var(--signal);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
 .cell[data-lit] .led {
   border-color: var(--signal);
   background: var(--signal);
@@ -115,6 +254,14 @@
 
 .cell[data-lit] .ring {
   opacity: 0.55;
+}
+
+.cell[data-mark] .mark {
+  opacity: 1;
+}
+
+.cell[data-mark]:disabled .mark {
+  opacity: 0.8;
 }
 
 @media (hover: hover) {
@@ -138,6 +285,83 @@
 }
 
 .still .led,
-.still .ring {
+.still .ring,
+.still .mark {
   transition: none;
+}
+
+/* How people solve it. A hairline above, the summary in ink. */
+.details {
+  margin-top: 1.5rem;
+  max-width: 60ch;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.9rem;
+}
+
+.summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+}
+
+.summary:hover {
+  color: var(--ink-2);
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.detailsBody {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.detailsBody p {
+  margin: 0.75rem 0 0;
+}
+
+.detailsBody ol {
+  margin: 0.75rem 0 0;
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+
+.detailsBody ol > li::marker {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.detailsBody li + li {
+  margin-top: 0.4rem;
+}
+
+.detailsBody sup {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+.table {
+  margin: 0.5rem 0 0.2rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.table li + li {
+  margin-top: 0;
+}
+
+.table .mono {
+  display: inline-block;
+  min-width: 3.5rem;
+  margin-right: 0.4rem;
+  color: var(--ink);
+  letter-spacing: 0.08em;
 }

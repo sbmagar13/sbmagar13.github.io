@@ -2,7 +2,7 @@
 
 // Bisect: state and drawing. The search itself lives in logic.ts.
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   challengeUrl,
   dayIndex,
@@ -15,6 +15,7 @@ import {
 } from '@/components/Play/lib';
 import { useReducedMotion, useWidth } from '@/components/Play/hooks';
 import ShareButton from '@/components/Play/ShareButton';
+import Keys from '@/components/Play/Keys';
 import { unlockDiscovery } from '@/lib/discoveries';
 import shared from '@/components/Play/play.module.css';
 import styles from './game.module.css';
@@ -22,12 +23,16 @@ import {
   DIFFSTAT,
   type Range,
   type Search,
+  type Test,
   clampPick,
   collapsed,
   commitAt,
   culpritLine,
+  firstBadLine,
   hi,
+  ideal,
   isDone,
+  isSkip,
   left,
   lo,
   logLine,
@@ -40,6 +45,7 @@ import {
   replay,
   shareLine,
   start,
+  statusLine,
   test,
   titleLine,
   versusLine,
@@ -50,10 +56,16 @@ import {
 const SLUG = 'bisect';
 const TEST_MS = 500;
 const TEST_MS_REDUCED = 120;
+// The ideal search replay: one pick every DEMO_MS, then a pause on the
+// answer before the track goes back to the player's own result.
+const DEMO_MS = 600;
+const DEMO_HOLD_MS = 1400;
 // Mono at 0.75rem: IBM Plex Mono advances 0.6em per character.
 const CH = 0.6 * 12;
 const LABEL_GAP = 10;
 const TICK_EVERY = 50;
+// A commit that does not build is a hatched tick this wide, in px.
+const SKIP_W = 7;
 
 interface Round {
   range: Range;
@@ -70,7 +82,21 @@ interface Stored {
   picks?: number[];
 }
 
+interface Demo {
+  picks: number[];
+  // Picks applied so far; picks[step] is the one under test, if any.
+  step: number;
+}
+
 const MOVE_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'];
+
+const KEYS = [
+  { keys: ['←', '→'], does: 'move the pick' },
+  { keys: ['Shift'], does: 'by ten' },
+  { keys: ['Home', 'End'], does: 'ends of the range' },
+  { keys: ['0', 'to', '9'], does: 'type a commit' },
+  { keys: ['Enter'], does: 'test it' },
+];
 
 export default function Game() {
   const reduced = useReducedMotion();
@@ -84,10 +110,12 @@ export default function Game() {
   const [justFound, setJustFound] = useState(false);
   const [stored, setStored] = useState<Stored | null>(null);
   const [announce, setAnnounce] = useState('');
+  const [demo, setDemo] = useState<Demo | null>(null);
   const [trackRef, width] = useWidth<HTMLDivElement>();
   const timer = useRef(0);
   const typed = useRef('');
   const typedTimer = useRef(0);
+  const hatchId = `hatch${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   // Today's range depends on the visitor's calendar, and a challenge link
   // may ask for another day, so the round is chosen after mount.
@@ -116,6 +144,18 @@ export default function Game() {
     [],
   );
 
+  // The replay steps itself: one pick per tick, a hold on the answer, then
+  // back to the player's state.
+  useEffect(() => {
+    if (!demo) return;
+    const end = demo.step >= demo.picks.length;
+    const id = window.setTimeout(
+      () => setDemo(end ? null : { ...demo, step: demo.step + 1 }),
+      end ? DEMO_HOLD_MS : DEMO_MS,
+    );
+    return () => window.clearTimeout(id);
+  }, [demo]);
+
   const ready = round !== null && search !== null;
   const done = search !== null && isDone(search);
   const busy = running !== null;
@@ -125,6 +165,7 @@ export default function Game() {
     setRunning(null);
     setJustFound(false);
     setPick(null);
+    setDemo(null);
     setRound(next);
     setSearch(nextSearch);
   }, []);
@@ -140,6 +181,19 @@ export default function Game() {
     switchRound({ range, day: today, target: null }, stored ? restore(range, stored) : start(range));
     if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
     setAnnounce("Today's range.");
+  };
+
+  const replayIdeal = () => {
+    if (!round || !search) return;
+    if (demo) {
+      setDemo(null);
+      setAnnounce('Back to your search.');
+      return;
+    }
+    const picks = ideal(round.range);
+    // Reduced motion: no stepping, straight to the answer, then back.
+    setDemo({ picks, step: reduced ? picks.length : 0 });
+    setAnnounce(`Replaying the ideal search: ${picks.join(', ')}.`);
   };
 
   const pickAt = (clientX: number): number | null => {
@@ -183,7 +237,9 @@ export default function Game() {
         setJustFound(true);
         const tests = next.tests.length;
         const par = round.range.par;
-        setAnnounce(`${logLine(t)}. Found it in ${plural(tests, 'test')}, par ${par}. ${culpritLine(round.range)}`);
+        setAnnounce(
+          `${logLine(t)}. ${firstBadLine(round.range)}. Found it in ${plural(tests, 'test')}, par ${par}. ${culpritLine(round.range)}`,
+        );
         if (tests <= par) unlockDiscovery('bisected');
         if (round.target !== null && tests < round.target) unlockDiscovery('beat-it');
         if (round.day === today && !stored) {
@@ -235,28 +291,37 @@ export default function Game() {
     }
   };
 
+  // What the track shows: the player's search, or the ideal one mid replay.
+  const view = demo && round ? replay(round.range, demo.picks.slice(0, demo.step)) : search;
+
   // Geometry, in px, from the measured track.
   const n = round?.range.n ?? 1;
-  const good = search?.good ?? 1;
-  const bad = search?.bad ?? n;
+  const good = view?.good ?? 1;
+  const bad = view?.bad ?? n;
   const xGood = (good / n) * width;
   const xBad = xLeft(bad, n, width);
   const goodText = `good ${good}`;
   const badText = `bad ${bad}`;
-  const midText = `${plural(left(search ?? { good: 1, bad: n, tests: [] }), 'commit')} left`;
+  const viewLeft = left(view ?? { good: 1, bad: n, tests: [] });
+  const midText = `${plural(viewLeft, 'commit')} left`;
   const wGood = CH * goodText.length;
   const wBad = CH * badText.length;
   const wMid = CH * midText.length;
   const labels = placeLabels(width, xGood, xBad, wGood, wBad, LABEL_GAP);
   const midLeft = Math.min(Math.max(0, (xGood + xBad) / 2 - wMid / 2), Math.max(0, width - wMid));
   const showMid =
-    width > 0 && !done && midLeft >= labels.good + wGood + LABEL_GAP && midLeft + wMid <= labels.bad - LABEL_GAP;
+    width > 0 &&
+    viewLeft > 0 &&
+    midLeft >= labels.good + wGood + LABEL_GAP &&
+    midLeft + wMid <= labels.bad - LABEL_GAP;
   const ticks: number[] = [];
   for (let t = TICK_EVERY; t < n; t += TICK_EVERY) ticks.push(t);
+  const skips = round?.range.skips ?? [];
 
   const tests = search?.tests.length ?? 0;
   const par = round?.range.par ?? 0;
-  const shown = done ? null : pick;
+  const shown = demo ? (demo.step < demo.picks.length ? demo.picks[demo.step] : null) : done ? null : pick;
+  const idealPicks = done && round ? ideal(round.range) : [];
 
   const head = !round
     ? ''
@@ -291,17 +356,36 @@ export default function Game() {
       ) : null}
 
       <div className={styles.pickRow} aria-hidden>
-        {shown === null ? (
-          <span className={styles.pickWord}>
-            {!ready ? '' : done ? 'Found it' : busy ? 'Commit' : 'Pick a commit on the track'}
-          </span>
+        {demo ? (
+          <>
+            <span className={styles.pickWord}>{shown === null ? 'Binary search found it' : 'Binary search tests'}</span>
+            <span className={[styles.pickNum, styles.pickNumLive].join(' ')}>{shown ?? round?.range.culprit}</span>
+          </>
         ) : (
-          <span className={styles.pickWord}>Commit</span>
+          <>
+            {shown === null ? (
+              <span className={styles.pickWord}>
+                {!ready ? '' : done ? 'Found it' : busy ? 'Commit' : 'Pick a commit on the track'}
+              </span>
+            ) : (
+              <span className={styles.pickWord}>Commit</span>
+            )}
+            <span className={[styles.pickNum, busy ? styles.pickNumLive : ''].join(' ')}>
+              {done ? round?.range.culprit : shown === null ? (busy ? running : '') : shown}
+            </span>
+          </>
         )}
-        <span className={[styles.pickNum, busy ? styles.pickNumLive : ''].join(' ')}>
-          {done ? round?.range.culprit : shown === null ? (busy ? running : '') : shown}
-        </span>
       </div>
+
+      {skips.length > 0 ? (
+        <svg className={styles.defs} width="0" height="0" aria-hidden focusable="false">
+          <defs>
+            <pattern id={hatchId} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="4" stroke="currentColor" strokeWidth="1.2" />
+            </pattern>
+          </defs>
+        </svg>
+      ) : null}
 
       <div className={[styles.trackWrap, dragging ? styles.dragging : '', justFound ? styles.found : ''].join(' ')}>
         <div
@@ -318,7 +402,7 @@ export default function Game() {
               ? `Found it: commit ${round?.range.culprit}`
               : pick === null
                 ? `No commit picked. Good up to ${good}, bad from ${bad}.`
-                : `Commit ${pick}. Good up to ${good}, bad from ${bad}.`
+                : `Commit ${pick}${round && isSkip(round.range, pick) ? ', does not build' : ''}. Good up to ${good}, bad from ${bad}.`
           }
           aria-disabled={done || !ready}
           onPointerDown={onPointerDown}
@@ -332,6 +416,21 @@ export default function Game() {
           ))}
           <div className={styles.goodFill} style={{ transform: `scaleX(${good / n})` }} />
           <div className={styles.badFill} style={{ transform: `scaleX(${(n - bad + 1) / n})` }} />
+          {width > 0 && skips.length > 0 ? (
+            <svg className={styles.skips} aria-hidden focusable="false">
+              {skips.map((c) => (
+                <rect
+                  key={c}
+                  className={[styles.skip, c > good && c < bad ? '' : styles.skipOut].join(' ')}
+                  x={xCentre(c, n, width) - SKIP_W / 2}
+                  y="0"
+                  width={SKIP_W}
+                  height="100%"
+                  fill={`url(#${hatchId})`}
+                />
+              ))}
+            </svg>
+          ) : null}
           {width > 0 ? (
             <div className={styles.edge} style={{ transform: `translateX(${xBad}px)` }}>
               <i className={styles.edgeLine} />
@@ -364,45 +463,59 @@ export default function Game() {
             </>
           ) : null}
         </div>
+        {skips.length > 0 ? (
+          <p className={styles.legend}>
+            <svg className={styles.swatch} viewBox="0 0 12 12" aria-hidden focusable="false">
+              <rect x="0.5" y="0.5" width="11" height="11" fill={`url(#${hatchId})`} stroke="currentColor" strokeWidth="1" />
+            </svg>
+            <span>does not build:</span>
+            <span className={styles.legendNums}>{skips.join(', ')}</span>
+          </p>
+        ) : null}
       </div>
 
       {!done ? (
-        <div className={shared.btnRow}>
-          <button
-            type="button"
-            className={[shared.btnPrimary, styles.testBtn].join(' ')}
-            onClick={runTest}
-            disabled={!ready || pick === null}
-            aria-busy={busy}
-          >
-            {busy ? (
-              <>
-                Running tests
-                <span className={styles.dots} aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </>
-            ) : (
-              'Test this commit'
-            )}
-          </button>
-          <button type="button" className={shared.btn} onClick={anotherRange} disabled={!ready || busy}>
-            Another range
-          </button>
-          {round && round.day !== today ? (
-            <button type="button" className={shared.btn} onClick={backToToday} disabled={busy}>
-              Today&apos;s range
+        <>
+          <div className={shared.btnRow}>
+            <button
+              type="button"
+              className={[shared.btnPrimary, styles.testBtn].join(' ')}
+              onClick={runTest}
+              disabled={!ready || pick === null}
+              aria-busy={busy}
+            >
+              {busy ? (
+                <>
+                  Running tests
+                  <span className={styles.dots} aria-hidden>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </>
+              ) : (
+                'Test this commit'
+              )}
             </button>
-          ) : null}
-        </div>
+            <button type="button" className={shared.btn} onClick={anotherRange} disabled={!ready || busy}>
+              Another range
+            </button>
+            {round && round.day !== today ? (
+              <button type="button" className={shared.btn} onClick={backToToday} disabled={busy}>
+                Today&apos;s range
+              </button>
+            ) : null}
+          </div>
+          <Keys items={KEYS} />
+        </>
       ) : null}
 
       <ul className={shared.bar}>
         <li>
           <span className={shared.barLabel}>Tests</span>
-          <span className={[shared.barValue, busy ? shared.barValueLive : ''].join(' ')}>{tests}</span>
+          <span className={[shared.barValue, busy || demo ? shared.barValueLive : ''].join(' ')}>
+            {view?.tests.length ?? 0}
+          </span>
         </li>
         <li>
           <span className={shared.barLabel}>Par</span>
@@ -410,7 +523,7 @@ export default function Game() {
         </li>
         <li>
           <span className={shared.barLabel}>Commits left</span>
-          <span className={shared.barValue}>{search ? left(search) : ''}</span>
+          <span className={shared.barValue}>{view ? left(view) : ''}</span>
         </li>
       </ul>
       <p className={shared.srOnly} aria-live="polite">
@@ -427,6 +540,14 @@ export default function Game() {
             {round.day === today ? ' A new range arrives at midnight.' : ''}
           </p>
           {round.target !== null ? <p className={shared.versus}>{versusLine(tests, round.target)}</p> : null}
+          <p className={shared.resultBody}>
+            Binary search would have tested <span className={styles.idealPicks}>{idealPicks.join(', ')}</span>.
+          </p>
+          <div className={styles.replayRow}>
+            <button type="button" className={shared.btn} onClick={replayIdeal} aria-pressed={demo !== null}>
+              {demo ? 'Stop the replay' : 'Replay the ideal search'}
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -452,43 +573,82 @@ export default function Game() {
         </div>
       ) : null}
 
-      {search && search.tests.length > 0 ? (
-        <ol className={styles.log} aria-label="Tests, newest first">
-          {[...search.tests].reverse().map((t) => (
-            <li key={t.no} className={styles.logLine}>
-              <span className={styles.logNo}>#{t.no}</span>
-              <span className={styles.logCommit}>
-                <span className={styles.logCommitWord}>commit </span>
-                {t.commit}
+      {ready && round && search ? (
+        <section className={styles.log} aria-label="Session log">
+          <div className={styles.entry}>
+            <span className={styles.line}>
+              <span className={styles.prompt}>$ </span>git bisect start
+            </span>
+            <span className={styles.line}>
+              <span className={styles.prompt}>$ </span>git bisect{' '}
+              <span className={styles.verb} data-bad="">
+                bad
               </span>
-              <span className={styles.logHash}>{t.hash}</span>
-              <span className={styles.logVerdict} data-bad={t.verdict === 'bad' ? '' : undefined}>
-                {t.verdict}
-              </span>
-              <span className={styles.logMsg}>&quot;{t.message}&quot;</span>
-            </li>
-          ))}
-        </ol>
-      ) : ready && !done ? (
-        <p className={styles.empty}>
-          No tests yet. Commit 1 works, commit {n} does not, and one of the {n - 2} in between broke it. Pick one and
-          test it; the range shrinks to whichever side the bug is on.
-        </p>
+              <span className={styles.annot}>HEAD, commit {n}</span>
+            </span>
+            <span className={styles.line}>
+              <span className={styles.prompt}>$ </span>git bisect good{' '}
+              <span className={styles.logHash}>{round.range.commits[0].hash}</span>
+              <span className={styles.annot}>commit 1</span>
+            </span>
+            <span className={styles.status}>{statusLine(n - 2)}</span>
+          </div>
+          {search.tests.length > 0 ? (
+            <ol className={styles.entries}>
+              {search.tests.map((t) => (
+                <li key={t.no} className={styles.entry}>
+                  <span className={styles.line}>
+                    <span className={styles.prompt}>$ </span>git bisect{' '}
+                    <span
+                      className={styles.verb}
+                      data-bad={t.verdict === 'bad' ? '' : undefined}
+                      data-skip={t.verdict === 'skip' ? '' : undefined}
+                    >
+                      {t.verdict}
+                    </span>
+                  </span>
+                  <span className={styles.detail}>
+                    <span className={styles.logNo}>#{t.no}</span>
+                    <span className={styles.logCommit}>
+                      <span className={styles.logCommitWord}>commit </span>
+                      {t.commit}
+                    </span>
+                    {t.verdict === 'skip' ? <span className={styles.logNote}>does not build</span> : null}
+                    <span className={styles.logHash}>{t.hash}</span>
+                    <span className={styles.logMsg}>&quot;{t.message}&quot;</span>
+                  </span>
+                  <span className={[styles.status, t.left === 0 ? styles.statusFinal : ''].join(' ')}>
+                    {statusFor(round.range, t)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </section>
       ) : null}
 
       <p className={shared.note}>
         This is <span className={styles.code}>git bisect</span>: tell git one bad commit and one good one with{' '}
         <span className={styles.code}>git bisect start</span>, <span className={styles.code}>git bisect bad</span> and{' '}
         <span className={styles.code}>git bisect good v1.2</span>, and it checks out the middle of the range for you.
-        Answer good or bad each time and it names the culprit in about log2(n) steps, or hand it a script with{' '}
-        <span className={styles.code}>git bisect run</span> and go for coffee.
+        Answer good or bad each time and it names the culprit in about log2(n) steps. A commit that will not build
+        gets <span className={styles.code}>git bisect skip</span>, which tells git nothing and costs you a round. Hand
+        it a script with <span className={styles.code}>git bisect run</span> and go for coffee;{' '}
+        <span className={styles.code}>git bisect reset</span> puts you back where you started.
       </p>
     </div>
   );
 }
 
+// The line git prints after a verdict: progress, or the answer.
+function statusFor(range: Range, t: Test): string {
+  return t.left === 0 ? firstBadLine(range) : statusLine(t.left);
+}
+
 // Rebuild a finished day from what was stored. Older entries without the
-// picks show the collapsed track and no log.
+// picks, or whose picks no longer reach the end, show the collapsed track.
 function restore(range: Range, saved: Stored): Search {
-  return saved.picks && saved.picks.length > 0 ? replay(range, saved.picks) : collapsed(range);
+  if (!saved.picks || saved.picks.length === 0) return collapsed(range);
+  const s = replay(range, saved.picks);
+  return isDone(s) ? s : collapsed(range);
 }

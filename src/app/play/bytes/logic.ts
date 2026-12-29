@@ -6,6 +6,8 @@
 // slides each line toward one edge; two equal neighbours merge once per
 // move, nearest the edge first, and the order of the rest is kept.
 
+import { SITE, challengeUrl, dayLabelFor, mulberry32, seedForDay } from '@/components/Play/lib';
+
 export const N = 4;
 export const CELLS = N * N;
 export const TB = 1024;
@@ -189,9 +191,11 @@ export function quip(best: number): string {
   return 'This is a storage array now. HR would like a word about your hobbies.';
 }
 
-export function shareLine(score: number, moves: number, best: number): string {
+// The "Copy result" text. A daily names its day: "Bytes, 29 Dec 2026: ...".
+export function shareLine(score: number, moves: number, best: number, label?: string): string {
   const reached = best >= TB ? `${fmtTile(best)} reached` : `best tile ${fmtTile(best)}`;
-  return `${blocks(best)} ${fmtTile(best)}\nBytes: ${reached}, ${fmtSize(score)} merged in ${fmtMoves(moves)}, sagarbudhathoki.com/play/bytes`;
+  const head = label ? `Bytes, ${label}` : 'Bytes';
+  return `${blocks(best)} ${fmtTile(best)}\n${head}: ${reached}, ${fmtSize(score)} merged in ${fmtMoves(moves)}\n${SITE}/play/bytes/`;
 }
 
 // What the live region says after a move.
@@ -260,4 +264,122 @@ export function picture(tiles: Tile[]): string {
     rows.push(cells.join(' '));
   }
   return rows.join('\n');
+}
+
+// --- the daily: a seeded stream, and what is kept of it ------------------------
+
+export const SLUG = 'bytes';
+
+// A random source that counts what it hands out. The daily rebuilds its
+// stream from the day's seed and skips `draws` numbers to land exactly
+// where a saved game left off. A spawn draws twice: the cell, then the
+// size; the opening pair is two spawns.
+export interface Rng {
+  next: () => number;
+  draws: number;
+}
+
+export function countedRng(rand: () => number, draws = 0): Rng {
+  const rng: Rng = {
+    draws,
+    next: () => {
+      rng.draws++;
+      return rand();
+    },
+  };
+  return rng;
+}
+
+export function dailyRng(day: number, draws = 0): Rng {
+  const rand = mulberry32(seedForDay(SLUG, day));
+  for (let i = 0; i < draws; i++) rand();
+  return countedRng(rand, draws);
+}
+
+export function dailyKey(day: number): string {
+  return `play:${SLUG}:${day}`;
+}
+
+// What is kept of today's board: enough to put the exact position back,
+// including how far along the random stream had got.
+export interface Saved {
+  score: number;
+  tile: number;
+  moves: number;
+  done: boolean;
+  draws: number;
+  board: { tiles: Tile[]; nextId: number };
+}
+
+export function toSaved(board: Board, score: number, moves: number, done: boolean, draws: number): Saved {
+  return {
+    score,
+    tile: maxTile(board.tiles),
+    moves,
+    done,
+    draws,
+    board: { tiles: board.tiles.map(bare), nextId: board.nextId },
+  };
+}
+
+function isCount(n: unknown): n is number {
+  return typeof n === 'number' && Number.isInteger(n) && n >= 0;
+}
+
+function isTile(t: unknown): t is Tile {
+  if (!t || typeof t !== 'object') return false;
+  const o = t as Record<string, unknown>;
+  if (!isCount(o.id) || !isCount(o.r) || !isCount(o.c) || o.r >= N || o.c >= N) return false;
+  return isCount(o.v) && o.v >= 1 && (o.v & (o.v - 1)) === 0;
+}
+
+// Only a well formed entry is trusted; anything else deals the day afresh.
+export function isSaved(x: unknown): x is Saved {
+  if (!x || typeof x !== 'object') return false;
+  const s = x as Record<string, unknown>;
+  if (!isCount(s.score) || !isCount(s.tile) || !isCount(s.moves) || !isCount(s.draws)) return false;
+  if (typeof s.done !== 'boolean') return false;
+  const b = s.board as Record<string, unknown> | undefined;
+  if (!b || typeof b !== 'object' || !isCount(b.nextId) || !Array.isArray(b.tiles)) return false;
+  return (b.tiles as unknown[]).every(isTile);
+}
+
+// The board from a saved entry, as it stood: no ghosts, no flags.
+export function savedBoard(s: Saved): Board {
+  return { tiles: s.board.tiles.map(bare), ghosts: [], nextId: s.board.nextId };
+}
+
+// --- challenge links: the same board, somebody's merged total to beat --------
+
+export interface Challenge {
+  // dayIndex of the board.
+  day: number;
+  // The sender's merged total in GB. Higher wins.
+  score: number;
+}
+
+// Keep a parsed ?c= only if it points at a real, recent board. Future days,
+// boards older than 60 days and nonsense totals fall back to today's board.
+export function challengeFor(c: { day: number; score: number } | null, today: number): Challenge | null {
+  if (!c) return null;
+  if (!Number.isInteger(c.day) || !Number.isInteger(c.score)) return null;
+  if (c.day > today || today - c.day > 60) return null;
+  if (c.score < 1) return null;
+  return { day: c.day, score: c.score };
+}
+
+export function challengeBanner(score: number, isToday: boolean, label: string): string {
+  const which = isToday ? "today's board" : `the board from ${label}`;
+  return `Someone merged ${fmtSize(score)} on ${which}. Beat it.`;
+}
+
+// "You 14.6 TB, them 12.1 TB. You win." More merged wins.
+export function versusLine(you: number, them: number): string {
+  const verdict = you > them ? 'You win.' : you < them ? 'They win.' : 'A tie.';
+  return `You ${fmtSize(you)}, them ${fmtSize(them)}. ${verdict}`;
+}
+
+export function challengeText(day: number, score: number, isToday: boolean): string {
+  const which = isToday ? "today's Bytes board" : `the Bytes board from ${dayLabelFor(day)}`;
+  return `Bet you cannot beat ${fmtSize(score)} merged on ${which}. ${challengeUrl(SLUG, { c: `${day}.${score}` })}`;
 }

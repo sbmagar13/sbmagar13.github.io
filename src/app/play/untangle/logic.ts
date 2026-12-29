@@ -8,7 +8,7 @@
 // planar by construction. We keep that drawing (normalised into the unit
 // square) as `solution`, then hand the player a scrambled layout.
 
-import { clamp, mulberry32, shuffle } from '@/components/Play/lib';
+import { clamp, mulberry32, shuffle, SITE } from '@/components/Play/lib';
 
 export interface Pt {
   x: number;
@@ -31,6 +31,9 @@ export interface Rack {
   incident: number[][];
   // A planar layout in the unit square (the arrangement, normalised).
   solution: Pt[];
+  // The ports along each generating line, in order. Consecutive pairs are
+  // the edges; the whole chain is one straight run in `solution`.
+  runs: number[][];
 }
 
 export interface Crossings {
@@ -75,6 +78,7 @@ function intersectLines(l1: Line, l2: Line): Pt | null {
 interface Arrangement {
   pts: Pt[];
   edges: Edge[];
+  runs: number[][];
 }
 
 function arrangement(lines: Line[]): Arrangement | null {
@@ -91,12 +95,14 @@ function arrangement(lines: Line[]): Arrangement | null {
     }
   }
   const edges: Edge[] = [];
+  const runs: number[][] = [];
   lines.forEach((l, i) => {
     const along = (id: number) => (pts[id].x - l.p.x) * l.d.x + (pts[id].y - l.p.y) * l.d.y;
     const ids = onLine[i].slice().sort((a, b) => along(a) - along(b));
     for (let k = 0; k + 1 < ids.length; k++) edges.push({ a: ids[k], b: ids[k + 1] });
+    runs.push(ids);
   });
-  return { pts, edges };
+  return { pts, edges, runs };
 }
 
 // Fit the points into [margin, 1 - margin] on both axes. Affine, so the
@@ -133,12 +139,22 @@ function minSeparation(pts: Pt[]): number {
   return Math.sqrt(best);
 }
 
+interface Throw {
+  arr: Arrangement;
+  sol: Pt[];
+  sep: number;
+}
+
 export function makeRack(level: number, seed: number): Rack {
   const rand = mulberry32(seed);
   const L = linesFor(level);
-  let best: { arr: Arrangement; sol: Pt[]; sep: number } | null = null;
+  let best: Throw | null = null;
+  let fallback: Throw | null = null;
   // Several throws of the lines; keep the one whose ports sit furthest
   // apart once fitted to the board, so no corner of the solution is a knot.
+  // Two cables along one line are collinear, and after the fit rounding can
+  // turn that into a hair of a crossing; a throw where that happens is
+  // skipped, so the kept layout really has none.
   for (let attempt = 0; attempt < 40; attempt++) {
     const lines: Line[] = [];
     for (let i = 0; i < L; i++) lines.push(randomChord(rand));
@@ -146,8 +162,11 @@ export function makeRack(level: number, seed: number): Rack {
     if (!arr) continue;
     const sol = normalise(arr.pts, 0.08);
     const sep = minSeparation(sol);
+    if (!fallback || sep > fallback.sep) fallback = { arr, sol, sep };
+    if (fullCrossings(sol, arr.edges).pairs.size > 0) continue;
     if (!best || sep > best.sep) best = { arr, sol, sep };
   }
+  best ??= fallback;
   if (!best) throw new Error('untangle: could not lay lines');
   const n = best.arr.pts.length;
   const incident: number[][] = Array.from({ length: n }, () => []);
@@ -155,7 +174,7 @@ export function makeRack(level: number, seed: number): Rack {
     incident[e.a].push(i);
     incident[e.b].push(i);
   });
-  return { level, seed, lines: L, n, edges: best.arr.edges, incident, solution: best.sol };
+  return { level, seed, lines: L, n, edges: best.arr.edges, incident, solution: best.sol, runs: best.arr.runs };
 }
 
 // Ports spread around a ring in a shuffled order. Retries until the layout
@@ -257,13 +276,31 @@ export function fmtClock(ms: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-export function resultText(o: { level: number; daily: boolean; date: string; ms: number; moves: number }): string {
+// "with 2 hints", or nothing when there were none.
+export function hintsPhrase(hints: number): string {
+  return hints > 0 ? `with ${hints} hint${hints === 1 ? '' : 's'}` : '';
+}
+
+export function resultText(o: {
+  level: number;
+  daily: boolean;
+  date: string;
+  ms: number;
+  moves: number;
+  hints?: number;
+}): string {
   const which = o.daily ? `level ${o.level} (daily, ${o.date})` : `level ${o.level}`;
-  return `Untangle, ${which}: ${fmtClock(o.ms)}, ${o.moves} move${o.moves === 1 ? '' : 's'}, sagarbudhathoki.com/play/untangle`;
+  const h = o.hints ? `, ${hintsPhrase(o.hints)}` : '';
+  return `Untangle, ${which}: ${fmtClock(o.ms)}, ${o.moves} move${o.moves === 1 ? '' : 's'}${h}\n${SITE}/play/untangle/`;
 }
 
 export function bestKey(level: number): string {
   return `play:untangle:best:${level}`;
+}
+
+// The highest non-daily level solved without a hint.
+export function levelKey(): string {
+  return 'play:untangle:level';
 }
 
 // A line for the end card, from how long it took.
@@ -273,6 +310,111 @@ export function quip(ms: number, daily: boolean): string {
   return daily
     ? 'Untangled. Everyone else got the same mess today, so feel free to compare times and be smug.'
     : 'Untangled. It will be a mess again by Friday. It always is.';
+}
+
+// --- hints -----------------------------------------------------------------------
+
+// What a hint costs, on the clock.
+export const HINT_MS = 10_000;
+
+// How close to its spot a hinted port has to get before it snaps onto it, in
+// board units. One keyboard step, so arrows can always land it.
+export const SNAP = 0.02;
+
+export function dist(a: Pt, b: Pt): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+export function lerp(a: Pt, b: Pt, t: number): Pt {
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
+
+// How many crossings each port is party to: the crossing counts of its
+// cables, summed.
+export function portCrossings(rack: Rack, perEdge: number[]): number[] {
+  return rack.incident.map((es) => es.reduce((sum, e) => sum + perEdge[e], 0));
+}
+
+// The port a hint points at: the one in the most crossings, skipping ports
+// already sitting where the arrangement puts them (moving those does
+// nothing). If every crossed port is that close, the one furthest off, so a
+// hint always has somewhere to send you. Null once nothing crosses.
+export function hintPort(rack: Rack, pos: Pt[], perEdge: number[]): number | null {
+  const counts = portCrossings(rack, perEdge);
+  let best = -1;
+  let bestCount = 0;
+  let far = -1;
+  let farDist = 0;
+  for (let i = 0; i < rack.n; i++) {
+    if (counts[i] === 0) continue;
+    const d = dist(pos[i], rack.solution[i]);
+    if (d > farDist) {
+      far = i;
+      farDist = d;
+    }
+    if (d > SNAP && counts[i] > bestCount) {
+      best = i;
+      bestCount = counts[i];
+    }
+  }
+  return best >= 0 ? best : far >= 0 ? far : null;
+}
+
+// The next port with a crossing, in port order after `from`, wrapping round.
+// From nothing (null), the first one. Null once nothing crosses.
+export function nextCrossedPort(rack: Rack, perEdge: number[], from: number | null): number | null {
+  const counts = portCrossings(rack, perEdge);
+  const crossed: number[] = [];
+  for (let i = 0; i < rack.n; i++) if (counts[i] > 0) crossed.push(i);
+  if (crossed.length === 0) return null;
+  if (from === null) return crossed[0];
+  const after = crossed.find((id) => id > from);
+  return after === undefined ? crossed[0] : after;
+}
+
+// --- the maths on the end card ---------------------------------------------------
+
+export interface GraphStats {
+  // Ports, cables, faces (the one outside included), connected pieces.
+  V: number;
+  E: number;
+  F: number;
+  k: number;
+  // The planar bound 3V minus 6, or null when V is under 3 and it does not apply.
+  maxE: number | null;
+}
+
+// Connected pieces of the graph, by union find.
+export function countComponents(n: number, edges: Edge[]): number {
+  const parent = Array.from({ length: n }, (_, i) => i);
+  const find = (x: number): number => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  let k = n;
+  for (const e of edges) {
+    const a = find(e.a);
+    const b = find(e.b);
+    if (a !== b) {
+      parent[a] = b;
+      k--;
+    }
+  }
+  return k;
+}
+
+// Euler for a planar drawing with k connected pieces: V minus E plus F
+// equals 1 plus k (the familiar 2 when k is 1). The faces follow from that;
+// the arrangement is planar by construction, so the count is exact.
+export function graphStats(rack: Rack): GraphStats {
+  const V = rack.n;
+  const E = rack.edges.length;
+  const k = countComponents(V, rack.edges);
+  const F = E - V + 1 + k;
+  return { V, E, F, k, maxE: V >= 3 ? 3 * V - 6 : null };
 }
 
 // --- challenge links ("bet you cannot beat this") -------------------------------

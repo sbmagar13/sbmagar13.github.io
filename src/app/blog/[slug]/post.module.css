@@ -250,3 +250,12 @@
 .tocSub {
   padding-left: 1.25rem;
 }
+
+/* Shiki paints comments in one-dark-pro's #7F848E, which is 3.95:1 on the
+   code background. The colour is inline, so this is the one place the
+   stylesheet has to shout. #9AA5AE reads at 5.7:1 and still looks like a
+   comment. */
+.body span[style*="#7F848E"],
+.body span[style*="#7f848e"] {
+  color: #9aa5ae !important;
+}

@@ -494,6 +494,11 @@
   padding-left: 0.5rem;
 }
 
+/* On the tinted row the quiet ink falls under 4.5:1; one step darker. */
+.hit .sub {
+  color: var(--ink-2);
+}
+
 /* a measured value inside a table cell */
 .code {
   font-family: var(--font-plex-mono), ui-monospace, monospace;

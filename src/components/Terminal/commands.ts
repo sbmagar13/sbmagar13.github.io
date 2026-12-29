@@ -352,14 +352,14 @@ Opening the \x1b[1;36mTech Stack\x1b[0m tab (press 4 if it didn't switch).
   play: (args: string[]) => {
     const games: [string, string][] = [
       ['ping', 'Ping: guess the latency between two cities, daily'],
-      ['untangle', 'Untangle: drag the ports until no cables cross'],
-      ['on-call', 'On call: acknowledge the real alerts, leave the noise'],
-      ['cron', 'Cron: a drum machine where every row is a cron line'],
-      ['lights', 'Rack lights: Lights Out on a 5x5 rack, daily'],
-      ['type', 'Runbook: a typing test made of real shell'],
+      ['untangle', 'Untangle: drag the ports until no cables cross, hints and all'],
+      ['on-call', 'On call: acknowledge the real alerts, leave the noise, read the debrief'],
+      ['cron', 'Cron: a drum machine where every row is a cron line, three schedules a day'],
+      ['lights', 'Rack lights: Lights Out on a rack, daily, with a ladder to 7x7'],
+      ['type', 'Runbook: a typing test made of real shell that explains itself, daily'],
       ['bisect', 'Bisect: find the bad commit in as few tests as you can, daily'],
-      ['bytes', 'Bytes: 2048 with storage sizes, get to a terabyte'],
-      ['status', 'Status: eight situations, four HTTP codes each, daily'],
+      ['bytes', 'Bytes: 2048 with storage sizes, one board a day'],
+      ['status', 'Status: eight situations, four HTTP codes each or typed, daily'],
     ];
     const slug = (args[0] || '').toLowerCase();
     const hit = games.find(([g]) => g === slug);

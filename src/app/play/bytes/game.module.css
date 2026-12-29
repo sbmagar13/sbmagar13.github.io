@@ -215,3 +215,97 @@
 .key {
   margin-left: 0.1rem;
 }
+
+/* Today's board or free play: two buttons in one hairline frame. */
+.modes {
+  display: inline-flex;
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mode {
+  appearance: none;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mode + .mode {
+  border-left: 1px solid var(--rule);
+}
+
+.mode:hover {
+  color: var(--ink);
+}
+
+.mode[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mode:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Which board this is, and the date. */
+.head {
+  margin: 0 0 0.75rem;
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+/* The fact strip: one quiet line about the biggest size so far. It keeps
+   its height so the controls below do not jump when a new size arrives. */
+.fact {
+  min-height: 4.4rem;
+  max-width: 60ch;
+  margin: 0.9rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.factText {
+  margin: 0;
+  animation: fadein 0.4s ease-out both;
+}
+
+.factSize {
+  margin-right: 0.5rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.still .factText {
+  animation: none;
+}

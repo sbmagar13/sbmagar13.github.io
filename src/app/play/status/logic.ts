@@ -16,11 +16,22 @@ export interface Question {
   options: number[];
 }
 
+// How the player answers: tap one of four codes, or type the three digits.
+export type AnswerMode = 'options' | 'typed';
+
 // What a finished daily leaves behind. Picks are the codes chosen, in
-// question order, so the share grid can be rebuilt from them.
+// question order, so the share grid can be rebuilt from them. `mode` is set
+// only when the round was typed; older results have no mode and were tapped.
 export interface Result {
   score: number;
   picks: number[];
+  mode?: 'typed';
+}
+
+// Consecutive days with a finished daily, same shape as the other dailies.
+export interface Streak {
+  last: number;
+  count: number;
 }
 
 export interface Challenge {
@@ -97,13 +108,14 @@ export function quip(n: number): string {
   return 'The internet is mostly 200 and 404. You will be fine.';
 }
 
-// The first line of the share card, then the url.
-export function shareLine(label: string, questions: Question[], picks: number[]): string {
-  return `Status, ${label}: ${blocks(questions, picks)} ${score(questions, picks)}/${ROUNDS}`;
+// The first line of the share card, then the url. A typed round says so,
+// since eight from memory is not the same as eight from four.
+export function shareLine(label: string, questions: Question[], picks: number[], typed = false): string {
+  return `Status, ${label}: ${blocks(questions, picks)} ${score(questions, picks)}/${ROUNDS}${typed ? ' (typed)' : ''}`;
 }
 
-export function shareCard(label: string, questions: Question[], picks: number[]): string {
-  return `${shareLine(label, questions, picks)}\n${SITE}/play/${SLUG}/`;
+export function shareCard(label: string, questions: Question[], picks: number[], typed = false): string {
+  return `${shareLine(label, questions, picks, typed)}\n${SITE}/play/${SLUG}/`;
 }
 
 // --- challenge links ------------------------------------------------------
@@ -113,9 +125,10 @@ export function challengeValid(c: Challenge | null, today: number): c is Challen
   return c !== null && c.day <= today && today - c.day <= 60 && c.score >= 0 && c.score <= ROUNDS;
 }
 
-export function challengeText(day: number, today: number, n: number): string {
+export function challengeText(day: number, today: number, n: number, typed = false): string {
   const when = day === today ? 'today’s Status' : `Status from ${dayLabelFor(day)}`;
-  return `Bet you cannot beat ${n} out of ${ROUNDS} on ${when}. ${challengeUrl(SLUG, { c: `${day}.${n}` })}`;
+  const how = typed ? ', typed,' : '';
+  return `Bet you cannot beat ${n} out of ${ROUNDS}${how} on ${when}. ${challengeUrl(SLUG, { c: `${day}.${n}` })}`;
 }
 
 export function challengeBanner(c: Challenge, today: number): string {
@@ -128,8 +141,62 @@ export function versus(you: number, them: number): string {
   return `You ${you}, them ${them}. ${call}`;
 }
 
-// What the live region says after a pick.
-export function verdictText(right: boolean, answer: number): string {
+// What the live region says after a pick. A wrong pick from another class
+// gets the one sentence about the classes too.
+export function verdictText(right: boolean, answer: number, picked?: number): string {
   const title = codeTitle(answer);
-  return right ? `Right. ${title}. ${codeInfo(answer).line}` : `Not that one. The answer is ${title}. ${codeInfo(answer).line}`;
+  if (right) return `Right. ${title}. ${codeInfo(answer).line}`;
+  const contrast = picked === undefined ? null : classContrast(picked, answer);
+  return `Not that one. The answer is ${title}. ${codeInfo(answer).line}${contrast ? ` ${contrast}` : ''}`;
+}
+
+// --- why that class ---------------------------------------------------------
+
+const CLASS_MEANING: Record<number, string> = {
+  1: 'the server is still working out its answer',
+  2: 'the request worked',
+  3: 'what you asked for is somewhere else',
+  4: 'the request was the problem',
+  5: 'the server was the problem',
+};
+
+// One sentence when the pick and the answer sit in different classes, null
+// when they share one (or the pick is not a class at all, as a typed 007).
+export function classContrast(picked: number, answer: number): string | null {
+  const p = classOf(picked);
+  const a = classOf(answer);
+  if (p === a) return null;
+  const first = CLASS_MEANING[p];
+  const second = CLASS_MEANING[a];
+  if (!first || !second) return null;
+  // "the request was the problem; ... the server was." reads better elided.
+  const tail = p === 4 && a === 5 ? 'the server was' : p === 5 && a === 4 ? 'the request was' : second;
+  return `A ${p}xx means ${first}; a ${a}xx means ${tail}.`;
+}
+
+// --- typed answers ------------------------------------------------------------
+
+// Digits only, three at most: what the typed field is allowed to hold.
+export function cleanTyped(raw: string): string {
+  return raw.replace(/\D/g, '').slice(0, 3);
+}
+
+// A complete typed answer, or null while it is still short.
+export function parseTyped(raw: string): number | null {
+  return /^\d{3}$/.test(raw) ? Number(raw) : null;
+}
+
+// --- the streak ---------------------------------------------------------------
+
+export function nextStreak(prev: Streak | null, today: number): Streak {
+  if (!prev) return { last: today, count: 1 };
+  if (prev.last === today) return prev;
+  if (prev.last === today - 1) return { last: today, count: prev.count + 1 };
+  return { last: today, count: 1 };
+}
+
+// "Day 3 in a row." on the end card, only once there is a row to speak of.
+export function streakLine(s: Streak | null, today: number): string | null {
+  if (!s || s.last !== today || s.count < 2) return null;
+  return `Day ${s.count} in a row.`;
 }

@@ -94,12 +94,12 @@ export default function Page() {
             opened six and queued the rest. HTTP/2 removed the queue, and HTTP/3 went one further: a lost packet
             holds up only its own stream instead of all of them.
           </p>
-          <aside className={shared.aside}>
+          <div className={shared.aside} role="note">
             GitHub Pages sends <code>Cache-Control: max-age=600</code>, so if you come back to this page within ten
             minutes through a link or the address bar, your browser may serve it from its own cache: no lookup, no
             handshake, and the figure above will say so. The reload button asks the server whether your copy is
             still current instead, which shows up as a small first byte and almost no download.
-          </aside>
+          </div>
         </Step>
 
         <Step id="download" title="Download: the rest of the bytes">

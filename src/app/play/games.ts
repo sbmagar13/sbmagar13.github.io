@@ -18,79 +18,82 @@ export const GAMES: Game[] = [
     slug: 'ping',
     title: 'Ping',
     blurb:
-      'Two cities. How long does light take to get there and back? Five rounds a day, then one more measured from your own browser, with your ISP as the wildcard.',
+      'Two cities. How long does light take to get there and back? Five rounds a day, then one more measured from your own browser, with your ISP as the wildcard. Every answer comes with what else takes that long.',
     description:
-      'A daily geography game about latency: guess the round trip time for light in fibre between two cities, five rounds a day, then a sixth round measured live from your browser to Stockholm.',
-    tags: ['daily', 'touch', 'quick'],
+      'A daily geography game about latency: guess the round trip for light in fibre between two cities, five rounds a day, then a sixth round measured live from your browser to Stockholm. Each reveal puts the number on a scale (frames, mains cycles, light around the equator), works out the first byte over HTTPS on that path, and shows the hop as a share of the far side of the Earth.',
+    tags: ['daily', 'keyboard', 'touch', 'quick'],
   },
   {
     slug: 'untangle',
     title: 'Untangle',
-    blurb: 'The cables behind the rack are crossed, because of course they are. Drag the ports until none of them cross.',
+    blurb:
+      'The cables behind the rack are crossed, because of course they are. Drag the ports until none of them cross, then see the straight runs the rack was cut from.',
     description:
-      'A planarity puzzle drawn as rack cabling: drag the ports until no two cables cross. Levels grow, the clock runs, and the daily rack is the same for everyone.',
+      'A planarity puzzle drawn as rack cabling: drag the ports until no two cables cross. Levels grow, the clock runs, and the daily rack is the same for everyone. A hint marks one port and where it goes, for ten seconds on the clock. Once a rack is solved the board can show the arrangement it was cut from, straight runs laid across each other, with Euler’s count of its faces on the end card.',
     tags: ['touch', 'keyboard'],
   },
   {
     slug: 'on-call',
     title: 'On call',
     blurb:
-      'Alerts arrive faster than you can read them. Acknowledge the real ones, leave the noise. Miss three and someone senior gets woken up.',
+      'Alerts arrive faster than you can read them. Acknowledge the real ones, leave the noise, and never ack the same page twice. Miss three and someone senior gets woken up. The debrief tells you what every alert meant.',
     description:
-      'A reaction game about being on call: alerts arrive on a pager, some real and some noise. Acknowledge the real ones in time, ignore the flapping ones, and see how long your shift lasts.',
-    tags: ['keyboard', 'touch'],
+      'A reaction game about being on call: alerts land on a pager, some real and some noise, including flapping metrics, staging pages and duplicates the pager should have grouped. Acknowledge the real ones in time, leave the rest, and read the debrief: what each symptom means and the first thing to check.',
+    tags: ['keyboard', 'touch', 'quick'],
   },
   {
     slug: 'cron',
     title: 'Cron',
-    blurb: 'A drum machine where every row is a cron line. Tap a pattern, turn the tempo, share the link. The only cron job anyone has danced to.',
+    blurb:
+      'A drum machine where every row is a cron line, with a line under the grid that reads it back in words. Tap a pattern, turn the tempo, share the link. Three schedules a day to set by hand, if you can read cron.',
     description:
-      'A sixteen step drum machine in the browser where each instrument row is written out as a cron expression. Patterns live in the link so you can share them.',
-    tags: ['sound', 'touch'],
+      'A sixteen step drum machine in the browser where each instrument row is written out as a cron expression and a line under the grid says what it means. Patterns live in the link so you can share them. Today’s schedule hands out three cron lines a day, a range, a step and a list, to match on the grid.',
+    tags: ['sound', 'touch', 'daily', 'keyboard'],
   },
   {
     slug: 'lights',
     title: 'Rack lights',
     blurb:
-      'Every LED you press flips its neighbours, which is not how LEDs work, but here we are. Turn the whole rack dark in as few presses as you can. A new rack every day.',
+      'Every LED you press flips its neighbours, which is not how LEDs work, but here we are. Turn the rack dark in as few presses as you can. A new rack every day, a ladder from 3 by 3 to 7 by 7, and a hint key for when it gets silly.',
     description:
-      'Lights Out on a server rack: pressing an LED flips it and its neighbours. Turn the rack dark in as few presses as possible. A daily rack, plus endless random ones.',
+      'Lights Out on a server rack: pressing an LED flips it and its four neighbours. Turn the rack dark in as few presses as possible. A daily 5 by 5 rack with challenge links, endless random ones, and a ladder from 3 by 3 to 7 by 7. A hint comes from a solver over GF(2), a shortest solution can be shown after a solve, and a note explains how chasing the lights works.',
     tags: ['daily', 'touch', 'keyboard', 'quick'],
   },
   {
     slug: 'type',
     title: 'Runbook',
-    blurb: 'A typing test with real shell in it. Your words per minute is the time to recovery. No pressure.',
+    blurb:
+      'A typing test with real shell in it, and every command explains itself once you have typed it. Five lines a day, a thirty second sprint, or six scripted incidents against the clock.',
     description:
-      'A typing test made of real shell one liners and runbook steps. Words per minute, accuracy, and the time it would have taken you to recover.',
-    tags: ['keyboard'],
+      'A typing test made of real one liners and runbook steps across kubectl, terraform, the aws cli, systemd, dig, psql and more. Each command explains itself once typed. A daily five line runbook with a share grid, a thirty second sprint, six scripted incidents with a time to recovery and a timeline, and a note on which keys were slow or mistyped.',
+    tags: ['daily', 'keyboard', 'quick'],
   },
   {
     slug: 'bisect',
     title: 'Bisect',
     blurb:
-      'Something broke between two commits. Find the one that did it in as few tests as you can. It is always a tiny change, because it always is.',
+      'Something broke between two commits. Find the one that did it in as few tests as you can. Some commits do not even build, and testing those costs a round anyway.',
     description:
-      'A daily puzzle about git bisect: a bug appeared somewhere in a range of commits and each test says good or bad. Find the first bad commit in as few tests as possible; par is the binary search.',
+      'A daily puzzle about git bisect: a bug appeared somewhere in a range of commits and each test says good, bad, or does not build. The log reads as the session you effectively ran, par is the binary search, and the end card replays the search a textbook bisect would have made, skips and all.',
     tags: ['daily', 'touch', 'keyboard', 'quick'],
   },
   {
     slug: 'bytes',
     title: 'Bytes',
     blurb:
-      'Slide the tiles, merge the equal ones, double the storage. Reach a terabyte before the grid fills up. The cloud bill is not simulated.',
+      'Slide the tiles, merge the equal ones, double the storage. One board a day, the same for everyone, and a line about every size you reach on the way to a terabyte.',
     description:
-      'A 2048 style sliding puzzle where the tiles are storage sizes: merge two 512 MB tiles into 1 GB and keep going until you reach a terabyte, or run out of room.',
-    tags: ['touch', 'keyboard'],
+      'A 2048 style sliding puzzle where the tiles are storage sizes. Today’s board deals the same tiles to everyone and keeps your progress until midnight; free play is endless and remembers your best. Each new size comes with one line about it, from the 2 GB limit of a signed 32-bit offset to the 2 TB ceiling of an MBR partition table.',
+    tags: ['daily', 'touch', 'keyboard'],
   },
   {
     slug: 'status',
     title: 'Status',
     blurb:
-      'Eight situations, four HTTP status codes each. 418 is in there. So is 451, and you will have an opinion about it.',
+      'Eight situations, four HTTP status codes each, or type the code from memory if you are feeling brave. 418 is in there. So is 451, and you will have an opinion about it.',
     description:
-      'A daily HTTP status code quiz: eight situations, four codes each, from the everyday 404 to 418 and 451, with the full list and a dry line about every code at the end.',
-    tags: ['daily', 'touch', 'quick'],
+      'A daily HTTP status code quiz: eight situations, four codes each, or the three digits typed from memory, from the everyday 404 to 418, 451 and the WebDAV strays, with a streak, a line about every code, and the full list at the end.',
+    tags: ['daily', 'touch', 'keyboard', 'quick'],
   },
 ];
 

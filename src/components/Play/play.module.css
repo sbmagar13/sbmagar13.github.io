@@ -255,3 +255,47 @@
   font-size: 0.875rem;
   color: var(--ink);
 }
+
+/* The keyboard legend under a game. Only where there is a keyboard. */
+.keys {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keys {
+    display: flex;
+  }
+}
+
+.keysLabel {
+  font-variation-settings: 'wdth' 92;
+}
+
+.keysItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.keysCaps {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.keysJoin {
+  padding: 0 0.1rem;
+}
+
+.keysDoes {
+  color: var(--ink-2);
+}

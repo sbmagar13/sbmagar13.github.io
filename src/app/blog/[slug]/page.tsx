@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { coverSources } from '@/lib/covers';
 import {
   getBlogSlugs,
   getBlogPostBySlug,
@@ -151,10 +152,12 @@ export default async function BlogPostPage({
         {post.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={post.cover}
+            {...coverSources(post.cover)}
             alt={post.title}
             width={1200}
             height={630}
+            fetchPriority="high"
+            decoding="async"
             className="mb-10 h-auto w-full border border-rule"
           />
         ) : null}

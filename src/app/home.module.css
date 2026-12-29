@@ -306,3 +306,11 @@
     font-size: 0.875rem;
   }
 }
+
+/* Everything under the model is laid out and painted only as it comes
+   into view, which keeps the first paint about the model. The intrinsic
+   size keeps the scrollbar honest before that. */
+.below {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

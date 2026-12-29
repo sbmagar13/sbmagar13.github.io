@@ -5,18 +5,27 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerE
 import { challengeUrl, dailySeed, dayLabel, readStore, writeStore } from '@/components/Play/lib';
 import { useReducedMotion } from '@/components/Play/hooks';
 import ShareButton from '@/components/Play/ShareButton';
+import Keys from '@/components/Play/Keys';
 import { unlockDiscovery } from '@/lib/discoveries';
 import shared from '@/components/Play/play.module.css';
 import styles from './game.module.css';
 import {
   DAILY_LEVEL,
+  HINT_MS,
+  SNAP,
   bestKey,
   challengeBanner,
   challengeText,
   clampUnit,
+  dist,
   fmtClock,
   fullCrossings,
+  graphStats,
+  hintPort,
+  lerp,
+  levelKey,
   makeRack,
+  nextCrossedPort,
   parseChallengeMs,
   quip,
   rackParams,
@@ -35,6 +44,18 @@ const SLUG = 'untangle';
 const PAD = 12;
 const HIT = 44;
 const PORT = 11;
+// The hint ring, a little wider than the port it sits on.
+const RING = PORT + 10;
+// How long the ports take to slide to the arrangement and back.
+const REVEAL_MS = 700;
+
+const KEYS = [
+  { keys: ['Tab'], does: 'next port' },
+  { keys: ['n'], does: 'next crossed port' },
+  { keys: ['←', '→', '↑', '↓'], does: 'move' },
+  { keys: ['Shift'], does: 'bigger steps' },
+  { keys: ['h'], does: 'hint' },
+];
 
 interface Round {
   level: number;
@@ -112,6 +133,28 @@ function dailyRound(): Round {
   return { level: DAILY_LEVEL, seed, daily: true, shuffleSeed: seed, challenge: null };
 }
 
+// Keys typed into a field belong to the field.
+function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+// A generating line through two of its ports, stretched past the frame on
+// both ends (the board clips it), in px.
+function runLine(a: Pt, b: Pt, w: number, h: number): { x1: number; y1: number; x2: number; y2: number } {
+  const ax = a.x * w;
+  const ay = a.y * h;
+  const bx = b.x * w;
+  const by = b.y * h;
+  const len = Math.hypot(bx - ax, by - ay) || 1;
+  const ux = (bx - ax) / len;
+  const uy = (by - ay) / len;
+  const reach = w + h;
+  return { x1: ax - ux * reach, y1: ay - uy * reach, x2: bx + ux * reach, y2: by + uy * reach };
+}
+
 export default function Game() {
   const reduced = useReducedMotion();
   const [boardRef, size] = useSize<HTMLDivElement>();
@@ -130,6 +173,17 @@ export default function Game() {
   const [solvedMs, setSolvedMs] = useState<number | null>(null);
   const [best, setBest] = useState<{ ms: number; isNew: boolean } | null>(null);
   const [announce, setAnnounce] = useState('');
+  // The port a hint points at, and how many hints this round has had.
+  const [hint, setHint] = useState<number | null>(null);
+  const [hints, setHints] = useState(0);
+  // "Show the arrangement": `blend` slides the ports from the player's
+  // layout (0) to the generating arrangement (1).
+  const [reveal, setReveal] = useState(false);
+  const [blend, setBlend] = useState(0);
+  // Progress: the highest level solved unaided, and whether this visit came
+  // in by link (then the Continue button stays out of the way).
+  const [storedLevel, setStoredLevel] = useState<number | null>(null);
+  const [fromLink, setFromLink] = useState(false);
 
   const posRef = useRef<Pt[]>([]);
   const crossRef = useRef<Crossings>({ pairs: new Set(), perEdge: [] });
@@ -137,9 +191,13 @@ export default function Game() {
   const rafRef = useRef(0);
   const startRef = useRef<number | null>(null);
   const lastKeyRef = useRef<{ id: number; t: number } | null>(null);
+  const hintRef = useRef<number | null>(null);
+  const hintsRef = useRef(0);
+  const blendRef = useRef(0);
 
   const solved = solvedMs !== null;
   const today = useMemo(() => dayLabel(), []);
+  const stats = useMemo(() => (rack ? graphStats(rack) : null), [rack]);
 
   // The board is laid out on the client: the daily seed depends on the
   // visitor's calendar, and a static export cannot know that.
@@ -152,6 +210,9 @@ export default function Game() {
     startRef.current = null;
     lastKeyRef.current = null;
     dragRef.current = null;
+    hintRef.current = null;
+    hintsRef.current = 0;
+    blendRef.current = 0;
     setRound(r);
     setPos(p);
     setPerEdge(c.perEdge.slice());
@@ -162,10 +223,17 @@ export default function Game() {
     setSolvedMs(null);
     setBest(null);
     setAnnounce('');
+    setHint(null);
+    setHints(0);
+    setReveal(false);
+    setBlend(0);
   }, []);
 
   useEffect(() => {
-    start(roundFromLocation() ?? dailyRound());
+    const linked = roundFromLocation();
+    setFromLink(linked !== null);
+    setStoredLevel(readStore<number | null>(levelKey(), null));
+    start(linked ?? dailyRound());
   }, [start]);
 
   // Clock: ticks while a round is running.
@@ -175,7 +243,8 @@ export default function Game() {
     return () => window.clearInterval(id);
   }, [startedAt, solved]);
 
-  const elapsed = solvedMs ?? (startedAt === null ? 0 : Math.max(0, tick - startedAt));
+  // Every hint is ten seconds on the clock.
+  const elapsed = solvedMs ?? (startedAt === null ? 0 : Math.max(0, tick - startedAt) + hints * HINT_MS);
 
   const ensureStarted = useCallback(() => {
     if (startRef.current !== null) return;
@@ -185,27 +254,46 @@ export default function Game() {
     setTick(now);
   }, []);
 
-  const finish = useCallback(
-    (r: Round) => {
-      const ms = Math.max(0, performance.now() - (startRef.current ?? performance.now()));
-      setSolvedMs(ms);
-      unlockDiscovery('untangled');
-      if (r.challenge !== null && verdict(ms, r.challenge) === 'win') unlockDiscovery('beat-it');
-      const key = bestKey(r.level);
-      const prev = readStore<number | null>(key, null);
-      if (prev === null || ms < prev) {
-        writeStore(key, ms);
-        setBest({ ms, isNew: true });
-      } else {
-        setBest({ ms: prev, isNew: false });
+  const finish = useCallback((r: Round) => {
+    const used = hintsRef.current;
+    const ms = Math.max(0, performance.now() - (startRef.current ?? performance.now())) + used * HINT_MS;
+    setSolvedMs(ms);
+    hintRef.current = null;
+    setHint(null);
+    unlockDiscovery('untangled');
+    if (r.challenge !== null && verdict(ms, r.challenge) === 'win') unlockDiscovery('beat-it');
+    const key = bestKey(r.level);
+    const prev = readStore<number | null>(key, null);
+    if (used > 0) {
+      // A hinted solve is shown against the best but never recorded as one.
+      setBest(prev === null ? null : { ms: prev, isNew: false });
+    } else if (prev === null || ms < prev) {
+      writeStore(key, ms);
+      setBest({ ms, isNew: true });
+    } else {
+      setBest({ ms: prev, isNew: false });
+    }
+    if (used === 0 && !r.daily) {
+      const top = readStore<number | null>(levelKey(), null);
+      if (top === null || r.level > top) {
+        writeStore(levelKey(), r.level);
+        setStoredLevel(r.level);
       }
-      setAnnounce('Untangled');
-    },
-    [],
-  );
+    }
+    setAnnounce('Untangled');
+  }, []);
 
   const commitFull = useCallback(
-    (r: Round, rk: Rack, countMove: boolean) => {
+    (r: Round, rk: Rack, movedId: number, countMove: boolean) => {
+      // A hinted port let go within a step of its spot settles onto it.
+      const h = hintRef.current;
+      if (h !== null && h === movedId && dist(posRef.current[h], rk.solution[h]) <= SNAP) {
+        const next = posRef.current.slice();
+        next[h] = rk.solution[h];
+        posRef.current = next;
+        hintRef.current = null;
+        setHint(null);
+      }
       const c = fullCrossings(posRef.current, rk.edges);
       crossRef.current = c;
       setPos(posRef.current);
@@ -290,7 +378,7 @@ export default function Game() {
     }
     dragRef.current = null;
     setDragId(null);
-    commitFull(round, rack, d.moved);
+    commitFull(round, rack, d.id, d.moved);
   };
 
   const onKeyDown = (e: ReactKeyboardEvent<SVGGElement>, id: number) => {
@@ -314,8 +402,74 @@ export default function Game() {
     const last = lastKeyRef.current;
     const newMove = !last || last.id !== id || now - last.t > 800;
     lastKeyRef.current = { id, t: now };
-    commitFull(round, rack, newMove);
+    commitFull(round, rack, id, newMove);
   };
+
+  const focusPort = useCallback((id: number) => {
+    svgRef.current?.querySelector<SVGGElement>(`[data-port="${id}"]`)?.focus();
+  }, []);
+
+  // A hint: ring the port in the most crossings, mark where the arrangement
+  // puts it, charge ten seconds, and hand it the focus so the arrows move it.
+  const giveHint = useCallback(() => {
+    if (!round || !rack || solved) return;
+    const id = hintPort(rack, posRef.current, crossRef.current.perEdge);
+    if (id === null) return;
+    ensureStarted();
+    hintRef.current = id;
+    hintsRef.current += 1;
+    setHint(id);
+    setHints(hintsRef.current);
+    setTick(performance.now());
+    setAnnounce(`Hint: port ${id + 1} is in the most crossings. Its spot is marked. Ten seconds added.`);
+    focusPort(id);
+  }, [round, rack, solved, ensureStarted, focusPort]);
+
+  // `n`: the next port with a crossing, in port order from the focused one.
+  const focusNextCrossed = useCallback(() => {
+    if (!rack || solved) return;
+    const active = document.activeElement;
+    const raw = active instanceof Element ? active.getAttribute('data-port') : null;
+    const from = raw === null ? null : Number(raw);
+    const id = nextCrossedPort(rack, crossRef.current.perEdge, from);
+    if (id !== null) focusPort(id);
+  }, [rack, solved, focusPort]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isTyping(e.target)) return;
+      if (e.key === 'n') focusNextCrossed();
+      else if (e.key === 'h') giveHint();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focusNextCrossed, giveHint]);
+
+  // Slide between the player's layout and the arrangement. Under reduced
+  // motion it is a jump.
+  useEffect(() => {
+    const target = reveal ? 1 : 0;
+    const from = blendRef.current;
+    if (from === target) return;
+    if (reduced) {
+      blendRef.current = target;
+      setBlend(target);
+      return;
+    }
+    const t0 = performance.now();
+    let id = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / REVEAL_MS);
+      const eased = 1 - (1 - t) ** 3;
+      const b = from + (target - from) * eased;
+      blendRef.current = b;
+      setBlend(b);
+      if (t < 1) id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(id);
+  }, [reveal, reduced]);
 
   useEffect(() => {
     return () => {
@@ -323,11 +477,16 @@ export default function Game() {
     };
   }, []);
 
-  // Next level, Scramble and Replay today's all leave challenge mode.
+  // Next level, Continue, Scramble and Replay today's all leave challenge mode.
   const nextLevel = () => {
     if (!round) return;
     const seed = random32();
     start({ level: round.level + 1, seed, daily: false, shuffleSeed: seed, challenge: null });
+  };
+  const continueLevel = () => {
+    if (storedLevel === null) return;
+    const seed = random32();
+    start({ level: storedLevel + 1, seed, daily: false, shuffleSeed: seed, challenge: null });
   };
   const replayDaily = () => start(dailyRound());
   const reshuffle = () => {
@@ -340,7 +499,19 @@ export default function Game() {
   const { w, h } = size;
   const ready = rack !== null && round !== null && w > 0 && pos.length === rack.n;
 
-  const boardClass = [shared.board, styles.board, dragId !== null ? styles.dragging : '', solved ? styles.solved : '', solved && !reduced ? styles.settled : '']
+  // What is drawn: the player's layout, or part way to the arrangement.
+  const shown = useMemo(
+    () => (rack && blend > 0 && pos.length === rack.n ? pos.map((p, i) => lerp(p, rack.solution[i], blend)) : pos),
+    [pos, rack, blend],
+  );
+
+  const boardClass = [
+    shared.board,
+    styles.board,
+    dragId !== null ? styles.dragging : '',
+    solved ? styles.solved : '',
+    solved && !reduced ? styles.settled : '',
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -350,11 +521,11 @@ export default function Game() {
       : round.challenge !== null
         ? `Level ${round.level}, the rack someone sent you.`
         : `Level ${round.level}, a random rack.`
-    : ' ';
+    : ' ';
 
   const share =
     round && solvedMs !== null
-      ? resultText({ level: round.level, daily: round.daily, date: today, ms: solvedMs, moves })
+      ? resultText({ level: round.level, daily: round.daily, date: today, ms: solvedMs, moves, hints })
       : '';
   const challenge =
     round && solvedMs !== null
@@ -365,6 +536,8 @@ export default function Game() {
           url: challengeUrl(SLUG, { ...rackParams(round), c: Math.max(1, Math.round(solvedMs)) }),
         })
       : '';
+
+  const hinted = hint !== null && !solved && hint < shown.length;
 
   return (
     <div className={styles.wrap}>
@@ -387,6 +560,9 @@ export default function Game() {
         data-challenge={round?.challenge ?? undefined}
         data-crossings={crossings}
         data-solved={solved ? 'true' : 'false'}
+        data-hint={hinted ? hint : undefined}
+        data-hints={hints}
+        data-reveal={reveal ? 'true' : 'false'}
       >
         {ready && rack && round ? (
           <svg
@@ -401,20 +577,53 @@ export default function Game() {
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
           >
+            {blend > 0 ? (
+              // The straight runs the rack was cut from, fading in behind
+              // the cables as the ports slide home.
+              <g aria-hidden="true" className={styles.runs} style={{ opacity: blend }}>
+                {rack.runs.map((run, i) => {
+                  if (run.length < 2) return null;
+                  const l = runLine(rack.solution[run[0]], rack.solution[run[run.length - 1]], w, h);
+                  return <line key={i} className={styles.run} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />;
+                })}
+              </g>
+            ) : null}
             <g aria-hidden="true">
               {rack.edges.map((e, i) => (
                 <line
                   key={i}
                   className={`${styles.cable} ${perEdge[i] > 0 ? styles.cableCross : ''}`}
-                  x1={pos[e.a].x * w}
-                  y1={pos[e.a].y * h}
-                  x2={pos[e.b].x * w}
-                  y2={pos[e.b].y * h}
+                  x1={shown[e.a].x * w}
+                  y1={shown[e.a].y * h}
+                  x2={shown[e.b].x * w}
+                  y2={shown[e.b].y * h}
                 />
               ))}
             </g>
+            {hinted && hint !== null ? (
+              // Where the hinted port goes: a ghost square at its spot in
+              // the arrangement, with a dashed lead from the port.
+              <g aria-hidden="true" className={styles.hintLayer}>
+                <line
+                  className={styles.hintLead}
+                  x1={shown[hint].x * w}
+                  y1={shown[hint].y * h}
+                  x2={rack.solution[hint].x * w}
+                  y2={rack.solution[hint].y * h}
+                />
+                <rect
+                  className={styles.hintGhost}
+                  data-ghost={hint}
+                  x={rack.solution[hint].x * w - PORT / 2}
+                  y={rack.solution[hint].y * h - PORT / 2}
+                  width={PORT}
+                  height={PORT}
+                  rx={1}
+                />
+              </g>
+            ) : null}
             {ids.map((id) => {
-              const p = pos[id];
+              const p = shown[id];
               return (
                 <g
                   key={id}
@@ -422,7 +631,7 @@ export default function Game() {
                   transform={`translate(${p.x * w} ${p.y * h})`}
                   tabIndex={0}
                   role="button"
-                  aria-label={`port ${id + 1} of ${rack.n}`}
+                  aria-label={`port ${id + 1} of ${rack.n}${hinted && hint === id ? ', hinted' : ''}`}
                   data-port={id}
                   onPointerDown={(e) => onPointerDown(e, id)}
                   onKeyDown={(e) => onKeyDown(e, id)}
@@ -432,13 +641,29 @@ export default function Game() {
                 </g>
               );
             })}
+            {hinted && hint !== null ? (
+              <g
+                aria-hidden="true"
+                className={styles.hintLayer}
+                transform={`translate(${shown[hint].x * w} ${shown[hint].y * h})`}
+              >
+                <rect
+                  className={`${styles.hintRing} ${reduced ? '' : styles.hintPulse}`}
+                  x={-RING / 2}
+                  y={-RING / 2}
+                  width={RING}
+                  height={RING}
+                  rx={2}
+                />
+              </g>
+            ) : null}
             {dragId !== null ? (
               // The port in hand, drawn last so it sits on top of the others.
               // A copy rather than a reorder: moving the real node would drop
               // its focus. Pointer events pass through it.
               <g
                 className={styles.overlay}
-                transform={`translate(${pos[dragId].x * w} ${pos[dragId].y * h})`}
+                transform={`translate(${shown[dragId].x * w} ${shown[dragId].y * h})`}
                 aria-hidden="true"
               >
                 <rect className={styles.port} x={-PORT / 2} y={-PORT / 2} width={PORT} height={PORT} rx={1} />
@@ -451,11 +676,11 @@ export default function Game() {
       <ul className={shared.bar} aria-label="Round">
         <li>
           <span className={shared.barLabel}>level</span>
-          <span className={shared.barValue}>{round ? round.level : ' '}</span>
+          <span className={shared.barValue}>{round ? round.level : ' '}</span>
         </li>
         <li>
           <span className={shared.barLabel}>ports</span>
-          <span className={shared.barValue}>{rack ? rack.n : ' '}</span>
+          <span className={shared.barValue}>{rack ? rack.n : ' '}</span>
         </li>
         <li>
           <span className={shared.barLabel}>crossings</span>
@@ -469,6 +694,12 @@ export default function Game() {
           <span className={shared.barLabel}>time</span>
           <span className={shared.barValue}>{fmtClock(elapsed)}</span>
         </li>
+        {hints > 0 ? (
+          <li>
+            <span className={shared.barLabel}>hints</span>
+            <span className={shared.barValue}>{hints}</span>
+          </li>
+        ) : null}
       </ul>
       <p className={shared.srOnly} aria-live="polite">
         {announce}
@@ -483,22 +714,80 @@ export default function Game() {
             Replay today&apos;s
           </button>
         ) : null}
+        {round && round.daily && !fromLink && storedLevel !== null ? (
+          <button type="button" className={shared.btn} onClick={continueLevel}>
+            Continue at level {storedLevel + 1}
+          </button>
+        ) : null}
+        {solved ? (
+          <button type="button" className={shared.btn} aria-pressed={reveal} onClick={() => setReveal((r) => !r)}>
+            {reveal ? 'Your layout' : 'Show the arrangement'}
+          </button>
+        ) : (
+          <button type="button" className={shared.btn} onClick={giveHint} disabled={!round}>
+            Hint
+          </button>
+        )}
       </div>
+      <Keys items={KEYS} />
+      {reveal && rack ? (
+        <p className={styles.story}>
+          This rack was {rack.lines} straight cable runs laid across each other. Every port is where two runs cross,
+          and every cable is a piece of a run. That is how the puzzle is made (the Planarity method), and why it is
+          always solvable.
+        </p>
+      ) : null}
 
       {solved && round && solvedMs !== null ? (
         <section className={shared.result} aria-label="Result">
           <h2 className={shared.resultTitle}>
             Untangled in {fmtClock(solvedMs)} with {moves} move{moves === 1 ? '' : 's'}
+            {hints > 0 ? ` and ${hints} hint${hints === 1 ? '' : 's'}` : ''}
           </h2>
           <p className={shared.resultBody}>
-            {best?.isNew
-              ? `That is your best for level ${round.level} so far.`
-              : best
-                ? `Your best for level ${round.level} is ${fmtClock(best.ms)}.`
-                : ''}
+            {hints > 0
+              ? `${best ? `Your best for level ${round.level} is ${fmtClock(best.ms)}. ` : ''}This one had hints, so it does not count as a best.`
+              : best?.isNew
+                ? `That is your best for level ${round.level} so far.`
+                : best
+                  ? `Your best for level ${round.level} is ${fmtClock(best.ms)}.`
+                  : ''}
             {round.daily ? ' The next rack is a random one, and a little bigger.' : ' The next rack is a little bigger.'}{' '}
             {quip(solvedMs, round.daily)}
           </p>
+          {stats ? (
+            <p className={shared.resultBody}>
+              {stats.V} ports, {stats.E} cables, {stats.F} faces
+              {stats.k > 1 ? `, in ${stats.k} separate bundles` : ''}.{' '}
+              {stats.k === 1 ? (
+                <>
+                  Euler says <code className={styles.mono}>V - E + F = 2</code> for a connected planar drawing, so this
+                  one has{' '}
+                  <code className={styles.mono}>
+                    {stats.E} - {stats.V} + 2 = {stats.F}
+                  </code>{' '}
+                  faces, counting the one outside.
+                </>
+              ) : (
+                <>
+                  Euler says <code className={styles.mono}>V - E + F = 1 + k</code> for a planar drawing in k bundles,
+                  so this one has{' '}
+                  <code className={styles.mono}>
+                    {stats.E} - {stats.V} + 1 + {stats.k} = {stats.F}
+                  </code>{' '}
+                  faces, counting the one outside.
+                </>
+              )}
+              {stats.maxE !== null ? (
+                <>
+                  {' '}
+                  A planar graph with at least 3 ports has at most <code className={styles.mono}>3V - 6</code> cables,{' '}
+                  <code className={styles.mono}>{stats.maxE}</code> here; this one has{' '}
+                  <code className={styles.mono}>{stats.E}</code>.
+                </>
+              ) : null}
+            </p>
+          ) : null}
           {round.challenge !== null ? <p className={shared.versus}>{versusText(solvedMs, round.challenge)}</p> : null}
           <p className={shared.resultMono}>{share}</p>
           <div className={shared.btnRow}>

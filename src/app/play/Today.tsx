@@ -2,15 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import { dayIndex, readStore } from '@/components/Play/lib';
+import { markFor } from './Dailies';
 import styles from './play.module.css';
 
 // A small "done today" mark on the daily cards, read from the same storage
 // the game writes. Appears after mount; the server never knows the day.
 export default function Today({ slug }: { slug: string }) {
-  const [done, setDone] = useState(false);
+  const [mark, setMark] = useState<'done' | 'started' | null>(null);
   useEffect(() => {
-    setDone(readStore<unknown>(`play:${slug}:${dayIndex()}`, null) !== null);
+    setMark(markFor(readStore<unknown>(`play:${slug}:${dayIndex()}`, null)));
   }, [slug]);
-  if (!done) return null;
-  return <span className={styles.done}>done today</span>;
+  if (!mark) return null;
+  return <span className={styles.done}>{mark === 'done' ? 'done today' : 'started today'}</span>;
 }

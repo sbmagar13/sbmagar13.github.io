@@ -11,7 +11,8 @@ export default function Page() {
       how={
         <>
           Drag a port until no cable crosses another. On a keyboard, <kbd className={shared.kbd}>Tab</kbd> to a port and
-          nudge it with the arrow keys, <kbd className={shared.kbd}>Shift</kbd> for bigger steps.
+          nudge it with the arrow keys, <kbd className={shared.kbd}>Shift</kbd> for bigger steps. A hint marks one port
+          and where it goes, and costs ten seconds.
         </>
       }
     >

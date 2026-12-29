@@ -7,6 +7,7 @@ import { GLYPHS } from './Glyphs';
 import Surprise from './Surprise';
 import Today from './Today';
 import Dailies from './Dailies';
+import Numbers from './Numbers';
 import Stamps from '@/components/Fun/Stamps';
 import styles from './play.module.css';
 
@@ -37,7 +38,7 @@ const MORE = [
   {
     title: 'Tools',
     href: '/tools',
-    body: 'A cron explainer, a chmod calculator, a CIDR calculator, a timestamp converter, base64, and a JWT decoder. All of it runs in your browser.',
+    body: 'A cron explainer, chmod, CIDR, timestamps, base64, a JWT decoder, exit codes, ports and a bytes converter. All of it runs in your browser.',
   },
   {
     title: 'Learn',
@@ -101,6 +102,8 @@ export default function PlayPage() {
           );
         })}
       </ul>
+
+      <Numbers />
 
       <Stamps />
 

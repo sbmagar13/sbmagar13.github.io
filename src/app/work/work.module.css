@@ -111,6 +111,12 @@
   font-size: 0.9375rem;
 }
 
+/* A 24px tall tap target without changing the line. */
+.rowLinks .link {
+  display: inline-block;
+  padding: 0.15rem 0;
+}
+
 .headerNote {
   margin: 1rem 0 0;
   color: var(--ink-2);

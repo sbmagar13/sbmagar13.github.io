@@ -211,6 +211,12 @@
   font-size: 0.75rem;
 }
 
+.dailiesStarted {
+  color: var(--ink-3);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
 .dailiesNote {
   flex-basis: 100%;
   color: var(--ink-3);
@@ -222,4 +228,62 @@
     flex-basis: auto;
     margin-left: auto;
   }
+}
+
+/* Your numbers: what this browser remembers, one row per game. */
+.numbers {
+  margin-top: 0.5rem;
+}
+
+.numbersLede {
+  margin: -0.5rem 0 1rem;
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.numbersList {
+  margin: 0;
+  max-width: 780px;
+  border-top: 1px solid var(--rule);
+}
+
+.numbersRow {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  column-gap: 1.5rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (max-width: 480px) {
+  .numbersRow {
+    grid-template-columns: 1fr;
+    row-gap: 0.15rem;
+  }
+}
+
+.numbersTerm {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.numbersLink {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.numbersLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--signal);
+}
+
+.numbersValue {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
 }

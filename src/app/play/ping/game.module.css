@@ -57,6 +57,52 @@
   text-decoration-color: var(--signal);
 }
 
+/* ---- practice filter: which hops to deal -------------------------------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.1rem 0 0.7rem;
+}
+
+.filtersLabel {
+  margin-right: 0.2rem;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+.filter {
+  appearance: none;
+  min-height: 2rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.filter:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
 /* ---- the map ------------------------------------------------------------ */
 
 .map {
@@ -468,6 +514,64 @@
   margin: 0.9rem 0 0;
   color: var(--ink-3);
   font-size: 0.9375rem;
+}
+
+/* What else takes this long, under the counted number. */
+.scale {
+  margin: 0.55rem 0 0;
+  max-width: 56ch;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* The hop as a share of the farthest two points can be: a hairline track
+   that fills in step with the number counting up. */
+.reach {
+  margin-top: 0.9rem;
+  max-width: 56ch;
+}
+
+.reachTrack {
+  position: relative;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.reachFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--signal);
+}
+
+.reachText {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+/* The first byte over HTTPS on this path: three round trips, in mono. */
+.request {
+  margin: 0.9rem 0 0;
+  max-width: 62ch;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--ink-2);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.requestValue {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---- end card extras ---------------------------------------------------- */

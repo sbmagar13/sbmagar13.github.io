@@ -204,7 +204,11 @@ export default function ColophonPage() {
           hears about either of you. Scores stay in your browser&rsquo;s local storage. The drum
           machine synthesises every sound with the Web Audio API, so there are no samples to
           download, and Ping&rsquo;s last round reuses the round trips the home page already
-          measured from your browser.
+          measured from your browser. Every game also teaches as it goes: the typing test explains each
+          command once you have typed it, the pager game debriefs every alert, the bisect log reads
+          as the git session you effectively ran, and the drum machine reads each row&rsquo;s cron
+          line back in words. The hint on Rack lights comes from a solver over GF(2), the one on
+          Untangle from the arrangement of straight runs the rack was cut from.
         </p>
         <p>
           <A href="/tools">/tools</A> holds the utilities I keep reaching for: a cron explainer,

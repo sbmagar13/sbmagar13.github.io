@@ -1,12 +1,14 @@
 // Bisect: a bug appeared somewhere in a range of commits. Commit 1 is known
-// good, commit n is known bad, and every test of a commit says good or bad.
-// Find the first bad commit in as few tests as you can. Pure functions only.
+// good, commit n is known bad, and every test of a commit says good, bad, or
+// (for a few commits that do not build) nothing at all. Find the first bad
+// commit in as few tests as you can. Pure functions only.
 //
 // The unknown range is (good, bad): every commit strictly between the last
-// known good and the first known bad. Testing c moves one boundary to c. The
-// search is over when bad - good === 1, and bad is the culprit.
+// known good and the first known bad. Testing c moves one boundary to c. A
+// skipped commit moves neither, but still counts. The search is over when
+// bad - good === 1, and bad is the culprit.
 
-import { blockFor, clamp, mulberry32 } from '@/components/Play/lib';
+import { BLOCKS, blockFor, clamp, mulberry32, SITE } from '@/components/Play/lib';
 
 export const MIN_N = 120;
 export const MAX_N = 400;
@@ -28,9 +30,12 @@ export interface Range {
   commits: Commit[];
   // Flavour for the end card.
   when: string;
+  // Commits that do not build, sorted. Never 1, n, the culprit or the one
+  // before it, so there is always a buildable commit left to test.
+  skips: number[];
 }
 
-export type Verdict = 'good' | 'bad';
+export type Verdict = 'good' | 'bad' | 'skip';
 
 export interface Test {
   no: number;
@@ -39,8 +44,10 @@ export interface Test {
   message: string;
   verdict: Verdict;
   // How well this test split the range it was made on: 1 at the midpoint,
-  // close to 0 next to a boundary.
+  // close to 0 next to a boundary, 0 for a skip.
   split: number;
+  // Commits still untested between the boundaries after this test.
+  left: number;
 }
 
 export interface Search {
@@ -180,7 +187,20 @@ export function makeRange(rand: () => number): Range {
   const hh = 9 + Math.floor(rand() * 10);
   const mm = Math.floor(rand() * 60);
   const when = `${ago}, ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  return { n, culprit, par: par(n), commits, when };
+  // The skips are drawn last so ranges from before they existed keep their
+  // culprit and commits.
+  const skips: number[] = [];
+  const count = Math.floor(rand() * 4);
+  for (let i = 0; i < count; i++) {
+    for (let tries = 0; tries < 8; tries++) {
+      const c = 2 + Math.floor(rand() * (n - 2));
+      if (c === culprit || c === culprit - 1 || skips.includes(c)) continue;
+      skips.push(c);
+      break;
+    }
+  }
+  skips.sort((a, b) => a - b);
+  return { n, culprit, par: par(n), commits, when, skips };
 }
 
 export function rangeFromSeed(seed: number): Range {
@@ -232,37 +252,84 @@ export function splitScore(good: number, bad: number, c: number): number {
   return clamp(1 - dev / (range / 2), 0, 1);
 }
 
+export function isSkip(range: Range, c: number): boolean {
+  return range.skips.includes(c);
+}
+
 export function verdictFor(range: Range, c: number): Verdict {
+  if (isSkip(range, c)) return 'skip';
   return c >= range.culprit ? 'bad' : 'good';
 }
 
-// Run a test on commit c. Commits outside the unknown range are ignored.
+// Run a test on commit c. Commits outside the unknown range are ignored. A
+// commit that does not build is logged as a skip and moves neither boundary.
 export function test(range: Range, s: Search, c: number): Search {
   if (isDone(s) || c <= s.good || c >= s.bad) return s;
   const verdict = verdictFor(range, c);
   const commit = range.commits[c - 1];
+  const good = verdict === 'good' ? c : s.good;
+  const bad = verdict === 'bad' ? c : s.bad;
   const t: Test = {
     no: s.tests.length + 1,
     commit: c,
     hash: commit.hash,
     message: commit.message,
     verdict,
-    split: splitScore(s.good, s.bad, c),
+    split: verdict === 'skip' ? 0 : splitScore(s.good, s.bad, c),
+    left: Math.max(0, bad - good - 1),
   };
-  return {
-    good: verdict === 'good' ? c : s.good,
-    bad: verdict === 'bad' ? c : s.bad,
-    tests: [...s.tests, t],
-  };
+  return { good, bad, tests: [...s.tests, t] };
 }
 
 export function replay(range: Range, picks: number[]): Search {
   return picks.reduce((s, c) => test(range, s, c), start(range));
 }
 
-// One block per test, by how well it split the range.
+// The pick a textbook binary search makes next: the middle candidate (the
+// lower one when there are two), or the nearest one that builds.
+export function idealPick(range: Range, s: Search): number {
+  const a = lo(s);
+  const b = hi(s);
+  const mid = Math.floor((a + b) / 2);
+  if (!isSkip(range, mid)) return mid;
+  for (let d = 1; d <= b - a; d++) {
+    if (mid + d <= b && !isSkip(range, mid + d)) return mid + d;
+    if (mid - d >= a && !isSkip(range, mid - d)) return mid - d;
+  }
+  return mid;
+}
+
+// Every pick of that search, start to finish.
+export function ideal(range: Range): number[] {
+  const picks: number[] = [];
+  let s = start(range);
+  while (!isDone(s) && picks.length < 64) {
+    const c = idealPick(range, s);
+    const next = test(range, s, c);
+    if (next === s) break;
+    picks.push(c);
+    s = next;
+  }
+  return picks;
+}
+
+// Git's progress line after a verdict, for `left` commits still untested
+// between the boundaries. Steps is the worst case for a binary search over
+// them and the boundary.
+export function statusLine(left: number): string {
+  const steps = left <= 0 ? 0 : Math.ceil(Math.log2(left + 1));
+  const revs = `${left} revision${left === 1 ? '' : 's'}`;
+  return `Bisecting: ${revs} left to test after this (roughly ${steps} step${steps === 1 ? '' : 's'})`;
+}
+
+// What git prints once the range is down to one commit.
+export function firstBadLine(range: Range): string {
+  return `${range.commits[range.culprit - 1].hash} is the first bad commit`;
+}
+
+// One block per test, by how well it split the range. A skip split nothing.
 export function grid(s: Search): string {
-  return s.tests.map((t) => blockFor(t.split)).join('');
+  return s.tests.map((t) => (t.verdict === 'skip' ? BLOCKS.none : blockFor(t.split))).join('');
 }
 
 // Where a key moves the pick. null means no pick yet.
@@ -312,7 +379,7 @@ export function quip(tests: number, parValue: number): string {
 
 // "Bisect, 29 Dec 2026: ██▓█░███ 8 tests, par 8 (312 commits)"
 export function shareLine(label: string, s: Search, range: Range): string {
-  return `Bisect, ${label}: ${grid(s)} ${plural(s.tests.length, 'test')}, par ${range.par} (${range.n} commits)\nsagarbudhathoki.com/play/bisect`;
+  return `Bisect, ${label}: ${grid(s)} ${plural(s.tests.length, 'test')}, par ${range.par} (${range.n} commits)\n${SITE}/play/bisect/`;
 }
 
 // Lower is better.
@@ -321,9 +388,12 @@ export function versusLine(you: number, them: number): string {
   return `You ${you}, them ${them}. ${call}`;
 }
 
-// A log line as plain text, for screen readers and tests.
+// A log entry as plain text, for screen readers and tests: the command the
+// player effectively ran, then the commit it was run on.
 export function logLine(t: Test): string {
-  return `#${t.no}  commit ${t.commit}  ${t.hash}  ${t.verdict}  "${t.message}"`;
+  const what = `${t.hash} "${t.message}"`;
+  if (t.verdict === 'skip') return `git bisect skip: commit ${t.commit} does not build, ${what}`;
+  return `git bisect ${t.verdict}: commit ${t.commit} ${what}`;
 }
 
 // Positions along a track of `width` px holding n commits.

@@ -8,7 +8,7 @@
   --buf-bg: #121a21;
   --buf-ink: #e6e8e2;
   --buf-ink-2: #a4ada6;
-  --buf-ink-3: #6f7a74;
+  --buf-ink-3: #808c86; /* 5:1 on the buffer, was #6f7a74 at 3.9:1 */
   --buf-rule: #2b3741;
   --buf-land: #1d2932;
 

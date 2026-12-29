@@ -3,13 +3,16 @@
 // no React.
 
 import { distanceKm, type LatLon } from '@/components/Atlas/geo';
-import { blockFor, challengeUrl, dayLabelFor, parseChallenge, shuffle } from '@/components/Play/lib';
+import { blockFor, challengeUrl, dayLabelFor, parseChallenge, shuffle, SITE } from '@/components/Play/lib';
 import { CITIES, type City } from './cities';
+import { FIBRE_KM_PER_S, GEO_MS, HALF_EARTH_KM, MOON_MS, numberWord } from './scale';
+
+// The physical constants live in scale.ts; the fibre speed is re-exported
+// here because it is part of this game's rules.
+export { FIBRE_KM_PER_S };
 
 export const ROUNDS = 5;
 export const MIN_PAIR_KM = 300;
-// Light in optical fibre: c divided by a refractive index of about 1.47.
-export const FIBRE_KM_PER_S = 204_000;
 export const MS_MIN = 1;
 export const MS_MAX = 400;
 // Slider positions along the log scale; one arrow press is about 2 percent.
@@ -88,11 +91,28 @@ export function verdict(score: number): string {
   return 'Off by more than a continent';
 }
 
+// Time to the first byte over HTTPS on a fresh connection: the TCP
+// handshake, the TLS 1.3 handshake, then the request itself, one round
+// trip each. Nothing cached, no 0-RTT.
+export function firstByteMs(truth: number): number {
+  return 3 * truth;
+}
+
+// The hop as a share of the farthest two points on Earth can be, 0 to 100.
+export function reachPercent(km: number): number {
+  return Math.min(100, Math.max(0, (100 * km) / HALF_EARTH_KM));
+}
+
+export function fmtPercent(p: number): string {
+  const whole = Math.round(p);
+  return whole < 1 ? 'under 1 percent' : `${whole} percent`;
+}
+
 // --- picking pairs --------------------------------------------------------------
 
-type Band = 'near' | 'mid' | 'far';
+export type Band = 'near' | 'mid' | 'far';
 
-function band(km: number): Band {
+export function band(km: number): Band {
   if (km < 2500) return 'near';
   if (km < 8000) return 'mid';
   return 'far';
@@ -144,11 +164,17 @@ export function dailyRounds(rand: () => number): Round[] {
 }
 
 // One random pair for practice. May repeat cities across rounds; that is fine.
-export function practiceRound(rand: () => number, cities: City[] = CITIES): Round {
-  for (let tries = 0; tries < 50; tries++) {
+// With `want` set, only pairs in that band: short hops under 2,500 km, long
+// hops of 8,000 km and more.
+export function practiceRound(rand: () => number, cities: City[] = CITIES, want: Band | null = null): Round {
+  for (let tries = 0; tries < 200; tries++) {
     const a = cities[Math.floor(rand() * cities.length)];
     const b = cities[Math.floor(rand() * cities.length)];
-    if (a !== b && distanceKm(a, b) >= MIN_PAIR_KM) return makeRound(cityPlace(a), cityPlace(b));
+    if (a === b) continue;
+    const km = distanceKm(a, b);
+    if (km < MIN_PAIR_KM) continue;
+    if (want && band(km) !== want) continue;
+    return makeRound(cityPlace(a), cityPlace(b));
   }
   return makeRound(cityPlace(cities[0]), cityPlace(cities[1]));
 }
@@ -222,7 +248,7 @@ export function shareGrid(fin: Finished): string {
 export function shareCard(fin: Finished, dateLabel: string): string {
   const lines = fin.results.map(resultLine);
   if (fin.skipped) lines.push('Round 6 skipped, no measurement');
-  return [`Ping, ${dateLabel}: ${shareGrid(fin)} ${fin.total}/${fin.max}`, ...lines, 'sagarbudhathoki.com/play/ping'].join(
+  return [`Ping, ${dateLabel}: ${shareGrid(fin)} ${fin.total}/${fin.max}`, ...lines, `${SITE}/play/ping/`].join(
     '\n',
   );
 }
@@ -282,6 +308,34 @@ export function totalQuip(total: number, max: number): string {
   if (k >= 0.5) return 'Respectable. Most people guess as if the internet ran on hope.';
   if (k >= 0.25) return 'Light is faster than you think. Most things are, except your ISP.';
   return 'Everything took longer than you thought. You have clearly worked in operations.';
+}
+
+// One paragraph for the end card from the day's city rounds: the longest and
+// shortest hop, and the five round trips added up against a geostationary
+// hop, or against light to the Moon once the sum is past the satellite. The
+// measured round is left out; it is not physics. Copes with any number of
+// rounds, so an old or skipped result still reads.
+export function daySummary(results: RoundResult[]): string {
+  const hops = results.filter((r) => !r.measured && r.km > 0 && r.truth > 0);
+  if (hops.length === 0) return '';
+  const hop = (r: RoundResult) => `${r.from} to ${r.to}, ${fmtKm(r.km)} and ${fmtTruth(r.truth)} ms`;
+  const sum = hops.reduce((s, r) => s + r.truth, 0);
+  const sumMs = fmtTruth(sum);
+  const geo = Math.round(GEO_MS);
+  const moon = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(MOON_MS));
+  const against =
+    sum < GEO_MS
+      ? `less than one geostationary satellite hop (${geo} ms)`
+      : sum < MOON_MS
+        ? `more than one geostationary satellite hop (${geo} ms), less than light to the Moon one way (${moon} ms)`
+        : `more than light to the Moon one way (${moon} ms)`;
+  if (hops.length === 1) {
+    return `The one hop was ${hop(hops[0])}. That round trip is ${against}.`;
+  }
+  const longest = hops.reduce((a, b) => (b.km > a.km ? b : a));
+  const shortest = hops.reduce((a, b) => (b.km < a.km ? b : a));
+  const n = numberWord(hops.length);
+  return `The longest hop was ${hop(longest)}; the shortest ${hop(shortest)}. Those ${n} round trips add up to ${sumMs} ms, ${against}.`;
 }
 
 // For the measured round: how far the real internet fell short of physics.

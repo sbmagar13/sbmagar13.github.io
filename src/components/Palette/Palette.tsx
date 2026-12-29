@@ -304,7 +304,28 @@ export default function Palette() {
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className={styles.panel} role="dialog" aria-modal="true" aria-label="Search this site">
+      <div
+        className={styles.panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search this site"
+        onKeyDown={(e) => {
+          // Keep Tab inside the box: the input and the close button are the
+          // only two stops, and the page behind is hidden by the scrim.
+          if (e.key !== 'Tab') return;
+          const stops = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('input, button'));
+          if (stops.length < 2) return;
+          const first = stops[0];
+          const last = stops[stops.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }}
+      >
         <div className={styles.head}>
           <span className={styles.prompt} aria-hidden>
             &gt;

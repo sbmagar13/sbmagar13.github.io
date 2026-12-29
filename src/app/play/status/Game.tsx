@@ -1,12 +1,14 @@
 'use client';
 
-// Status: eight everyday situations a day, four HTTP status codes each. Tap
-// the one it ends in, read the one dry line about it, move on. The picking,
-// scoring and share text live in logic.ts; this file is state and drawing.
+// Status: eight everyday situations a day, four HTTP status codes each, or
+// the three digits typed from memory. Tap or type the one it ends in, read
+// the one dry line about it, move on. The picking, scoring and share text
+// live in logic.ts; this file is state and drawing.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type FormEvent, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { dayIndex, dayLabelFor, mulberry32, parseChallenge, seedForDay } from '@/components/Play/lib';
 import { useReducedMotion, useStored } from '@/components/Play/hooks';
+import Keys, { type KeyHint } from '@/components/Play/Keys';
 import ShareButton from '@/components/Play/ShareButton';
 import { unlockDiscovery } from '@/lib/discoveries';
 import shared from '@/components/Play/play.module.css';
@@ -15,23 +17,30 @@ import { CODES } from './content';
 import {
   ROUNDS,
   SLUG,
+  type AnswerMode,
   type Challenge,
   type Question,
   type Result,
+  type Streak,
   challengeBanner,
   challengeText,
   challengeValid,
+  classContrast,
   classOf,
+  cleanTyped,
   codeInfo,
   codeTitle,
   dailyQuestions,
   isRight,
+  nextStreak,
+  parseTyped,
   pickQuestions,
   quip,
   resultTitle,
   score,
   shareCard,
   shareLine,
+  streakLine,
   verdictText,
   versus,
 } from './logic';
@@ -44,6 +53,8 @@ interface Round {
   idx: number;
   picks: number[];
   phase: Phase;
+  // Fixed by the first answer; null while the toggle is still open.
+  answerMode: AnswerMode | null;
 }
 
 const CLASS_LABEL: Record<number, string> = {
@@ -54,8 +65,17 @@ const CLASS_LABEL: Record<number, string> = {
   5: 'that was us',
 };
 
+const OPTION_KEYS: KeyHint[] = [
+  { keys: ['1', 'to', '4'], does: 'pick' },
+  { keys: ['Enter'], does: 'next' },
+];
+const TYPED_KEYS: KeyHint[] = [
+  { keys: ['0', 'to', '9'], does: 'type the code' },
+  { keys: ['Enter'], does: 'submit, then next' },
+];
+
 function fresh(questions: Question[]): Round {
-  return { questions, idx: 0, picks: [], phase: 'ask' };
+  return { questions, idx: 0, picks: [], phase: 'ask', answerMode: null };
 }
 
 export default function Game() {
@@ -74,6 +94,12 @@ export default function Game() {
     today === null ? 'play:status:pending' : `play:status:${today}`,
     null,
   );
+  const [streak, setStreak] = useStored<Streak | null>('play:status:streak', null);
+  // The last way of answering, remembered between visits.
+  const [prefRaw, setPref] = useStored<AnswerMode>('play:status:mode', 'options');
+  const pref: AnswerMode = prefRaw === 'typed' ? 'typed' : 'options';
+  // What is in the typed field right now.
+  const [typed, setTyped] = useState('');
 
   useEffect(() => {
     const t = dayIndex();
@@ -95,8 +121,8 @@ export default function Game() {
 
   const isToday = puzzleDay !== null && puzzleDay === today;
 
-  // A finished daily (or a challenge of today's puzzle) is remembered, and
-  // the stamps are handed out once.
+  // A finished daily (or a challenge of today's puzzle) is remembered, the
+  // streak moves on, and the stamps are handed out once.
   const celebrated = useRef(false);
   useEffect(() => {
     if (!daily || daily.phase !== 'done') return;
@@ -106,25 +132,65 @@ export default function Game() {
       if (n === ROUNDS) unlockDiscovery('status-perfect');
       if (challenge && n > challenge.score) unlockDiscovery('beat-it');
     }
-    if (isToday && !stored) setStored({ score: n, picks: daily.picks });
-  }, [daily, challenge, isToday, stored, setStored]);
+    if (isToday && today !== null && !stored) {
+      const result: Result =
+        daily.answerMode === 'typed' ? { score: n, picks: daily.picks, mode: 'typed' } : { score: n, picks: daily.picks };
+      setStored(result);
+      setStreak((prev) => nextStreak(prev, today));
+    }
+  }, [daily, challenge, isToday, today, stored, setStored, setStreak]);
 
   const setCurrent = mode === 'practice' ? setPractice : setDaily;
   const touched = useRef(false);
+  const prefRef = useRef(pref);
+  prefRef.current = pref;
+  const typedRef = useRef(typed);
+  typedRef.current = typed;
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const pick = useCallback(
     (code: number) => {
       touched.current = true;
       setCurrent((prev) => {
         if (!prev || prev.phase !== 'ask') return prev;
-        return { ...prev, picks: [...prev.picks, code], phase: 'reveal' };
+        return {
+          ...prev,
+          picks: [...prev.picks, code],
+          phase: 'reveal',
+          answerMode: prev.answerMode ?? prefRef.current,
+        };
       });
     },
     [setCurrent],
   );
 
+  const submitTyped = useCallback(() => {
+    const n = parseTyped(typedRef.current);
+    if (n !== null) pick(n);
+  }, [pick]);
+
+  const onSubmit = useCallback(
+    (e: FormEvent) => {
+      e.preventDefault();
+      submitTyped();
+    },
+    [submitTyped],
+  );
+
+  // Digits pressed anywhere on the page land in the field.
+  const typeDigit = useCallback((d: string) => {
+    touched.current = true;
+    setTyped((prev) => cleanTyped(prev + d));
+    inputRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const eraseDigit = useCallback(() => {
+    setTyped((prev) => prev.slice(0, -1));
+  }, []);
+
   const next = useCallback(() => {
     touched.current = true;
+    setTyped('');
     setCurrent((prev) => {
       if (!prev || prev.phase !== 'reveal') return prev;
       if (prev.idx + 1 < prev.questions.length) return { ...prev, idx: prev.idx + 1, phase: 'ask' };
@@ -134,6 +200,7 @@ export default function Game() {
 
   const startPractice = useCallback(() => {
     const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+    setTyped('');
     setPractice(fresh(pickQuestions(mulberry32(seed))));
     setMode('practice');
   }, []);
@@ -142,6 +209,15 @@ export default function Game() {
     setMode('daily');
     setPractice(null);
   }, []);
+
+  const chooseMode = useCallback(
+    (m: AnswerMode) => {
+      setPref(m);
+      // The field arrives with the next render; typing can start at once.
+      if (m === 'typed') requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    },
+    [setPref],
+  );
 
   // ---- what is on screen ---------------------------------------------------
 
@@ -153,9 +229,16 @@ export default function Game() {
   const idx = round?.idx ?? 0;
   const lastPick = round && phase === 'reveal' ? round.picks[round.picks.length - 1] : null;
   const rightSoFar = round ? score(round.questions, round.picks) : 0;
+  // How this round is answered: locked by the first answer, the remembered
+  // preference until then.
+  const answerMode: AnswerMode = round?.answerMode ?? pref;
+  const canToggle = q !== null && phase === 'ask' && round !== null && round.picks.length === 0;
+  const right = q !== null && lastPick !== null && lastPick === q.answer;
+  const contrast = q && phase === 'reveal' && lastPick !== null && !right ? classContrast(lastPick, q.answer) : null;
 
   const endPicks = finishedBefore && stored ? stored.picks : (round?.picks ?? []);
   const endScore = finishedBefore && stored ? stored.score : round ? score(round.questions, round.picks) : 0;
+  const endTyped = finishedBefore && stored ? stored.mode === 'typed' : round?.answerMode === 'typed';
   const missed = new Set<number>();
   if (showEnd && round) {
     round.questions.forEach((question, i) => {
@@ -163,10 +246,20 @@ export default function Game() {
     });
   }
 
-  // Keys: 1 to 4 answer, Enter or Space moves on. A focused button handles
-  // its own Enter and Space, so those are left alone.
-  const act = useRef({ pick, next, phase, options: q?.options ?? [], live: q !== null });
-  act.current = { pick, next, phase, options: q?.options ?? [], live: q !== null };
+  // Keys: 1 to 4 answer (or digits fill the field), Enter or Space moves on.
+  // A focused button or field handles its own keys, so those are left alone.
+  const act = useRef({
+    pick,
+    next,
+    submitTyped,
+    typeDigit,
+    eraseDigit,
+    phase,
+    answerMode,
+    options: q?.options ?? [],
+    live: q !== null,
+  });
+  act.current = { pick, next, submitTyped, typeDigit, eraseDigit, phase, answerMode, options: q?.options ?? [], live: q !== null };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -175,10 +268,29 @@ export default function Game() {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
       const a = act.current;
       if (!a.live) return;
-      if (a.phase === 'ask' && /^[1-4]$/.test(e.key)) {
-        const code = a.options[Number(e.key) - 1];
-        if (code !== undefined) {
-          a.pick(code);
+      if (a.phase === 'ask') {
+        if (a.answerMode === 'options') {
+          if (/^[1-4]$/.test(e.key)) {
+            const code = a.options[Number(e.key) - 1];
+            if (code !== undefined) {
+              a.pick(code);
+              e.preventDefault();
+            }
+          }
+          return;
+        }
+        if (/^[0-9]$/.test(e.key)) {
+          a.typeDigit(e.key);
+          e.preventDefault();
+          return;
+        }
+        if (e.key === 'Backspace') {
+          a.eraseDigit();
+          e.preventDefault();
+          return;
+        }
+        if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+          a.submitTyped();
           e.preventDefault();
         }
         return;
@@ -194,22 +306,36 @@ export default function Game() {
   }, []);
 
   // Focus follows the action once the player has started: the next question
-  // when one arrives, the Next button on a reveal.
+  // (or the field, when typing) when one arrives, the Next button on a reveal.
   const promptRef = useRef<HTMLParagraphElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!touched.current) return;
     if (phase === 'reveal') nextRef.current?.focus({ preventScroll: true });
-    else if (phase === 'ask') promptRef.current?.focus({ preventScroll: true });
+    else if (phase === 'ask') {
+      if (act.current.answerMode === 'typed') inputRef.current?.focus({ preventScroll: true });
+      else promptRef.current?.focus({ preventScroll: true });
+    }
   }, [phase, idx, mode]);
+
+  // The list only exists once the round is over, which is after the browser
+  // has already looked for the fragment, so the palette's deep link gets a
+  // hand.
+  useEffect(() => {
+    if (!showEnd || window.location.hash !== '#status-list') return;
+    document.getElementById('status-list')?.scrollIntoView({ block: 'start' });
+  }, [showEnd]);
 
   const live = q
     ? phase === 'reveal' && lastPick !== null
-      ? verdictText(lastPick === q.answer, q.answer)
-      : `Question ${idx + 1} of ${ROUNDS}. ${q.prompt} The codes are ${q.options.join(', ')}.`
+      ? verdictText(right, q.answer, lastPick)
+      : answerMode === 'typed'
+        ? `Question ${idx + 1} of ${ROUNDS}. ${q.prompt} Type the three digits.`
+        : `Question ${idx + 1} of ${ROUNDS}. ${q.prompt} The codes are ${q.options.join(', ')}.`
     : '';
 
   const label = puzzleDay !== null ? dayLabelFor(puzzleDay) : '';
+  const streakText = today !== null ? streakLine(streak, today) : null;
 
   return (
     <div className={[styles.wrap, reduced ? styles.still : ''].join(' ')}>
@@ -242,16 +368,38 @@ export default function Game() {
       </div>
 
       {!showEnd ? (
-        <ul className={`${shared.bar} ${styles.stats}`}>
-          <li>
-            <span className={shared.barLabel}>Question</span>
-            <span className={shared.barValue}>{ready ? `${Math.min(idx + 1, ROUNDS)} / ${ROUNDS}` : ''}</span>
-          </li>
-          <li>
-            <span className={shared.barLabel}>Right so far</span>
-            <span className={shared.barValue}>{ready ? rightSoFar : ''}</span>
-          </li>
-        </ul>
+        <div className={styles.topRow}>
+          <ul className={`${shared.bar} ${styles.stats}`}>
+            <li>
+              <span className={shared.barLabel}>Question</span>
+              <span className={shared.barValue}>{ready ? `${Math.min(idx + 1, ROUNDS)} / ${ROUNDS}` : ''}</span>
+            </li>
+            <li>
+              <span className={shared.barLabel}>Right so far</span>
+              <span className={shared.barValue}>{ready ? rightSoFar : ''}</span>
+            </li>
+          </ul>
+          <div className={styles.modes} role="group" aria-label="How to answer">
+            <button
+              type="button"
+              className={styles.mode}
+              aria-pressed={answerMode === 'options'}
+              disabled={!canToggle}
+              onClick={() => chooseMode('options')}
+            >
+              Four options
+            </button>
+            <button
+              type="button"
+              className={styles.mode}
+              aria-pressed={answerMode === 'typed'}
+              disabled={!canToggle}
+              onClick={() => chooseMode('typed')}
+            >
+              Type the code
+            </button>
+          </div>
+        </div>
       ) : null}
 
       {!showEnd ? (
@@ -259,48 +407,94 @@ export default function Game() {
           <p ref={promptRef} tabIndex={-1} className={styles.prompt}>
             {q ? q.prompt : ' '}
           </p>
-          <div role="group" aria-label="Four status codes" className={styles.options}>
-            {(q?.options ?? [0, 0, 0, 0]).map((code, i) => {
-              const state =
-                q && phase === 'reveal'
-                  ? code === q.answer
-                    ? 'right'
-                    : code === lastPick
-                      ? 'wrong'
-                      : 'dim'
-                  : undefined;
-              return (
-                <button
-                  key={q ? code : i}
-                  type="button"
-                  className={styles.option}
-                  data-state={state}
-                  data-answer={debug && q && code === q.answer ? '' : undefined}
+          {answerMode === 'typed' ? (
+            <form className={styles.typed} onSubmit={onSubmit}>
+              <label htmlFor="status-typed" className={styles.typedLabel}>
+                The code
+              </label>
+              <div className={styles.typedRow}>
+                <input
+                  id="status-typed"
+                  ref={inputRef}
+                  className={styles.typedInput}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  maxLength={3}
+                  enterKeyHint="done"
+                  value={typed}
+                  onChange={(e) => setTyped(cleanTyped(e.target.value))}
                   disabled={!q || phase !== 'ask'}
-                  onClick={() => pick(code)}
+                  data-state={q && phase === 'reveal' ? (right ? 'right' : 'wrong') : undefined}
+                  data-answer={debug && q ? q.answer : undefined}
+                  aria-describedby="status-classes"
+                />
+                <button
+                  type="submit"
+                  className={`${shared.btnPrimary} ${styles.submit}`}
+                  disabled={!q || phase !== 'ask' || parseTyped(typed) === null}
                 >
-                  <span className={styles.key} aria-hidden>
-                    {i + 1}
-                  </span>
-                  <span className={styles.num}>{q ? code : ''}</span>
-                  {state === 'right' ? (
-                    <span className={shared.srOnly}>, the answer</span>
-                  ) : state === 'wrong' ? (
-                    <span className={shared.srOnly}>, your pick</span>
-                  ) : null}
+                  Submit
                 </button>
-              );
-            })}
-          </div>
+              </div>
+              <p id="status-classes" className={styles.classes}>
+                {[1, 2, 3, 4, 5].map((cls, i) => (
+                  <Fragment key={cls}>
+                    <span className={styles.classesCode}>{cls}xx</span> {CLASS_LABEL[cls]}
+                    {i < 4 ? ', ' : ''}
+                  </Fragment>
+                ))}
+              </p>
+            </form>
+          ) : (
+            <div role="group" aria-label="Four status codes" className={styles.options}>
+              {(q?.options ?? [0, 0, 0, 0]).map((code, i) => {
+                const state =
+                  q && phase === 'reveal'
+                    ? code === q.answer
+                      ? 'right'
+                      : code === lastPick
+                        ? 'wrong'
+                        : 'dim'
+                    : undefined;
+                return (
+                  <button
+                    key={q ? code : i}
+                    type="button"
+                    className={styles.option}
+                    data-state={state}
+                    data-answer={debug && q && code === q.answer ? '' : undefined}
+                    disabled={!q || phase !== 'ask'}
+                    onClick={() => pick(code)}
+                  >
+                    <span className={styles.key} aria-hidden>
+                      {i + 1}
+                    </span>
+                    <span className={styles.num}>{q ? code : ''}</span>
+                    {state === 'right' ? (
+                      <span className={shared.srOnly}>, the answer</span>
+                    ) : state === 'wrong' ? (
+                      <span className={shared.srOnly}>, your pick</span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className={styles.reveal}>
             {q && phase === 'reveal' && lastPick !== null ? (
               <div className={styles.in}>
-                <p className={`${styles.verdict} ${lastPick === q.answer ? '' : styles.verdictWrong}`}>
-                  {lastPick === q.answer ? 'Right.' : 'Not that one.'}
+                <p className={`${styles.verdict} ${right ? '' : styles.verdictWrong}`}>
+                  {right ? 'Right.' : 'Not that one.'}
                 </p>
                 <p className={styles.line}>
                   <span className={styles.lineCode}>{codeTitle(q.answer)}.</span> {codeInfo(q.answer).line}
                 </p>
+                {contrast ? <p className={styles.contrast}>{contrast}</p> : null}
                 <div className={shared.btnRow}>
                   <button type="button" ref={nextRef} className={shared.btnPrimary} onClick={next}>
                     {idx + 1 < ROUNDS ? 'Next' : 'See the result'}
@@ -308,11 +502,15 @@ export default function Game() {
                 </div>
               </div>
             ) : (
-              <p className={styles.hint}>{ready ? 'Pick the code this ends in.' : ' '}</p>
+              <p className={styles.hint}>
+                {ready ? (answerMode === 'typed' ? 'Type the code this ends in.' : 'Pick the code this ends in.') : ' '}
+              </p>
             )}
           </div>
         </div>
       ) : null}
+
+      {!showEnd ? <Keys items={answerMode === 'typed' ? TYPED_KEYS : OPTION_KEYS} /> : null}
 
       <p className={shared.srOnly} aria-live="polite">
         {live}
@@ -323,15 +521,16 @@ export default function Game() {
           <h2 className={shared.resultTitle}>{resultTitle(endScore)}</h2>
           <p className={shared.resultBody}>
             {quip(endScore)} {isToday ? 'Eight new situations arrive at midnight.' : ''}
+            {isToday && streakText ? <span className={styles.streak}> {streakText}</span> : null}
           </p>
           {challenge ? <p className={shared.versus}>{versus(endScore, challenge.score)}</p> : null}
           <p className={shared.resultMono} data-share>
-            {shareLine(label, round.questions, endPicks)}
+            {shareLine(label, round.questions, endPicks, endTyped)}
           </p>
           <div className={shared.btnRow}>
-            <ShareButton text={shareCard(label, round.questions, endPicks)} title="Status" />
+            <ShareButton text={shareCard(label, round.questions, endPicks, endTyped)} title="Status" />
             <ShareButton
-              text={challengeText(puzzleDay, today, endScore)}
+              text={challengeText(puzzleDay, today, endScore, endTyped)}
               title="Status"
               label="Copy challenge link"
               onShare={() => unlockDiscovery('challenger')}
@@ -346,7 +545,9 @@ export default function Game() {
       {showEnd && round && mode === 'practice' ? (
         <section className={shared.result} aria-live="polite">
           <h2 className={shared.resultTitle}>{resultTitle(endScore)}</h2>
-          <p className={shared.resultBody}>{quip(endScore)} Practice rounds are not kept.</p>
+          <p className={shared.resultBody}>
+            {quip(endScore)} Practice rounds are not kept.{endTyped ? ' That one was typed.' : ''}
+          </p>
           <div className={shared.btnRow}>
             <button type="button" className={shared.btnPrimary} onClick={startPractice}>
               Another practice round

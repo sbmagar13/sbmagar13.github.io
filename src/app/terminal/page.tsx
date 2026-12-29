@@ -489,7 +489,7 @@ export default function Home() {
               </div>
 
               {/* Skip hint */}
-              <div className="mt-3 text-center text-xs text-gray-500 animate-pulse">
+              <div className="mt-3 text-center text-xs text-gray-400 animate-pulse">
                 press any key or click to skip
               </div>
             </motion.div>

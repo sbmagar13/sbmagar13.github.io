@@ -297,6 +297,211 @@
   margin-right: 0.15rem;
 }
 
+
+/* Two tabs: the machine and today's schedule. Hairline frame, ink fill
+   on the selected one. */
+.tabs {
+  display: inline-flex;
+  margin: 0 0 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.tab + .tab {
+  border-left: 1px solid var(--rule);
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -3px;
+}
+
+.tabMark {
+  font-size: 0.8125rem;
+}
+
+/* The line above the schedule: which day, what to do. */
+.head {
+  margin: 0 0 1rem;
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+/* The right column in the schedule: the line to match over the live
+   reading. Matched rows go to ink and get a mark. */
+.want {
+  grid-area: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.target {
+  display: flex;
+  align-items: baseline;
+  color: var(--ink-2);
+  transition: color 0.15s ease;
+}
+
+.targetOk {
+  color: var(--ink);
+}
+
+.mark {
+  flex: 0 0 auto;
+  width: 1.1em;
+  color: var(--ink);
+}
+
+.liveLine {
+  padding-left: 1.1em;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.liveOk {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+.free {
+  padding-left: 1.1em;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+/* One quiet line under the grid: what the row you are on means. */
+.decoder {
+  margin: 0.7rem 0 0;
+  min-height: 1.5em;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.decoderRow {
+  margin-right: 0.3em;
+  color: var(--ink-2);
+}
+
+.decoderCron {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.fade {
+  display: inline-block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The five spellings, as a small table under the schedule. */
+.legendWrap {
+  margin-top: 1.5rem;
+  max-width: 64ch;
+}
+
+.legend {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.legendCaption {
+  text-align: left;
+  padding: 0 0 0.5rem;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+}
+
+.legend th,
+.legend td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.legend th {
+  color: var(--ink-3);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  font-variation-settings: 'wdth' 92;
+}
+
+.legend th:last-child,
+.legend td:last-child {
+  padding-right: 0;
+}
+
+.legendCode {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.legendHere {
+  white-space: nowrap;
+}
+
 @media (max-width: 639px) {
   .grid {
     --gap: 2px;
@@ -353,13 +558,44 @@
     flex: 1 1 7rem;
   }
 
+  .want {
+    grid-area: auto;
+    align-items: flex-end;
+    text-align: right;
+    font-size: 0.75rem;
+  }
+
+  .liveLine,
+  .free {
+    padding-left: 0;
+  }
+
+  .liveLine {
+    font-size: 0.6875rem;
+  }
+
+  .legend th:last-child,
+  .legend td:last-child {
+    display: none;
+  }
+
+  .legend th,
+  .legend td {
+    padding-right: 0.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cell,
   .cron,
+  .tab,
+  .target,
   .range::-webkit-slider-thumb {
     transition: none;
+  }
+
+  .fade {
+    animation: none;
   }
 
   .cell[data-hit='true'] {

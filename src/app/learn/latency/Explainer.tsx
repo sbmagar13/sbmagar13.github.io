@@ -210,7 +210,7 @@ export default function Explainer() {
       </figure>
 
       <div className={styles.liveBlock}>
-        <h3 className={styles.liveTitle}>Your own rungs</h3>
+        <h2 className={styles.liveTitle}>Your own rungs</h2>
         <ul className={styles.liveList} aria-live="polite" data-testid="live-list">
           {measured.map(({ region, ping }) => {
             if (ping.status === 'blocked') return null;

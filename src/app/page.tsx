@@ -48,7 +48,7 @@ const LAB = [
   {
     title: 'Play',
     href: '/play',
-    body: 'Nine small games with an on-call flavour: guess the latency between two cities, untangle the cables behind a rack, survive a pager shift, program a drum machine in cron, turn a rack dark, type a runbook, bisect a bad commit, merge your way to a terabyte, name the status code. Dailies, streaks, and links to challenge a friend. All of it works on a phone.',
+    body: 'Nine small games with an on-call flavour: guess the latency between two cities, untangle the cables behind a rack, survive a pager shift, program a drum machine in cron, turn a rack dark, type a runbook, bisect a bad commit, merge your way to a terabyte, name the status code. Every one of them teaches something on the way. Dailies, streaks, and links to challenge a friend. All of it works on a phone.',
   },
   {
     title: 'Learn',
@@ -156,7 +156,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className={styles.section} id="notes" aria-labelledby="notes-h">
+          <section className={`${styles.section} ${styles.below}`} id="notes" aria-labelledby="notes-h">
             <h2 className={styles.h2} id="notes-h">
               Field notes
             </h2>
@@ -186,7 +186,7 @@ export default function HomePage() {
             </p>
           </section>
 
-          <section className={styles.section} id="atlas" aria-labelledby="atlas-h">
+          <section className={`${styles.section} ${styles.below}`} id="atlas" aria-labelledby="atlas-h">
             <h2 className={styles.h2} id="atlas-h">
               Where it runs, measured from you
             </h2>
@@ -198,7 +198,7 @@ export default function HomePage() {
             <Atlas />
           </section>
 
-          <section className={styles.section} id="lab" aria-labelledby="lab-h">
+          <section className={`${styles.section} ${styles.below}`} id="lab" aria-labelledby="lab-h">
             <h2 className={styles.h2} id="lab-h">
               Lab
             </h2>
@@ -215,7 +215,7 @@ export default function HomePage() {
             </ul>
           </section>
 
-          <section className={styles.section} id="writing" aria-labelledby="writing-h">
+          <section className={`${styles.section} ${styles.below}`} id="writing" aria-labelledby="writing-h">
             <h2 className={styles.h2} id="writing-h">
               Writing
             </h2>

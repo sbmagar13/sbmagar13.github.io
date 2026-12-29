@@ -345,7 +345,7 @@ Opening the \x1b[1;36mTech Stack\x1b[0m tab (press 4 if it didn't switch).
 \x1b[1;33mOS:\x1b[0m Arch Linux (daily driver), Ubuntu on servers
 
 \x1b[90mFull, honest list: type 'skills'.\x1b[0m
-\x1b[90mLooking for the utilities (cron, chmod, CIDR, timestamps, base64, JWT)? Those are at /tools.\x1b[0m
+\x1b[90mLooking for the utilities (cron, chmod, CIDR, timestamps, base64, JWT, exit codes, ports, bytes, dig, hashes, backoff)? Those are at /tools.\x1b[0m
 `;
   },
   

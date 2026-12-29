@@ -26,7 +26,7 @@ const PAGES: Item[] = [
   { id: 'work', title: 'Work', hint: 'Every real project, war story, milestone and skill.', group: 'page', href: '/work', keys: 'projects experience career war stories skills' },
   { id: 'blog', title: 'Writing', hint: 'Posts, in Markdown, on the usual subjects.', group: 'page', href: '/blog', keys: 'blog posts articles' },
   { id: 'play', title: 'Play', hint: 'Nine small games, dailies, streaks and challenge links.', group: 'page', href: '/play', keys: 'games arcade dailies' },
-  { id: 'learn', title: 'Learn', hint: 'The field guide: four explainers and one true thing a day.', group: 'page', href: '/learn', keys: 'field guide explainers' },
+  { id: 'learn', title: 'Learn', hint: 'The field guide: five explainers and one true thing a day.', group: 'page', href: '/learn', keys: 'field guide explainers' },
   { id: 'tools', title: 'Tools', hint: 'Nine utilities that run in your browser.', group: 'page', href: '/tools', keys: 'utilities' },
   { id: 'map', title: 'Map', hint: 'Every room on this site. The ones you have been in are inked.', group: 'page', href: '/map', keys: 'sitemap rooms visited explore progress forget me' },
   { id: 'cheatsheet', title: 'Cheat sheet', hint: 'One printable page: exit codes, signals, ports, status codes, the nines, cron, chmod.', group: 'page', href: '/cheatsheet', keys: 'print poster reference quick' },

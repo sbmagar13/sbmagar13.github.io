@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { dayIndex, dayLabelFor, fmtMs, parseChallenge, readStore, seedForDay, writeStore } from '@/components/Play/lib';
 import { useRaf, useReducedMotion, useStored } from '@/components/Play/hooks';
 import ShareButton from '@/components/Play/ShareButton';
+import ShareImage from '@/components/Play/ShareImage';
 import Keys, { type KeyHint } from '@/components/Play/Keys';
 import { unlockDiscovery } from '@/lib/discoveries';
 import shared from '@/components/Play/play.module.css';
@@ -651,6 +652,13 @@ export default function Game() {
           </p>
           <div className={shared.btnRow}>
             <ShareButton text={shareDaily(stored, label)} title="Runbook" />
+            <ShareImage
+              slug="type"
+              title="Runbook"
+              label={label}
+              grid={stored.grid}
+              lines={[`${stored.wpm} wpm, ${stored.acc}% accuracy`, `Recovered in ${fmtSeconds(stored.ms)}`]}
+            />
             {challengeLink ? (
               <ShareButton
                 text={challengeLink}
@@ -725,6 +733,15 @@ export default function Game() {
               </button>
             ) : null}
             <ShareButton text={shareNow} title="Runbook" />
+            {mode === 'runbook' ? (
+              <ShareImage
+                slug="type"
+                title="Runbook"
+                label={label}
+                grid={dailyResult(game, game.endedAt ?? now).grid}
+                lines={[`${liveWpm} wpm, ${acc}% accuracy`, `Recovered in ${fmtSeconds(elapsed)}`]}
+              />
+            ) : null}
             {challengeLink ? (
               <ShareButton
                 text={challengeLink}

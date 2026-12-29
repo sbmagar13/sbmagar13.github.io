@@ -1,4 +1,4 @@
-/* /tools: nine small utilities. Everything reads the page tokens. Inputs and
+/* /tools: twelve small utilities. Everything reads the page tokens. Inputs and
    results are in the mono face because they are measured values; the prose
    around them stays in Archivo. */
 
@@ -601,5 +601,136 @@
 
   .sub {
     font-size: 0.75rem;
+  }
+}
+
+/* ---- dig, hashes, backoff ------------------------------------------------ */
+
+/* a native select in the input's clothes; the arrow stays the browser's */
+.select {
+  cursor: pointer;
+}
+
+/* the record type beside the hostname */
+.row > .fieldNarrow {
+  flex: 0 1 11rem;
+}
+
+/* a measured value with a button or two beside it */
+.valueRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.valueRow > .value {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.copy {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* one resolver's answer */
+.resolver {
+  min-width: 0;
+}
+
+.resolverHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.resolverName {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.resolverMeta {
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* the status word is a value */
+.resolverMeta > .mono {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+/* DNS answers, one record per row the way dig prints them: name, type and
+   TTL first, the data on the same line when it fits and on its own when it
+   does not. A table squeezes the name and TTL on a phone; this does not. */
+.answers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.rr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.9rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rrName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rrType {
+  color: var(--ink-3);
+}
+
+.rrTtl {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.rrData {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 479px) {
+  .rr {
+    font-size: 0.8125rem;
+  }
+}
+
+/* a note that should be read, not skimmed */
+.noteInk {
+  color: var(--ink-2);
+}
+
+/* the six backoff inputs */
+.grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 559px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

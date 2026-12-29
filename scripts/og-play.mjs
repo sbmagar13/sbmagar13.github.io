@@ -84,6 +84,7 @@ const LEARN = [
   { slug: 'request', kind: 'measured live', title: 'This page, timed', blurb: 'What happened between you pressing enter and this sentence appearing, measured in your own browser.', figure: 'DNS 12 ms · TCP 31 ms · TLS 45 ms · first byte 80 ms', mono: 'dns  tcp  tls  ttfb  paint' },
   { slug: 'latency', kind: 'interactive', title: 'The latency ladder', blurb: 'From a nanosecond in the CPU cache to a packet crossing the Atlantic, on one scale.', mono: '1 ns   100 ns   16 us   500 us   150 ms' },
   { slug: 'nines', kind: 'interactive', title: 'The nines', blurb: 'What 99.9% actually buys you, in minutes you are allowed to be down.', mono: '99.9%  =  8 h 46 min a year' },
+  { slug: 'handshake', kind: 'interactive', title: 'The handshake', blurb: 'Every message between your browser and a server before the first byte, drawn with your own round trip.', mono: 'DNS 1 · TCP 1 · TLS 1.3 1 · request 1 · first byte 120 ms' },
   { slug: 'glossary', kind: 'reference', title: 'Words we say on call', blurb: 'Every term from an incident channel, defined once, with the line nobody puts in the docs.', mono: 'SLO  error budget  thundering herd  split brain' },
 ];
 function learnPage(p, kicker = `Learn, a field guide on sagarbudhathoki.com. ${p.kind}`, foot = '<b>sagarbudhathoki.com/learn</b>, every number names its source') {
@@ -102,7 +103,7 @@ for (const p of LEARN) {
   await page.screenshot({ path: `public/og/learn-${p.slug}.png` });
   console.log('wrote', `public/og/learn-${p.slug}.png`);
 }
-await page.setContent(learnPage({ kind: 'four pages', title: 'Learn', blurb: 'How the internet actually works, measured from your chair where it can be. Four interactive pages and one true thing a day.', mono: 'request  latency  nines  glossary' }), { waitUntil: 'networkidle' });
+await page.setContent(learnPage({ kind: 'five pages', title: 'Learn', blurb: 'How the internet actually works, measured from your chair where it can be. Four interactive pages and one true thing a day.', mono: 'request  latency  nines  glossary' }), { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: 'public/og/learn.png' });
 console.log('wrote public/og/learn.png');

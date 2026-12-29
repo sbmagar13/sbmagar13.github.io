@@ -5,6 +5,7 @@ import { dayIndex, dayLabelFor, parseChallenge, readStore, writeStore } from '@/
 import { useReducedMotion, useStored } from '@/components/Play/hooks';
 import Keys from '@/components/Play/Keys';
 import ShareButton from '@/components/Play/ShareButton';
+import ShareImage from '@/components/Play/ShareImage';
 import { unlockDiscovery } from '@/lib/discoveries';
 import shared from '@/components/Play/play.module.css';
 import styles from './game.module.css';
@@ -446,6 +447,17 @@ export default function Game() {
         onShare={() => unlockDiscovery('challenger')}
       />
     ) : null;
+  // The picture of a daily result, beside "Copy result" on its end cards.
+  const card =
+    ready && inDaily ? (
+      <ShareImage
+        slug="bytes"
+        title="Bytes"
+        label={label}
+        grid={blocks(top)}
+        lines={[`Best tile ${fmtTile(top)}`, `${fmtSize(score)} merged in ${fmtMoves(moves)}`]}
+      />
+    ) : null;
   const todayBtn = foreign ? (
     <button type="button" className={shared.btn} onClick={backToToday}>
       Today&apos;s board
@@ -645,6 +657,7 @@ export default function Game() {
                 Start over
               </button>
             )}
+            {card}
             {dare}
             {canUndo ? (
               <button type="button" className={shared.btn} onClick={undo}>
@@ -684,6 +697,7 @@ export default function Game() {
           {versus}
           <div className={shared.btnRow}>
             <ShareButton text={share} title="Bytes" />
+            {card}
             {dare}
             {todayBtn}
             <button type="button" className={shared.btn} onClick={() => switchMode('free')}>

@@ -41,6 +41,15 @@ export const LEARN: LearnPage[] = [
     kind: 'interactive',
   },
   {
+    slug: 'handshake',
+    title: 'The handshake',
+    blurb:
+      'Every message between your browser and a server before the first byte of an HTTPS response, drawn with your own round trip.',
+    description:
+      'An interactive sequence diagram of DNS, TCP, TLS and the first request, in round trips, drawn with the round trip measured from your browser; switch between TLS 1.2, TLS 1.3, 0-RTT resumption and HTTP/3 over QUIC and watch the first byte move.',
+    kind: 'interactive',
+  },
+  {
     slug: 'glossary',
     title: 'Words we say on call',
     blurb: 'Every term from an incident channel, defined once, with the line nobody puts in the official docs.',

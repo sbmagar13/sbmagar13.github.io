@@ -9,7 +9,7 @@ import styles from './learn.module.css';
 
 const TITLE = 'Learn: a field guide to how the internet actually works';
 const DESCRIPTION =
-  'Four interactive explainers measured from your own browser: what happened when this page loaded, the latency ladder from a nanosecond to the Atlantic, what each nine of availability buys, and the words people say on call. Plus one true thing a day.';
+  'Five interactive explainers measured from your own browser: what happened when this page loaded, the latency ladder from a nanosecond to the Atlantic, what each nine of availability buys, the handshake before the first byte, and the words people say on call. Plus one true thing a day.';
 
 export const metadata: Metadata = {
   title: { absolute: 'Learn | Sagar Budhathoki' },

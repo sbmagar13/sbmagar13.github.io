@@ -10,6 +10,7 @@ import { dayIndex, dayLabelFor, mulberry32, parseChallenge, seedForDay } from '@
 import { useReducedMotion, useStored } from '@/components/Play/hooks';
 import Keys, { type KeyHint } from '@/components/Play/Keys';
 import ShareButton from '@/components/Play/ShareButton';
+import ShareImage from '@/components/Play/ShareImage';
 import { unlockDiscovery } from '@/lib/discoveries';
 import shared from '@/components/Play/play.module.css';
 import styles from './game.module.css';
@@ -22,6 +23,7 @@ import {
   type Question,
   type Result,
   type Streak,
+  blocks,
   challengeBanner,
   challengeText,
   challengeValid,
@@ -571,6 +573,13 @@ export default function Game() {
           </p>
           <div className={shared.btnRow}>
             <ShareButton text={shareCard(label, round.questions, endPicks, endTyped)} title="Status" />
+            <ShareImage
+              slug="status"
+              title="Status"
+              label={label}
+              grid={blocks(round.questions, endPicks)}
+              lines={[`${endScore} out of ${ROUNDS}${endTyped ? ' (typed)' : ''}`]}
+            />
             <ShareButton
               text={challengeText(puzzleDay, today, endScore, endTyped)}
               title="Status"

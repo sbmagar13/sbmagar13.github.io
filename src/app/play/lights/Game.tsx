@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { dayIndex, dayLabelFor, parseChallenge, seedForDay } from '@/components/Play/lib';
+import { blockFor, dayIndex, dayLabelFor, parseChallenge, seedForDay } from '@/components/Play/lib';
 import { useReducedMotion, useStored } from '@/components/Play/hooks';
 import ShareButton from '@/components/Play/ShareButton';
+import ShareImage from '@/components/Play/ShareImage';
 import Keys from '@/components/Play/Keys';
 import { unlockDiscovery } from '@/lib/discoveries';
 import shared from '@/components/Play/play.module.css';
@@ -509,12 +510,24 @@ export default function Game() {
           <>
             <ShareButton text={shareLine(label, result.presses, result.par, start, result.hints ?? 0)} title="Rack lights" />
             {inDaily && daily ? (
-              <ShareButton
-                text={challengeText(daily.day, result.presses, !foreign)}
-                title="Rack lights"
-                label="Copy challenge link"
-                onShare={() => unlockDiscovery('challenger')}
-              />
+              <>
+                <ShareImage
+                  slug="lights"
+                  title="Rack lights"
+                  label={label}
+                  grid={blockFor(result.presses > 0 ? result.par / result.presses : 0)}
+                  lines={[
+                    `${result.presses} ${result.presses === 1 ? 'press' : 'presses'}, par ${result.par}`,
+                    ...((result.hints ?? 0) > 0 ? [`${result.hints} ${result.hints === 1 ? 'hint' : 'hints'}`] : []),
+                  ]}
+                />
+                <ShareButton
+                  text={challengeText(daily.day, result.presses, !foreign)}
+                  title="Rack lights"
+                  label="Copy challenge link"
+                  onShare={() => unlockDiscovery('challenger')}
+                />
+              </>
             ) : null}
             <button
               type="button"

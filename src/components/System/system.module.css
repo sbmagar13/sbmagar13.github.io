@@ -647,6 +647,171 @@
   color: var(--ink-2);
 }
 
+/* write-up: the button under the log, and the panel it opens */
+
+.logCell {
+  min-width: 0;
+}
+
+.logFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 0.9rem;
+}
+
+.writeUp {
+  flex: none;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.writeUp:hover {
+  border-color: var(--ink);
+}
+
+.writeUp:active {
+  background: var(--signal-soft);
+  transform: translateY(1px);
+}
+
+.writeUp:disabled {
+  color: var(--ink-3);
+  border-color: var(--rule);
+  cursor: default;
+  transform: none;
+}
+
+.writeUpNote {
+  flex: 1 1 12rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.writeup {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--paper-2);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.writeupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.writeupKicker {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-variation-settings: 'wdth' 92;
+}
+
+.writeupName {
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.writeupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Matches the shared Copy button (Play/ShareButton), so the row reads as one. */
+.writeupBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.writeupBtn:hover {
+  border-color: var(--ink-3);
+}
+
+.writeupBtn:active {
+  transform: translateY(1px);
+  background: var(--signal-soft);
+}
+
+.writeupBody {
+  max-height: min(32rem, 70vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.1rem 1.25rem;
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.writeupBody h3,
+.writeupBody h4 {
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.writeupBody h3 {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+}
+
+.writeupBody h4 {
+  margin: 1.4rem 0 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.writeupBody pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.writeupBody pre + pre {
+  margin-top: 0.75rem;
+}
+
 /* ---- outage --------------------------------------------------------------- */
 
 .outage {

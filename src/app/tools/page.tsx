@@ -12,12 +12,15 @@ import Jwt from './Jwt';
 import Exit from './Exit';
 import Ports from './Ports';
 import Bytes from './Bytes';
+import Dig from './Dig';
+import Hash from './Hash';
+import Backoff from './Backoff';
 import { TOOLS as TOOL_META } from './tools';
 import styles from './tools.module.css';
 
-const TITLE = 'Tools: cron, chmod, CIDR, timestamps, base64, JWT, exit codes, ports, bytes';
+const TITLE = 'Tools: cron, chmod, CIDR, timestamps, base64, JWT, exit codes, ports, bytes, dig, hashes, backoff';
 const DESCRIPTION =
-  'Nine small utilities that run in your browser: a cron expression explainer with the next run times, a chmod calculator, an IPv4 CIDR calculator, a Unix timestamp converter, UTF-8 safe base64, a JWT decoder, an exit code and signal decoder, a port lookup, and a bytes converter that explains why 1 TB shows as 931 GB. Nothing you paste leaves the page.';
+  'Twelve small utilities that run in your browser: a cron expression explainer with the next run times, a chmod calculator, an IPv4 CIDR calculator, a Unix timestamp converter, UTF-8 safe base64, a JWT decoder, an exit code and signal decoder, a port lookup, a bytes converter that explains why 1 TB shows as 931 GB, a dig that asks two public resolvers over DNS over HTTPS, SHA hashes with UUID v4, UUID v7 and ULID generators, and an exponential backoff calculator with jitter. Nothing you paste leaves the page, apart from the hostname you give dig, which goes to the resolvers.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -63,6 +66,21 @@ const FAQ = faqPage([
       'IANA divides the 65,536 TCP and UDP ports into three ranges. Well-known or system ports are 0 to 1023 (SSH 22, DNS 53, HTTP 80, HTTPS 443); on Unix only root, or a process with the CAP_NET_BIND_SERVICE capability, can bind them. Registered or user ports are 1024 to 49151 (PostgreSQL 5432, Redis 6379, the Kubernetes API 6443) and anyone can bind them; IANA records assignments on request. Dynamic, private or ephemeral ports are 49152 to 65535 and are handed out by the kernel for the client end of connections, although Linux uses 32768 to 60999 for that by default.',
   },
   {
+    question: 'What does NXDOMAIN mean?',
+    answer:
+      'The name does not exist. NXDOMAIN is DNS response code 3 (RFC 1035), returned when the servers responsible for the zone hold no records of any type at that name. The usual causes are a typo, a record that was never created, or a domain that has lapsed. Negative answers are cached too (RFC 2308), for the time given on the zone SOA record, so a fix can take a while to show. SERVFAIL is different: the resolver failed to get an answer at all, and these days that is often a DNSSEC validation failure.',
+  },
+  {
+    question: 'What is the difference between UUID v4 and UUID v7?',
+    answer:
+      'Both are 128-bit identifiers in the same 8-4-4-4-12 hex format, defined in RFC 9562. A v4 is 122 random bits and nothing else, so two of them have no relation to each other. A v7 begins with 48 bits of Unix time in milliseconds and follows with 74 random bits, so ids made later sort after ids made earlier, which keeps a database index on them compact. A ULID is the same idea with 48 bits of time and 80 random bits, written as 26 characters of Crockford base32.',
+  },
+  {
+    question: 'Why add jitter to exponential backoff?',
+    answer:
+      'Because without it every client that failed at the same moment also retries at the same moment, so the retries arrive in waves and the second wave can be as heavy as the first; that is a thundering herd. Full jitter picks a random wait between zero and the exponential delay, which spreads the retries out. The AWS Architecture Blog post Exponential Backoff And Jitter (2015) simulated the options and found full jitter finished in about the same time as plain backoff with far fewer calls. Decorrelated jitter drops the exponent and computes min(cap, random(base, previous wait times 3)).',
+  },
+  {
     question: 'Why does a 1 TB drive show as 931 GB?',
     answer:
       'Because two different units share a name. The drive maker counts in decimal: 1 TB is 1,000,000,000,000 bytes. The operating system divides by 1,024 four times, which gives 931.32, and Windows labels the result GB even though the correct name for that unit is GiB (gibibyte). Nothing is missing. macOS has counted in decimal since Snow Leopard, so it shows 1 TB; Linux tools vary, with ls -h and df -h counting in binary and fdisk printing both.',
@@ -79,6 +97,9 @@ const COMPONENTS: Record<string, ComponentType> = {
   exit: Exit,
   ports: Ports,
   bytes: Bytes,
+  dig: Dig,
+  hash: Hash,
+  backoff: Backoff,
 };
 
 const TOOLS = TOOL_META.map((t) => ({ ...t, Component: COMPONENTS[t.id] }));
@@ -98,7 +119,7 @@ export default function ToolsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ) }} />
       <PageHeader
         title="Tools"
-        lede="Small utilities for the work, the ones I kept opening other people's websites for. Everything runs in your browser and nothing you paste leaves the page, which is more than those websites could say."
+        lede="Small utilities for the work, the ones I kept opening other people's websites for. Everything runs in your browser and nothing you paste leaves the page (dig is the one exception, and it says where the name goes), which is more than those websites could say."
       />
 
       <nav aria-label="On this page">

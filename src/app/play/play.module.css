@@ -387,3 +387,99 @@
     animation-delay: 0s;
   }
 }
+
+/* Your year: 52 weeks of dailies, one cell per day. The grid is spans in a
+   CSS grid, so it takes the theme tokens like everything else. */
+.year {
+  margin-top: 0.5rem;
+}
+
+.yearWrap {
+  display: flex;
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+/* Mon, Wed, Fri down the left, outside the scroll box so they stay put
+   while the weeks scroll on a phone. The top padding clears the month row. */
+.yearDays {
+  display: grid;
+  flex: none;
+  grid-template-rows: repeat(7, 11px);
+  row-gap: 3px;
+  padding: 18px 8px 0 0;
+  color: var(--ink-3);
+  font-size: 0.6875rem;
+  line-height: 11px;
+  font-variation-settings: 'wdth' 92;
+}
+
+.yearScroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+
+.yearMonths {
+  display: grid;
+  grid-template-columns: repeat(52, 11px);
+  column-gap: 3px;
+  height: 14px;
+  margin-bottom: 4px;
+  color: var(--ink-3);
+  font-size: 0.6875rem;
+  line-height: 14px;
+  font-variation-settings: 'wdth' 92;
+}
+
+.yearMonths span {
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+.yearGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-columns: 11px;
+  gap: 3px;
+  width: calc(52 * 11px + 51 * 3px);
+}
+
+.yearCell {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--paper-3);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  transition:
+    background-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.yearCell[data-level='1'] {
+  background: var(--signal-soft);
+  box-shadow: none;
+}
+
+.yearCell[data-level='2'] {
+  background: var(--signal-soft);
+  background: color-mix(in srgb, var(--signal) 45%, transparent);
+  box-shadow: none;
+}
+
+.yearCell[data-level='3'] {
+  background: var(--signal);
+  box-shadow: none;
+}
+
+.yearNote {
+  margin: 0.6rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}

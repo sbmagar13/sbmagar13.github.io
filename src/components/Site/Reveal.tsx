@@ -6,22 +6,13 @@ import { usePathname } from 'next/navigation';
 // Reveal on scroll for anything marked `data-reveal`. The stylesheet only
 // hides such elements once <html data-reveal-ready> is set, so without
 // JavaScript (and for crawlers) the page is simply complete. Whatever is
-// already in view when a page mounts is marked in at once, without motion;
-// the rest come in as they scroll into the viewport.
+// already in view when it appears is marked in at once, without motion;
+// the rest come in as they scroll into the viewport. Elements that mount
+// later (sections that wait for storage) are picked up as they arrive.
 export default function Reveal() {
   const pathname = usePathname();
   useEffect(() => {
     const root = document.documentElement;
-    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-    const vh = window.innerHeight;
-    for (const el of els) {
-      if (el.dataset.in) continue;
-      const r = el.getBoundingClientRect();
-      if (r.top < vh && r.bottom > 0) el.dataset.in = 'now';
-    }
-    root.dataset.revealReady = '';
-    const rest = els.filter((el) => !el.dataset.in);
-    if (rest.length === 0) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const en of entries) {
@@ -34,8 +25,37 @@ export default function Reveal() {
       // one scroll still counts as seen; only the bottom edge is a threshold.
       { rootMargin: '10000px 0px -8% 0px' },
     );
-    rest.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+
+    const take = (els: Iterable<HTMLElement>) => {
+      const vh = window.innerHeight;
+      for (const el of els) {
+        if (el.dataset.in !== undefined) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < vh && r.bottom > 0) el.dataset.in = 'now';
+        else io.observe(el);
+      }
+    };
+
+    take(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    root.dataset.revealReady = '';
+
+    const mo = new MutationObserver((records) => {
+      const found: HTMLElement[] = [];
+      for (const rec of records) {
+        rec.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return;
+          if (n.matches('[data-reveal]')) found.push(n);
+          n.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => found.push(el));
+        });
+      }
+      if (found.length) take(found);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
   }, [pathname]);
   return null;
 }

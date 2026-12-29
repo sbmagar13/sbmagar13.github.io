@@ -28,6 +28,8 @@ import {
   type Task,
 } from './sim';
 import { publishOutage, registerRestore } from './store';
+import { postmortem, postmortemFileName } from './postmortem';
+import Writeup from './Writeup';
 import styles from './system.module.css';
 
 const TICK_MS = 250;
@@ -433,6 +435,19 @@ export default function System() {
     return () => registerRestore(null);
   }, [doAct]);
 
+  // The write-up: a snapshot of the model's own postmortem, taken when the
+  // visitor asks for it. Pressing again rewrites it from the current log.
+  const [writeup, setWriteup] = useState<{ md: string; name: string } | null>(null);
+  const writeBtnRef = useRef<HTMLButtonElement>(null);
+  const writeUp = useCallback(() => {
+    const now = new Date();
+    setWriteup({ md: postmortem(simRef.current!, now), name: postmortemFileName(now) });
+  }, []);
+  const closeWriteup = useCallback(() => {
+    setWriteup(null);
+    writeBtnRef.current?.focus();
+  }, []);
+
   // Measure every node box after each render; only publish when changed.
   useLayoutEffect(() => {
     const board = boardRef.current;
@@ -765,14 +780,34 @@ export default function System() {
           </div>
         </div>
 
-        <ol className={styles.log} aria-live="polite" aria-label="Incident log">
-          {visible.map((l, i) => (
-            <li key={l.id} className={`${styles.line} ${styles[`tone_${l.tone}`]}`} style={{ opacity: i < 6 ? 1 : 1 - (i - 5) * 0.22 }}>
-              <span className={styles.stamp}>{mounted ? stamp(l.wall) : ''}</span>
-              <span className={styles.text}>{l.text}</span>
-            </li>
-          ))}
-        </ol>
+        <div className={styles.logCell}>
+          <ol className={styles.log} aria-live="polite" aria-label="Incident log">
+            {visible.map((l, i) => (
+              <li key={l.id} className={`${styles.line} ${styles[`tone_${l.tone}`]}`} style={{ opacity: i < 6 ? 1 : 1 - (i - 5) * 0.22 }}>
+                <span className={styles.stamp}>{mounted ? stamp(l.wall) : ''}</span>
+                <span className={styles.text}>{l.text}</span>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.logFoot}>
+            <button
+              type="button"
+              ref={writeBtnRef}
+              className={styles.writeUp}
+              onClick={writeUp}
+              disabled={s.log.length === 0}
+              aria-expanded={writeup !== null}
+              aria-controls="writeup"
+            >
+              Write it up
+            </button>
+            <span className={styles.writeUpNote}>
+              The platform writes the postmortem from its own log. Markdown, yours to keep.
+            </span>
+          </div>
+        </div>
+
+        {writeup ? <Writeup md={writeup.md} name={writeup.name} onClose={closeWriteup} /> : null}
       </div>
     </section>
   );

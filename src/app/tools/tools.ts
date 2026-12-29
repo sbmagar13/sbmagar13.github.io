@@ -74,6 +74,27 @@ export const TOOLS: ToolMeta[] = [
     lede: 'Type a size in either kind of unit and the other follows. kB, MB, GB, TB are powers of 1,000; KiB, MiB, GiB, TiB are powers of 1,024.',
     keys: 'kb mb gb tb kib mib gib tib 1024 1000 931 storage size convert',
   },
+  {
+    id: 'dig',
+    title: 'dig, in the browser',
+    blurb: 'A, AAAA, MX, TXT and the rest from two public resolvers at once, with the TTL, the status, and whether they agree.',
+    lede: 'Type a hostname and pick a record type; an IP address is reversed and looked up as PTR. Cloudflare and Google are asked in parallel over DNS over HTTPS. This is the one tool on the page that makes a network request, and it says where the name goes.',
+    keys: 'dns lookup resolver doh records ttl mx txt spf dmarc nxdomain nslookup host ptr reverse cname soa caa',
+  },
+  {
+    id: 'hash',
+    title: 'Hashes and ids',
+    blurb: 'SHA-1, SHA-256, SHA-384 and SHA-512 of your text as you type, and fresh UUID v4, UUID v7 and ULID identifiers with the time read back out of them.',
+    lede: 'The digests are of the text as UTF-8, computed by the browser\'s own crypto. The identifiers are random; the ones that carry a timestamp show it as a local date.',
+    keys: 'sha256 sha1 sha512 sha384 checksum digest uuid v4 v7 ulid guid id generator random',
+  },
+  {
+    id: 'backoff',
+    title: 'Backoff calculator',
+    blurb: 'Exponential backoff with full, equal or decorrelated jitter: every wait, the worst case, and one sampled run.',
+    lede: 'Base delay, multiplier, cap and retries give the schedule; the jitter mode spreads it. The sampled column comes from a seeded generator, so it holds still until you change the seed.',
+    keys: 'retry exponential jitter thundering herd backoff retries delay sleep cap',
+  },
 ];
 
 export function getTool(id: string): ToolMeta {

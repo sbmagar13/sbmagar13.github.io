@@ -15,6 +15,7 @@ import {
 } from '@/components/Play/lib';
 import { useReducedMotion, useWidth } from '@/components/Play/hooks';
 import ShareButton from '@/components/Play/ShareButton';
+import ShareImage from '@/components/Play/ShareImage';
 import Keys from '@/components/Play/Keys';
 import { unlockDiscovery } from '@/lib/discoveries';
 import shared from '@/components/Play/play.module.css';
@@ -29,6 +30,7 @@ import {
   commitAt,
   culpritLine,
   firstBadLine,
+  grid,
   hi,
   ideal,
   isDone,
@@ -576,12 +578,21 @@ export default function Game() {
         <div className={shared.btnRow}>
           <ShareButton text={shareLine(label, search, round.range)} title="Bisect" />
           {round.day !== null ? (
-            <ShareButton
-              text={challengeText}
-              title="Bisect"
-              label="Copy challenge link"
-              onShare={() => unlockDiscovery('challenger')}
-            />
+            <>
+              <ShareImage
+                slug="bisect"
+                title="Bisect"
+                label={label}
+                grid={grid(search)}
+                lines={[`${plural(tests, 'test')}, par ${par}`, `${round.range.n} commits`]}
+              />
+              <ShareButton
+                text={challengeText}
+                title="Bisect"
+                label="Copy challenge link"
+                onShare={() => unlockDiscovery('challenger')}
+              />
+            </>
           ) : null}
           <button type="button" className={shared.btnPrimary} onClick={anotherRange}>
             Another range

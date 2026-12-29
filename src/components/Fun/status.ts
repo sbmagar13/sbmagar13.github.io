@@ -34,6 +34,12 @@ export function kathmanduLine(date: Date): string {
   return t ? `It is ${t} in Kathmandu. ${kathmanduDoing(date)}` : kathmanduDoing(date);
 }
 
+// What the footer says when the tab has no network. The service worker keeps
+// the games, the tools and the field guide; the writing is whatever the
+// browser already fetched.
+export const OFFLINE_LINE =
+  'You are offline. The games, the tools and the field guide still work; the writing you have opened does too.';
+
 // How long this tab has been open: the only honest uptime a static site has.
 export function uptimeLine(ms: number): string {
   if (ms < 60_000) return 'You arrived less than a minute ago.';

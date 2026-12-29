@@ -54,12 +54,12 @@ const LAB = [
   {
     title: 'Learn',
     href: '/learn',
-    body: 'A field guide: what happened when this page loaded, measured in your browser; the latency ladder from a nanosecond to the Atlantic; what each nine of availability buys; and the words people say on call. One true thing a day, and a cheat sheet for the wall.',
+    body: 'A field guide: what happened when this page loaded, measured in your browser; the latency ladder from a nanosecond to the Atlantic; what each nine of availability buys; the handshake before the first byte, drawn with your own round trip; and the words people say on call. One true thing a day, and a cheat sheet for the wall.',
   },
   {
     title: 'Tools',
     href: '/tools',
-    body: 'Nine utilities: a cron explainer, chmod, CIDR, timestamps, base64, a JWT decoder, an exit code decoder, a port lookup and a bytes converter. Nothing you paste leaves your browser. Press Cmd K anywhere to find any of it.',
+    body: 'Twelve utilities: a cron explainer, chmod, CIDR, timestamps, base64, a JWT decoder, exit codes, a port lookup, a bytes converter, dig over DNS over HTTPS, hashes and ids, and a backoff calculator. Nothing you paste leaves your browser, except the name you ask dig about. Press Cmd K anywhere to find any of it.',
   },
   {
     title: 'Vim Dojo',

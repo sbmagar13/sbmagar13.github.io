@@ -11,6 +11,7 @@ import { unlockDiscovery } from '@/lib/discoveries';
 import { dayIndex, dayLabelFor, mulberry32, seedForDay } from '@/components/Play/lib';
 import { useReducedMotion, useStored } from '@/components/Play/hooks';
 import ShareButton from '@/components/Play/ShareButton';
+import ShareImage from '@/components/Play/ShareImage';
 import Keys from '@/components/Play/Keys';
 import shared from '@/components/Play/play.module.css';
 import styles from './game.module.css';
@@ -43,6 +44,7 @@ import {
   scalePercent,
   scoreRound,
   shareCard,
+  shareGrid,
   sliderToMs,
   totalQuip,
   verdict,
@@ -397,6 +399,13 @@ export default function Game() {
           </p>
           <div className={shared.btnRow}>
             <ShareButton text={share} title="Ping" />
+            <ShareImage
+              slug="ping"
+              title="Ping"
+              label={dayLabelFor(puzzleDay)}
+              grid={shareGrid(result)}
+              lines={[`${result.total} out of ${result.max}`]}
+            />
             <ShareButton
               text={link}
               title="Ping"

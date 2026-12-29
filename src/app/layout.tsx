@@ -8,6 +8,8 @@ import { ViewTransitions } from "@/components/Site/transitions";
 import Spotlight from "@/components/Site/Spotlight";
 import Reveal from "@/components/Site/Reveal";
 import Cursor from "@/components/Site/Cursor";
+import Anchor from "@/components/Site/Anchor";
+import Offline from "@/components/Site/Offline";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -181,6 +183,8 @@ export default function RootLayout({
           <Spotlight />
           <Reveal />
           <Cursor />
+          <Anchor />
+          <Offline />
         </ViewTransitions>
         <div className="grain" aria-hidden="true" />
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).

@@ -112,6 +112,13 @@ main [id] {
   scroll-margin-top: 1.5rem;
 }
 
+/* From tablet width the nav is sticky, so anchors stop under it, not behind it. */
+@media (min-width: 600px) {
+  main [id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

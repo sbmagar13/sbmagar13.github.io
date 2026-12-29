@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import shared from '@/components/Play/play.module.css';
 import ShareButton from '@/components/Play/ShareButton';
+import ShareImage from '@/components/Play/ShareImage';
 import Keys from '@/components/Play/Keys';
 import { useRaf, useReducedMotion } from '@/components/Play/hooks';
-import { dayIndex, dayLabelFor, fmtMs, parseChallenge, readStore, seedForDay, writeStore } from '@/components/Play/lib';
+import { BLOCKS, dayIndex, dayLabelFor, fmtMs, parseChallenge, readStore, seedForDay, writeStore } from '@/components/Play/lib';
 import { unlockDiscovery } from '@/lib/discoveries';
 import {
   PRESETS,
@@ -862,6 +863,13 @@ export default function Game() {
               {result ? (
                 <>
                   <ShareButton text={shareSchedule(dayText, result.ms, result.toggles)} title="Cron" />
+                  <ShareImage
+                    slug="cron"
+                    title="Cron"
+                    label={dayText}
+                    grid={BLOCKS.full.repeat(3)}
+                    lines={[`Three schedules matched in ${fmtMs(result.ms)}`, `${result.toggles} ${togglesWord(result.toggles)}`]}
+                  />
                   {daily ? (
                     <ShareButton
                       text={challengeText(daily.day, challengeSeconds(result.ms), !foreign)}

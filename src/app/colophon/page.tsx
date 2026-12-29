@@ -212,8 +212,11 @@ export default function ColophonPage() {
         </p>
         <p>
           <A href="/tools">/tools</A> holds the utilities I keep reaching for: a cron explainer,
-          chmod, CIDR, timestamps, base64 and a JWT decoder. All of them run on the page; nothing
-          you paste is sent anywhere.
+          chmod, CIDR, timestamps, base64, a JWT decoder, exit codes, ports, a bytes converter,
+          hashes and ids, a backoff calculator, and dig. All of them run on the page; nothing you
+          paste is sent anywhere, with one exception that says so: dig sends the name you type to
+          Cloudflare&rsquo;s and Google&rsquo;s resolvers over DNS over HTTPS, because there is no
+          other way to ask.
         </p>
         <p>
           There are stamps to collect across the site, twenty-eight at the last count, listed at the
@@ -226,7 +229,7 @@ export default function ColophonPage() {
 
       <Section id="learn" title="Learn">
         <p>
-          <A href="/learn">/learn</A> is a field guide in four pages. The first one is timed from
+          <A href="/learn">/learn</A> is a field guide in five pages. The first one is timed from
           your own browser: the Navigation Timing numbers it recorded while loading the page,
           drawn as a waterfall, with the handshake arithmetic explained next to the real values.
           The latency ladder draws the round trips this site measured from you onto the same
@@ -282,6 +285,81 @@ export default function ColophonPage() {
           (the round trips, the terminal&apos;s session uptime counting from your page load, the
           only honest uptime a static site has) or part of a model that says so.
         </p>
+      </Section>
+
+      <Section id="changelog" title="Changelog">
+        <p>
+          What changed and when, from the commit log, newest first. The small fixes between these
+          rounds are in the history.
+        </p>
+        <ul className={styles.rows}>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-29">29 Dec 2026</time>
+            </span>
+            <div>
+              Offline support: the games, the tools and the field guide keep working without a
+              network. dig in the browser, hashes and ids, and a backoff calculator join the tools.
+              The handshake joins the field guide. Daily results can be shared as an image, the
+              play hub shows your year, and the home page writes the postmortem for whatever you
+              broke.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-29">29 Dec 2026</time>
+            </span>
+            <div>
+              Page transitions on the View Transitions API, with titles and glyphs that travel
+              between pages, a theme that spreads from the toggle, a cursor ring, paper grain, a
+              sticky nav, surfaces in three tiers, and one short feedback animation per event in
+              every game. Safari, iPhone and Firefox profiles added to the test suite.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-29">29 Dec 2026</time>
+            </span>
+            <div>
+              Every game teaches as it plays: commands explain themselves, alerts get a debrief,
+              the bisect log reads as a git session, the drum machine decodes its cron lines.
+              Seven dailies, keys legends, challenge links, your numbers on the hub. Blog covers
+              as WebP, contrast and heading fixes, the home page at 93 on a phone.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-29">29 Dec 2026</time>
+            </span>
+            <div>
+              The redesign: Go on, break it. A working model of the platform on the home page,
+              nine games under Play, the field guide under Learn, nine tools, a command palette,
+              a map of every room and a printable cheat sheet. Paper and ink, day and night.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-07-27">27 Jul 2026</time>
+            </span>
+            <div>Vim everywhere: a writing section about it, the Vim Dojo trainer, and vim keys on every page.</div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-07-09">9 Jul 2026</time>
+            </span>
+            <div>Side projects on the work page.</div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-06-12">June 2026</time>
+            </span>
+            <div>
+              The terminal learned to answer questions about the site, the resume was reconciled
+              with the real one, the phone got a native command bar, and the 3D scene became the
+              front door for a while.
+            </div>
+          </li>
+        </ul>
       </Section>
 
       <Section id="source" title="Source">

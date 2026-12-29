@@ -256,6 +256,36 @@ test.describe('play', () => {
     await expect(page.locator('.grain')).toHaveCount(1);
   });
 
+  test('/play/ shows your year once a daily has been played, and a stored daily offers an image', async ({ page }) => {
+    await page.goto('/play/');
+    await page.evaluate(() => {
+      const d = new Date();
+      const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+      localStorage.setItem(`play:status:${day}`, JSON.stringify({ score: 7, picks: [404, 200, 301, 418, 500, 503, 429, 451] }));
+      localStorage.setItem(`play:lights:${day - 1}`, JSON.stringify({ presses: 8, ms: 40000, par: 8 }));
+    });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Your year' })).toBeVisible();
+    await expect(page.getByText(/2 days played/)).toBeVisible();
+    await page.goto('/play/status/');
+    await expect(page.getByRole('button', { name: 'Share as image' })).toBeVisible();
+  });
+
+  test('/ writes a postmortem for what you broke', async ({ page }) => {
+    await page.goto('/');
+    // The model may already have logged a line on load, so only the
+    // enabled state after an action is asserted.
+    const write = page.getByRole('button', { name: 'Write it up' });
+    await page.getByRole('button', { name: /Kill a task/i }).first().click();
+    await expect(write).toBeEnabled();
+    await write.click();
+    // One kill is not an incident, so this is the short "nothing broke"
+    // write-up; it still carries the timeline and the downloads.
+    await expect(page.getByRole('heading', { name: /Timeline/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download .md' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy markdown' })).toBeVisible();
+  });
+
   test('/tools/ explains a cron expression', async ({ page }) => {
     await page.goto('/tools/');
     await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();
@@ -264,15 +294,24 @@ test.describe('play', () => {
 });
 
 test.describe('learn', () => {
+  test('/tools/ hashes text in the browser and lists the new tools', async ({ page }) => {
+    await page.goto('/tools/');
+    for (const name of ['dig, in the browser', 'Hashes and ids', 'Backoff calculator']) {
+      await expect(page.getByRole('heading', { name })).toBeVisible();
+    }
+    await page.locator('#hash-input').fill('abc');
+    await expect(page.getByText(/ba7816bf8f01cfea/).first()).toBeVisible();
+  });
+
   test('/learn/ lists every page', async ({ page }) => {
     await page.goto('/learn/');
     await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
-    for (const name of ['This page, timed', 'The latency ladder', 'The nines', 'Words we say on call']) {
+    for (const name of ['This page, timed', 'The latency ladder', 'The nines', 'The handshake', 'Words we say on call']) {
       await expect(page.getByRole('link', { name: new RegExp(name) }).first()).toBeVisible();
     }
   });
 
-  for (const slug of ['request', 'latency', 'nines', 'glossary']) {
+  for (const slug of ['request', 'latency', 'nines', 'handshake', 'glossary']) {
     test(`/learn/${slug}/ renders without errors`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -336,4 +375,29 @@ test('unknown URLs get the 404 page', async ({ page }) => {
   expect(response).not.toBeNull();
   expect(response!.status()).toBe(404);
   await expect(page.getByText('No such file or directory')).toBeVisible();
+});
+
+test.describe('offline', () => {
+  // Registration itself is not tested: the worker registers on its own
+  // against the export (localhost counts as secure) and every Playwright
+  // context starts clean. The file and the fallback page are what the
+  // deploy has to carry. `serve` and GitHub Pages label .js as
+  // application/javascript; the dev route says text/javascript.
+  test('/sw.js is the worker, stamped for this build, with the shell in it', async ({ request }) => {
+    const res = await request.get('/sw.js');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toMatch(/javascript/);
+    const body = await res.text();
+    expect(body).toMatch(/VERSION = "sb-\d+"/);
+    expect(body).toContain('/play/ping/');
+    expect(body).toContain('/offline/');
+  });
+
+  test('/offline/ says what still works and links to Play', async ({ page }) => {
+    await page.goto('/offline/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Offline' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Play', exact: true })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Rack lights' })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
 });

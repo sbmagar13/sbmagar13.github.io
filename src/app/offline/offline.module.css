@@ -1,0 +1,67 @@
+/* The offline page: what the worker kept, as a short two column list.
+   Left, the room; right, what is in it. One column on narrow screens. */
+
+.kept {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.875rem 1.5rem;
+  margin: 0;
+  max-width: 64ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.group {
+  display: contents;
+}
+
+.room {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  font-variation-settings: 'wdth' 104;
+}
+
+.inside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  transition: text-decoration-color 0.18s ease;
+}
+
+.link:hover,
+.link:focus-visible {
+  text-decoration-color: var(--signal);
+}
+
+.room .link {
+  color: var(--ink);
+}
+
+.note {
+  margin: 2.5rem 0 0;
+  max-width: 56ch;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .kept {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .group + .group .room {
+    margin-top: 1rem;
+  }
+}

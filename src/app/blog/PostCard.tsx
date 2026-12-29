@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import type { ComponentProps } from 'react';
 import type { BlogPost } from '@/utils/blog';
 
@@ -48,7 +48,7 @@ export default function PostRow({
       <div className="min-w-0">
         <h3 className="text-[1.125rem] font-semibold leading-snug tracking-tight">
           <Link href={`/blog/${post.slug}/`} className={linkClass}>
-            {post.title}
+            <span style={{ viewTransitionName: `post-${post.slug}` }}>{post.title}</span>
           </Link>
         </h3>
         {compact ? null : (

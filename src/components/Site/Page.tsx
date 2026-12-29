@@ -33,19 +33,25 @@ export function PageHeader({
   kicker,
   title,
   lede,
+  aside,
   children,
 }: {
   kicker?: ReactNode;
   title: ReactNode;
   lede?: ReactNode;
+  // Something to the right of the title block on wide screens (a game's glyph).
+  aside?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <header className={styles.pageHeader}>
-      {kicker ? <p className={styles.kicker}>{kicker}</p> : null}
-      <h1 className={styles.pageTitle}>{title}</h1>
-      {lede ? <p className={styles.pageLede}>{lede}</p> : null}
-      {children}
+    <header className={aside ? `${styles.pageHeader} ${styles.pageHeaderAside}` : styles.pageHeader}>
+      <div className={styles.pageHeaderText}>
+        {kicker ? <p className={styles.kicker}>{kicker}</p> : null}
+        <h1 className={styles.pageTitle}>{title}</h1>
+        {lede ? <p className={styles.pageLede}>{lede}</p> : null}
+        {children}
+      </div>
+      {aside ? <div className={styles.pageHeaderSide}>{aside}</div> : null}
     </header>
   );
 }
@@ -53,7 +59,7 @@ export function PageHeader({
 // Section heading used by content pages. Same voice as the home page.
 export function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <h2 id={id} className={styles.sectionTitle}>
+    <h2 id={id} className={styles.sectionTitle} data-reveal="">
       {children}
     </h2>
   );

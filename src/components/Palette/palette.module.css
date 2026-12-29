@@ -9,9 +9,34 @@
   justify-content: center;
   align-items: flex-start;
   padding: 8px 8px 0;
+  background: var(--scrim);
   background: color-mix(in srgb, var(--paper) 78%, transparent);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
+  animation: fadeIn 0.15s ease both;
+}
+
+/* Closing: Palette.tsx sets data-closing, waits 120 ms, then unmounts. */
+.scrim[data-closing] {
+  animation: fadeOut 0.12s ease both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @media (min-width: 640px) {
@@ -23,6 +48,7 @@
 .panel {
   width: 100%;
   max-width: 40rem;
+  max-height: min(78vh, 34rem);
   max-height: min(78dvh, 34rem);
   display: flex;
   flex-direction: column;
@@ -31,7 +57,11 @@
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-archivo), system-ui, sans-serif;
-  animation: rise 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: rise 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.panel[data-closing] {
+  animation: fadeOut 0.12s ease both;
 }
 
 @keyframes rise {
@@ -90,11 +120,24 @@
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.12s ease,
+    transform 0.12s ease;
 }
 
-.esc:hover {
+.esc:hover,
+.esc:active {
   color: var(--ink);
   border-color: var(--ink-3);
+}
+
+.esc:active {
+  background: var(--signal-soft);
+  transform: translateY(1px);
 }
 
 .list {
@@ -220,11 +263,22 @@
   font-size: 0.875rem;
   cursor: pointer;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.24s ease,
+    background-color 0.24s ease,
+    transform 0.12s ease;
 }
 
-.navButton:hover {
+.navButton:hover,
+.navButton:active {
   color: var(--ink);
   background: var(--signal-soft);
+}
+
+.navButton:active {
+  transform: translateY(1px);
 }
 
 .navLabel,
@@ -237,7 +291,10 @@
     display: inline;
   }
   .navKbd {
-    display: inline;
+    display: inline-block;
+    min-width: 2.6rem;
+    box-sizing: border-box;
+    text-align: center;
     padding: 0 0.3rem;
     border: 1px solid var(--rule);
     border-radius: 3px;
@@ -245,12 +302,9 @@
     font-family: var(--font-plex-mono), ui-monospace, monospace;
     font-size: 0.6875rem;
     line-height: 1.5;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panel {
-    animation: none;
+    transition:
+      border-color 0.24s ease,
+      color 0.24s ease;
   }
 }
 

@@ -78,6 +78,14 @@ function fresh(questions: Question[]): Round {
   return { questions, idx: 0, picks: [], phase: 'ask', answerMode: null };
 }
 
+// Two names for one animation, so a repeat of the same event runs it again.
+function alt(n: number): 'a' | 'b' {
+  return n % 2 ? 'a' : 'b';
+}
+
+// How long the old prompt stays while the new one rises in, in ms.
+const PROMPT_OUT_MS = 120;
+
 export default function Game() {
   const reduced = useReducedMotion();
   // Today's questions depend on the visitor's calendar (and on a challenge
@@ -236,6 +244,28 @@ export default function Game() {
   const right = q !== null && lastPick !== null && lastPick === q.answer;
   const contrast = q && phase === 'reveal' && lastPick !== null && !right ? classContrast(lastPick, q.answer) : null;
 
+  // The prompt crosses over on Next: the old line fades out where it was
+  // while the new one rises in. The ghost is the old line, kept for a beat.
+  const promptKey = q ? `${mode}:${idx}` : 'none';
+  const [ghost, setGhost] = useState<{ key: string; text: string } | null>(null);
+  const lastPrompt = useRef<{ key: string; text: string } | null>(null);
+  useEffect(() => {
+    const prev = lastPrompt.current;
+    lastPrompt.current = q ? { key: promptKey, text: q.prompt } : null;
+    if (!q || !prev || prev.key === promptKey || reduced) return;
+    setGhost(prev);
+    const id = window.setTimeout(() => setGhost(null), PROMPT_OUT_MS + 20);
+    return () => window.clearTimeout(id);
+  }, [promptKey, q, reduced]);
+
+  // The running count flashes when it goes up.
+  const [rightFlash, setRightFlash] = useState(0);
+  const prevRight = useRef(rightSoFar);
+  useEffect(() => {
+    if (rightSoFar > prevRight.current) setRightFlash((k) => k + 1);
+    prevRight.current = rightSoFar;
+  }, [rightSoFar]);
+
   const endPicks = finishedBefore && stored ? stored.picks : (round?.picks ?? []);
   const endScore = finishedBefore && stored ? stored.score : round ? score(round.questions, round.picks) : 0;
   const endTyped = finishedBefore && stored ? stored.mode === 'typed' : round?.answerMode === 'typed';
@@ -376,7 +406,12 @@ export default function Game() {
             </li>
             <li>
               <span className={shared.barLabel}>Right so far</span>
-              <span className={shared.barValue}>{ready ? rightSoFar : ''}</span>
+              <span
+                className={`${shared.barValue} ${styles.count}`}
+                data-flash={rightFlash > 0 && !reduced ? alt(rightFlash) : undefined}
+              >
+                {ready ? rightSoFar : ''}
+              </span>
             </li>
           </ul>
           <div className={styles.modes} role="group" aria-label="How to answer">
@@ -405,7 +440,14 @@ export default function Game() {
       {!showEnd ? (
         <div className={styles.card}>
           <p ref={promptRef} tabIndex={-1} className={styles.prompt}>
-            {q ? q.prompt : ' '}
+            {ghost ? (
+              <span key={`out:${ghost.key}`} className={styles.promptOut} aria-hidden>
+                {ghost.text}
+              </span>
+            ) : null}
+            <span key={promptKey} className={touched.current && !reduced ? styles.promptIn : undefined}>
+              {q ? q.prompt : ' '}
+            </span>
           </p>
           {answerMode === 'typed' ? (
             <form className={styles.typed} onSubmit={onSubmit}>

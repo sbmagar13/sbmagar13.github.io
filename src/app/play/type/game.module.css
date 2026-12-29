@@ -134,6 +134,12 @@
   min-height: 1.2em;
 }
 
+/* The line and, for a beat after Enter, the one it replaced. The wrapper
+   is the reference for the ghost; the live line keeps the height. */
+.lineWrap {
+  position: relative;
+}
+
 .line {
   margin: 0;
   min-height: 3.3em;
@@ -143,6 +149,43 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--ink);
+}
+
+.lineIn {
+  animation: lineIn 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes lineIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The finished line: out of the flow, up four pixels and gone. */
+.lineOut {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 0;
+  pointer-events: none;
+  animation: lineOut 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes lineOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 @media (max-width: 420px) {
@@ -156,13 +199,32 @@
   border-radius: 2px;
 }
 
+/* A correct character inks in. The transition sits on the correct state
+   only, so a backspace and a mistake both snap. */
 .ok {
   color: var(--ink);
+  transition: color 0.09s ease-out;
 }
 
+/* A wrong character: marked, and pressed once. An inline box cannot be
+   scaled, so the mark becomes an inline block sized to the glyph box. */
 .bad {
+  display: inline-block;
+  line-height: 1.3;
+  vertical-align: baseline;
   color: var(--signal);
   background: var(--signal-soft);
+  animation: press 0.12s ease-out both;
+}
+
+@keyframes press {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.92);
+  }
 }
 
 .caret {
@@ -213,7 +275,21 @@
   flex-wrap: wrap;
   gap: 0.1rem 0.75rem;
   margin: 0;
-  animation: rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* A line done: the live speed flashes once. */
+.wpmFlash {
+  animation: wpmFlash 0.2s ease-out both;
+}
+
+@keyframes wpmFlash {
+  from {
+    color: var(--ink);
+  }
+  to {
+    color: var(--signal);
+  }
 }
 
 .teachCmd {
@@ -288,6 +364,24 @@
 .pick:focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 2px;
+}
+
+/* The one picked inks in, then the board takes over. */
+.pickChosen {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  transition:
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
+.pickChosen .pickKey,
+.pickChosen .pickSit,
+.pickChosen .pickMeta {
+  color: var(--paper);
+  transition: color 0.15s ease-out;
 }
 
 /* The key number, only where there is a keyboard to press. */
@@ -477,13 +571,32 @@
 /* ---- motion ------------------------------------------------------------ */
 
 .still .caret,
-.still .teachIn {
+.still .teachIn,
+.still .lineIn,
+.still .bad,
+.still .wpmFlash {
   animation: none;
+}
+
+.still .ok,
+.still .pickChosen,
+.still .pickChosen .pickKey,
+.still .pickChosen .pickSit,
+.still .pickChosen .pickMeta {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .caret,
-  .teachIn {
+  .teachIn,
+  .lineIn,
+  .bad,
+  .wpmFlash {
     animation: none;
+  }
+
+  .ok,
+  .pickChosen {
+    transition: none;
   }
 }

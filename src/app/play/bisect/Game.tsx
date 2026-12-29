@@ -108,6 +108,8 @@ export default function Game() {
   const [running, setRunning] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [justFound, setJustFound] = useState(false);
+  // Bumped when a test came back as a skip: the marker shakes, since nothing moved.
+  const [shake, setShake] = useState(0);
   const [stored, setStored] = useState<Stored | null>(null);
   const [announce, setAnnounce] = useState('');
   const [demo, setDemo] = useState<Demo | null>(null);
@@ -164,6 +166,7 @@ export default function Game() {
     window.clearTimeout(timer.current);
     setRunning(null);
     setJustFound(false);
+    setShake(0);
     setPick(null);
     setDemo(null);
     setRound(next);
@@ -249,6 +252,7 @@ export default function Game() {
         }
       } else {
         setPick(clampPick(next, c));
+        if (t.verdict === 'skip') setShake((k) => k + 1);
         setAnnounce(
           `${logLine(t)}. ${plural(left(next), 'commit')} left, between ${next.good} and ${next.bad}.`,
         );
@@ -387,7 +391,14 @@ export default function Game() {
         </svg>
       ) : null}
 
-      <div className={[styles.trackWrap, dragging ? styles.dragging : '', justFound ? styles.found : ''].join(' ')}>
+      <div
+        className={[
+          styles.trackWrap,
+          dragging ? styles.dragging : '',
+          justFound ? styles.found : '',
+          demo ? styles.replaying : '',
+        ].join(' ')}
+      >
         <div
           ref={trackRef}
           className={[shared.board, styles.track].join(' ')}
@@ -441,7 +452,17 @@ export default function Game() {
               className={[styles.marker, dragging ? '' : styles.markerGlide].join(' ')}
               style={{ transform: `translateX(${xCentre(shown, n, width)}px)` }}
             >
-              <i className={styles.knob} />
+              {/* The body shakes on a skip (keyed so a second skip shakes again);
+                  the knob presses while the test runs. */}
+              <div
+                key={shake}
+                className={[styles.markerBody, shake > 0 ? styles.markerShake : ''].join(' ')}
+                onAnimationEnd={(e) => {
+                  if (e.target === e.currentTarget) setShake(0);
+                }}
+              >
+                <i className={[styles.knob, busy ? styles.knobPress : ''].join(' ')} />
+              </div>
             </div>
           ) : null}
         </div>

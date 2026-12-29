@@ -211,18 +211,29 @@
   outline-offset: -2px;
 }
 
-/* The LED: a hairline circle when dark, filled with the signal when lit. */
+/* The LED: a hairline circle when dark, with the light itself a signal
+   disc over it that fades in and out. --d is the cell's share of the
+   wave: the pressed cell changes at once, the cells it flipped follow
+   after it, and on the solving press the delays fan out across the rack. */
 .led {
+  position: relative;
   display: block;
   width: 44%;
   height: 44%;
   border: 1px solid var(--rule);
   border-radius: 50%;
   background: transparent;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.08s ease;
+  transition: border-color 0.15s ease var(--d, 0ms);
+}
+
+.led::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: var(--signal);
+  opacity: 0;
+  transition: opacity 0.15s ease var(--d, 0ms);
 }
 
 /* A soft ring around a lit LED, half strength. */
@@ -233,7 +244,7 @@
   border-radius: 50%;
   background: var(--signal-soft);
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease var(--d, 0ms);
 }
 
 /* The hint ring, and the rings of a shortest solution after a solve. */
@@ -249,7 +260,10 @@
 
 .cell[data-lit] .led {
   border-color: var(--signal);
-  background: var(--signal);
+}
+
+.cell[data-lit] .led::after {
+  opacity: 1;
 }
 
 .cell[data-lit] .ring {
@@ -273,21 +287,86 @@
   }
 }
 
-.cell:not(:disabled):active .led {
-  transform: scale(0.88);
+/* The press: the whole cell dips and comes back. Two names for the same
+   keyframes, so pressing the same cell twice runs it twice. */
+.cell[data-press='a'] {
+  animation: pressA 0.14s ease-out both;
 }
 
-/* Solved: the last lights fade out together, slowly. */
+.cell[data-press='b'] {
+  animation: pressB 0.14s ease-out both;
+}
+
+@keyframes pressA {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pressB {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Solved: the last lights go out one after another, each on its own
+   delay, a little slower than a flip. */
 .settled .led,
+.settled .led::after,
 .settled .ring {
-  transition-duration: 0.6s;
+  transition-duration: 0.25s;
   transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* The result card waits for the last light. */
+.late {
+  animation-delay: 0.3s;
+  animation-fill-mode: both;
+}
+
 .still .led,
+.still .led::after,
 .still .ring,
 .still .mark {
   transition: none;
+}
+
+.still .cell {
+  animation: none;
+}
+
+/* A rung a par solve has just opened: the ink comes in, once. */
+.rung[data-new] {
+  animation: inkIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes inkIn {
+  from {
+    opacity: 0.55;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .late {
+    animation-delay: 0s;
+  }
 }
 
 /* How people solve it. A hairline above, the summary in ink. */

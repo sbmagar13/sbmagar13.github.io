@@ -1,0 +1,20 @@
+{
+  "name": "Sagar Budhathoki",
+  "short_name": "sagar.sh",
+  "description": "A working model of a three region platform, nine small games with an on-call flavour, a field guide and a set of tools. Go on, break it.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#121a21",
+  "theme_color": "#121a21",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/favicon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Play", "url": "/play/", "description": "Nine small games, seven of them daily" },
+    { "name": "Tools", "url": "/tools/", "description": "Cron, chmod, CIDR, timestamps, ports, exit codes" },
+    { "name": "Learn", "url": "/learn/", "description": "A field guide and one true thing a day" }
+  ]
+}

@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useNavigate } from '@/components/Site/transitions';
 import { unlockDiscovery } from '@/lib/discoveries';
 import { clearOverride, getTheme, hasOverride, setTheme } from '@/components/Site/theme';
 import { GROUP_LABEL, type Item } from './index';
@@ -65,12 +66,20 @@ function pick<T>(list: T[]): T | undefined {
 
 const SUGGESTED = ['home', 'map', 'cheatsheet', 'stamps', 'play', 'learn'];
 
+// The panel fades for this long before it unmounts (palette.module.css).
+const CLOSE_MS = 120;
+
 export default function Palette() {
   const pathname = usePathname() ?? '/';
   const router = useRouter();
+  const navigate = useNavigate();
+  // Page transitions where the browser has them; a plain push otherwise.
+  const visit = useCallback((href: string) => (navigate ? navigate(href) : router.push(href)), [navigate, router]);
   const quiet = pathname.startsWith('/3d') || pathname.startsWith('/terminal');
 
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Item[] | null>(cache);
   const [failed, setFailed] = useState(false);
@@ -81,7 +90,11 @@ export default function Palette() {
   const listRef = useRef<HTMLUListElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
 
-  const close = useCallback(() => {
+  // Closing is two steps: mark the box as leaving so it can fade, then take
+  // it down and hand focus back to wherever it came from.
+  const finishClose = useCallback(() => {
+    closeTimer.current = null;
+    setClosing(false);
     setOpen(false);
     setQuery('');
     setStatus('');
@@ -90,8 +103,21 @@ export default function Palette() {
     if (el && document.contains(el)) el.focus();
   }, []);
 
+  const close = useCallback(() => {
+    if (closeTimer.current !== null) return;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(finishClose, CLOSE_MS);
+  }, [finishClose]);
+
   const show = useCallback(() => {
-    returnTo.current = document.activeElement as HTMLElement | null;
+    if (closeTimer.current !== null) {
+      // Asked back mid-fade: stay.
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+      setClosing(false);
+    } else {
+      returnTo.current = document.activeElement as HTMLElement | null;
+    }
     setRecent(readRecent());
     setOpen(true);
     unlockDiscovery('palette');
@@ -101,6 +127,13 @@ export default function Palette() {
         .catch(() => setFailed(true));
     }
   }, []);
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
 
   // Cmd K / Ctrl K toggles; the nav button asks through a window event.
   useEffect(() => {
@@ -133,7 +166,13 @@ export default function Palette() {
   }, [open]);
 
   useEffect(() => {
-    if (open) setOpen(false);
+    if (!open) return;
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+    setClosing(false);
+    setOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
@@ -161,7 +200,7 @@ export default function Palette() {
         keys: 'random play surprise bored',
         run: () => {
           const g = pick(items.filter((i) => i.group === 'play'));
-          if (g) router.push(g.href);
+          if (g) visit(g.href);
         },
       },
       {
@@ -203,7 +242,7 @@ export default function Palette() {
     return list;
     // getTheme() is read when the palette opens; the theme rarely changes underneath it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, open, router]);
+  }, [items, open, router, visit]);
 
   const preparedActions = useMemo(() => prepare(actions), [actions]);
 
@@ -267,9 +306,9 @@ export default function Palette() {
         window.location.hash = hash;
         return;
       }
-      router.push(item.href);
+      visit(item.href);
     },
-    [actions, close, pathname, router],
+    [actions, close, pathname, visit],
   );
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -300,12 +339,14 @@ export default function Palette() {
   return (
     <div
       className={styles.scrim}
+      data-closing={closing ? '' : undefined}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
       <div
         className={styles.panel}
+        data-closing={closing ? '' : undefined}
         role="dialog"
         aria-modal="true"
         aria-label="Search this site"

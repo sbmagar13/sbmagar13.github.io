@@ -4,6 +4,9 @@ import VimSurf from "@/components/VimSurf/VimSurf";
 import Fun from "@/components/Fun/Fun";
 import Palette from "@/components/Palette/Palette";
 import SunTheme from "@/components/Site/SunTheme";
+import { ViewTransitions } from "@/components/Site/transitions";
+import Spotlight from "@/components/Site/Spotlight";
+import Reveal from "@/components/Site/Reveal";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -125,6 +128,7 @@ export const metadata: Metadata = {
     images: ["/og-card.png"],
   },
   robots: { index: true, follow: true },
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: [
       { url: "/favicon_logo.ico", sizes: "32x32" },
@@ -140,6 +144,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+  // Let the page run under the notch; the chrome pads itself with the
+  // safe-area insets.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ECEEEA" },
     { media: "(prefers-color-scheme: dark)", color: "#121A21" },
@@ -164,11 +171,15 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
         />
-        {children}
-        <SunTheme />
-        <VimSurf />
-        <Fun />
-        <Palette />
+        <ViewTransitions>
+          {children}
+          <SunTheme />
+          <VimSurf />
+          <Fun />
+          <Palette />
+          <Spotlight />
+          <Reveal />
+        </ViewTransitions>
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).
             Register the code 'sbmagar13' at goatcounter.com to activate;
             until then the beacon 404s harmlessly. */}

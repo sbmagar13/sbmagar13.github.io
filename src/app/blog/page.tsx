@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { coverSources } from '@/lib/covers';
 import { getAllBlogPosts, getAllTags } from '@/lib/blog';
 import { IDENTITY } from '@/data/career';
@@ -107,7 +107,7 @@ export default function BlogIndexPage() {
             </p>
             <h2 className="mt-2 max-w-[22ch] text-[1.5rem] font-semibold leading-tight tracking-tight sm:text-[1.75rem]">
               <Link href={`/blog/${featured.slug}/`} className={linkClass}>
-                {featured.title}
+                <span style={{ viewTransitionName: `post-${featured.slug}` }}>{featured.title}</span>
               </Link>
             </h2>
             <p className="mt-3 max-w-[48ch] text-[1rem] leading-relaxed text-ink-2">

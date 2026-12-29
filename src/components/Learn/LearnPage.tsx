@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { PageShell, PageHeader } from '@/components/Site/Page';
 import { LEARN, getLearnPage } from '@/app/learn/pages';
 import { SITE_URL, PERSON_ID, breadcrumb } from '@/lib/seo';
@@ -62,7 +62,7 @@ export default function LearnPage({
             <span>{p.kind}</span>
           </span>
         }
-        title={p.title}
+        title={<span style={{ viewTransitionName: `learn-${p.slug}` }}>{p.title}</span>}
         lede={p.blurb}
       >
         {intro ? <p className={styles.intro}>{intro}</p> : null}

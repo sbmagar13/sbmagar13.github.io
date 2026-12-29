@@ -22,6 +22,44 @@
   justify-content: center;
 }
 
+/* Play and Stop cross over: the old word fades where it stood while the
+   new one fades in. */
+.playLabel {
+  position: relative;
+  display: inline-block;
+}
+
+.playIn {
+  display: inline-block;
+  animation: wordIn 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.playOut {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  pointer-events: none;
+  animation: wordOut 0.2s ease-out both;
+}
+
+@keyframes wordIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wordOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .knob {
   display: flex;
   flex-direction: column;
@@ -116,6 +154,42 @@
   -webkit-touch-callout: none;
 }
 
+/* Three of three: the frame flashes signal once. Two names so the next
+   round flashes again. */
+.grid[data-done='a'] {
+  animation: doneA 0.4s ease-out both;
+}
+
+.grid[data-done='b'] {
+  animation: doneB 0.4s ease-out both;
+}
+
+@keyframes doneA {
+  0%,
+  50% {
+    border-color: var(--signal);
+  }
+  100% {
+    border-color: var(--rule);
+  }
+}
+
+@keyframes doneB {
+  0%,
+  50% {
+    border-color: var(--signal);
+  }
+  100% {
+    border-color: var(--rule);
+  }
+}
+
+/* The result card waits for the flash. */
+.late {
+  animation-delay: 0.3s;
+  animation-fill-mode: both;
+}
+
 /* Beat marks above the columns: 1 5 9 13. */
 .beats {
   display: grid;
@@ -157,6 +231,21 @@
   font-weight: 500;
   color: var(--ink);
   letter-spacing: -0.005em;
+}
+
+/* The playhead is on one of the row's hits: the name flashes signal. */
+.label[data-fire] {
+  animation: fire 0.12s ease-out both;
+}
+
+@keyframes fire {
+  0%,
+  40% {
+    color: var(--signal);
+  }
+  100% {
+    color: var(--ink);
+  }
 }
 
 .cells {
@@ -394,6 +483,23 @@
   color: var(--ink);
 }
 
+/* A row that has just matched: its check mark inks in. */
+.markIn {
+  display: inline-block;
+  animation: inkIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes inkIn {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .liveLine {
   padding-left: 1.1em;
   font-size: 0.75rem;
@@ -594,8 +700,17 @@
     transition: none;
   }
 
-  .fade {
+  .fade,
+  .label[data-fire],
+  .playIn,
+  .playOut,
+  .markIn,
+  .grid[data-done] {
     animation: none;
+  }
+
+  .late {
+    animation-delay: 0s;
   }
 
   .cell[data-hit='true'] {

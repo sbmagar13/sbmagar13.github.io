@@ -119,6 +119,12 @@ export default function Game() {
   const input = useRef<HTMLInputElement>(null);
   const lastTick = useRef(0);
   const focusNext = useRef(false);
+  // The incident card just chosen: it inks in for a beat before the board.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const pickTimer = useRef(0);
+  // The line just finished, sliding out while the next one fades in.
+  const [exiting, setExiting] = useState<{ key: number; text: string } | null>(null);
+  const prevDone = useRef(0);
 
   useEffect(() => {
     const t = dayIndex();
@@ -282,10 +288,30 @@ export default function Game() {
 
   const pick = useCallback(
     (s: string) => {
-      start('incident', s, true);
+      if (reduced) {
+        start('incident', s, true);
+        return;
+      }
+      setChosen(s);
+      window.clearTimeout(pickTimer.current);
+      pickTimer.current = window.setTimeout(() => {
+        setChosen(null);
+        start('incident', s, true);
+      }, 150);
     },
-    [start],
+    [start, reduced],
   );
+  useEffect(() => () => window.clearTimeout(pickTimer.current), []);
+
+  // A line was completed: keep its text for the slide out. Not on the last
+  // line, which stays on the board under the end card.
+  const doneCount = game?.done.length ?? 0;
+  useEffect(() => {
+    if (game && doneCount > prevDone.current && !isOver(game)) {
+      setExiting({ key: doneCount, text: game.done[doneCount - 1].text });
+    }
+    prevDone.current = doneCount;
+  }, [game, doneCount]);
 
   // On a desktop, just start typing: the first key counts and focuses the
   // field. Caught in the capture phase so the site's vim keys, which listen
@@ -480,7 +506,11 @@ export default function Game() {
             const b = bests[inc.slug];
             return (
               <li key={inc.slug}>
-                <button type="button" className={styles.pick} onClick={() => pick(inc.slug)}>
+                <button
+                  type="button"
+                  className={`${styles.pick} ${chosen === inc.slug ? styles.pickChosen : ''}`}
+                  onClick={() => pick(inc.slug)}
+                >
                   <span className={styles.pickKey} aria-hidden>
                     {i + 1}
                   </span>
@@ -527,19 +557,39 @@ export default function Game() {
               <span>{metaLeft}</span>
               <span>{metaRight}</span>
             </p>
-            <p className={styles.line} aria-hidden data-line>
-              {shownLine.split('').map((ch, i) => (
-                <span key={i}>
-                  {i === shownTyped.length && !over ? <span className={styles.caret} /> : null}
-                  <span
-                    className={`${styles.ch} ${states[i] === 'correct' ? styles.ok : states[i] === 'wrong' ? styles.bad : ''}`}
-                  >
-                    {ch}
+            {/* The line is keyed so a new one fades in; the finished one
+                slides out on top, out of the flow, so nothing shifts. The
+                last line keeps its key, since it stays on the board. */}
+            <div className={styles.lineWrap}>
+              <p
+                key={game ? Math.min(game.lineIdx, game.total === null ? Infinity : game.total - 1) : 0}
+                className={`${styles.line} ${styles.lineIn}`}
+                aria-hidden
+                data-line
+              >
+                {shownLine.split('').map((ch, i) => (
+                  <span key={i}>
+                    {i === shownTyped.length && !over ? <span className={styles.caret} /> : null}
+                    <span
+                      className={`${styles.ch} ${states[i] === 'correct' ? styles.ok : states[i] === 'wrong' ? styles.bad : ''}`}
+                    >
+                      {ch}
+                    </span>
                   </span>
-                </span>
-              ))}
-              {shownTyped.length >= shownLine.length && !over && shownLine ? <span className={styles.caret} /> : null}
-            </p>
+                ))}
+                {shownTyped.length >= shownLine.length && !over && shownLine ? <span className={styles.caret} /> : null}
+              </p>
+              {exiting && !reduced ? (
+                <p
+                  key={`out-${exiting.key}`}
+                  className={`${styles.line} ${styles.lineOut}`}
+                  aria-hidden
+                  onAnimationEnd={() => setExiting(null)}
+                >
+                  {exiting.text}
+                </p>
+              ) : null}
+            </div>
             <p className={styles.next} aria-hidden>
               {preview ?? ''}
             </p>
@@ -558,7 +608,17 @@ export default function Game() {
           <ul className={shared.bar}>
             <li>
               <span className={shared.barLabel}>Words per minute</span>
-              <span className={`${shared.barValue} ${running ? shared.barValueLive : ''}`}>{liveWpm}</span>
+              {/* Keyed on the lines done, so the value flashes once per completed line. */}
+              <span
+                key={doneCount}
+                className={[
+                  shared.barValue,
+                  running ? shared.barValueLive : '',
+                  running && doneCount > 0 ? styles.wpmFlash : '',
+                ].join(' ')}
+              >
+                {liveWpm}
+              </span>
             </li>
             <li>
               <span className={shared.barLabel}>Accuracy</span>

@@ -77,7 +77,7 @@
   position: absolute;
   inset: 0;
   will-change: transform;
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .goodFill {
@@ -99,7 +99,7 @@
   width: 2px;
   margin-left: -1px;
   will-change: transform;
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .edgeLine {
@@ -120,7 +120,7 @@
 }
 
 .found .edgeLine::after {
-  animation: pulse 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 1;
+  animation: pulse 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) 1 both;
 }
 
 @keyframes pulse {
@@ -134,7 +134,8 @@
   }
 }
 
-/* The picked commit: a signal hairline with a knob in the middle. */
+/* The picked commit: a signal hairline with a knob in the middle. The outer
+   div is placed; the body inside carries the line and takes the shake. */
 .marker {
   position: absolute;
   top: 0;
@@ -142,12 +143,41 @@
   left: 0;
   width: 2px;
   margin-left: -1px;
-  background: var(--signal);
   will-change: transform;
 }
 
 .markerGlide {
   transition: transform 0.12s ease;
+}
+
+/* The replay steps further than a nudge, so it takes the fill's glide. */
+.replaying .markerGlide {
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.markerBody {
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+}
+
+/* A skip: the test ran, nothing moved, so the marker says so. */
+.markerShake {
+  animation: shake 0.24s ease-out both;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-4px);
+  }
+  70% {
+    transform: translateX(4px);
+  }
 }
 
 .knob {
@@ -165,6 +195,21 @@
 
 .dragging .knob {
   transform: scale(1.2);
+}
+
+/* Enter or Test: the knob presses into the track while the suite runs. */
+.knobPress {
+  animation: press 0.14s ease-out both;
+}
+
+@keyframes press {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.82);
+  }
 }
 
 /* Boundary labels under the track, sliding with their edges. */
@@ -186,7 +231,7 @@
   white-space: nowrap;
   will-change: transform;
   transition:
-    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1),
     opacity 0.2s ease;
 }
 
@@ -270,7 +315,7 @@
 }
 
 .skip {
-  transition: opacity 0.45s ease;
+  transition: opacity 0.24s ease;
 }
 
 .skipOut {
@@ -337,7 +382,7 @@
 .entry {
   display: grid;
   gap: 0.05rem;
-  animation: settle 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: settle 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .line {
@@ -454,6 +499,7 @@
 .still .badFill,
 .still .edge,
 .still .marker,
+.still .markerBody,
 .still .knob,
 .still .label,
 .still .skip,

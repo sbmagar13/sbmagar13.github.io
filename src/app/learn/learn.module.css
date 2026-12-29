@@ -13,15 +13,66 @@
   }
 }
 
+/* Cards enter one beat apart (--i set inline on the li). The fill is
+   `backwards` so the animation lets go when it ends and the hover
+   transform below can take over. */
 .card {
   border: 1px solid var(--rule);
   border-radius: 3px;
-  transition: border-color 0.18s ease;
+  animation: cardIn 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.24s ease,
+    transform 0.18s ease;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .card:hover,
 .card:focus-within {
   border-color: var(--ink-3);
+  transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)) translateY(-2px);
+}
+
+.card {
+  position: relative;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
+}
+
+.card > a {
+  position: relative;
+  z-index: 1;
+}
+
+.card:active {
+  border-color: var(--ink-3);
+  transform: none;
+  transition-duration: 0.1s;
 }
 
 .cardLink {
@@ -32,6 +83,8 @@
   padding: 1.1rem 1.2rem 1.25rem;
   color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .cardLink:focus-visible {
@@ -81,6 +134,7 @@
   max-width: 780px;
   list-style: none;
   border-top: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .moreItem {
@@ -90,6 +144,7 @@
   align-items: baseline;
   padding: 1rem 0;
   border-bottom: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .moreTitle {
@@ -97,10 +152,17 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.moreTitle:hover {
+.moreTitle:hover,
+.moreTitle:active {
   text-decoration-color: var(--signal);
 }
 
@@ -116,5 +178,11 @@
   .moreItem {
     grid-template-columns: 1fr;
     row-gap: 0.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation-delay: 0s;
   }
 }

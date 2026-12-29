@@ -8,7 +8,7 @@
 // =============================================================================
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { useLatency, useVisitor, clock, HOME_ZONE, homeAsleep } from '@/components/Site/visitor';
 import {
   act,

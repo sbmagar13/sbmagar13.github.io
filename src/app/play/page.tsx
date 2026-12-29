@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import Link from '@/components/Site/Link';
 import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
 import { SITE_URL, breadcrumb } from '@/lib/seo';
 import { GAMES, TAG_LABEL } from './games';
@@ -83,15 +84,18 @@ export default function PlayPage() {
       <Dailies />
 
       <ul className={styles.grid}>
-        {GAMES.map((g) => {
+        {GAMES.map((g, i) => {
           const Glyph = GLYPHS[g.slug];
           return (
-            <li key={g.slug} className={styles.card}>
+            // --i staggers the card's entrance; see .card in play.module.css.
+            <li key={g.slug} className={styles.card} data-spot="" style={{ '--i': i } as CSSProperties}>
               <Link href={`/play/${g.slug}`} className={styles.cardLink}>
-                <span className={styles.glyph}>{Glyph ? <Glyph live={styles.live} /> : null}</span>
+                <span className={styles.glyph} style={{ viewTransitionName: `glyph-${g.slug}` }}>
+                  {Glyph ? <Glyph live={styles.live} /> : null}
+                </span>
                 <span className={styles.cardText}>
                   <span className={styles.cardTitle}>
-                    {g.title}
+                    <span style={{ viewTransitionName: `game-${g.slug}` }}>{g.title}</span>
                     {g.tags.includes('daily') ? <Today slug={g.slug} /> : null}
                   </span>
                   <span className={styles.cardBlurb}>{g.blurb}</span>
@@ -108,7 +112,7 @@ export default function PlayPage() {
       <Stamps />
 
       <SectionTitle>Also on this site</SectionTitle>
-      <ul className={styles.more}>
+      <ul className={styles.more} data-reveal="">
         {MORE.map((m) => (
           <li key={m.href} className={styles.moreItem}>
             <Link href={m.href} className={styles.moreTitle}>

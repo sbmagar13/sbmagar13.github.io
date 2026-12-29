@@ -10,6 +10,7 @@
   max-width: 780px;
   list-style: none;
   border-top: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .contentsItem {
@@ -19,6 +20,7 @@
   align-items: baseline;
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .contentsLink {
@@ -26,10 +28,17 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.contentsLink:hover {
+.contentsLink:hover,
+.contentsLink:active {
   text-decoration-color: var(--signal);
 }
 
@@ -50,7 +59,7 @@
 /* ---- a tool ------------------------------------------------------------- */
 
 .tool {
-  scroll-margin-top: 1.25rem;
+  scroll-margin-top: 1.5rem;
 }
 
 .toolLede {
@@ -66,6 +75,9 @@
   border-radius: 3px;
   padding: clamp(1rem, 2.5vw, 1.5rem);
   background: var(--paper);
+  transition:
+    border-color 0.24s ease,
+    background-color 0.24s ease;
 }
 
 /* ---- inputs -------------------------------------------------------------- */
@@ -97,7 +109,10 @@
   font-size: 1rem;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
-  transition: border-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.24s ease,
+    color 0.24s ease;
 }
 
 .input::placeholder,
@@ -547,11 +562,18 @@
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.linkBtn:hover {
+.linkBtn:hover,
+.linkBtn:active {
   text-decoration-color: var(--signal);
 }
 

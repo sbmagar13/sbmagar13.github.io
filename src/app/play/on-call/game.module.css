@@ -17,6 +17,58 @@
   opacity: 0.45;
 }
 
+/* Shift over: whatever was still live fades out together. */
+.pager[data-phase='over'] .card[data-status='live'] {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* A strike shakes the whole pager once, 4px each way. Two names so the
+   next strike shakes it again. */
+.pager[data-shake='a'] {
+  animation: shakeA 0.24s ease-out both;
+}
+
+.pager[data-shake='b'] {
+  animation: shakeB 0.24s ease-out both;
+}
+
+@keyframes shakeA {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes shakeB {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
 /* One slot: a persistent button, so keyboard focus survives a card leaving. */
 .slot {
   appearance: none;
@@ -67,7 +119,9 @@
   border: 1px solid var(--rule);
   border-radius: 3px;
   background: var(--paper);
-  animation: enter 0.12s ease-out;
+  /* No fill: the card's resting style is the end of the slide, and a held
+     end state would stop the fades below from applying. */
+  animation: arrive 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition:
     opacity 0.12s ease,
     border-color 0.15s ease;
@@ -77,8 +131,24 @@
   opacity: 0;
 }
 
+/* Acknowledged: a signal edge over the border flashes and fades, and the
+   border itself settles to ink underneath. */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--signal);
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .card[data-status='acked'] {
   border-color: var(--ink);
+}
+
+.card[data-status='acked']::after {
+  animation: ackFlash 0.3s ease-out both;
 }
 
 .card[data-status='wrong'],
@@ -90,14 +160,25 @@
   transform: scale(0.985);
 }
 
-@keyframes enter {
+/* A new alert slides in from the right. */
+@keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(5px) scale(0.985);
+    transform: translateX(8px);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes ackFlash {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -215,17 +296,104 @@
 }
 
 /* The end card takes focus so it is read out and in view; it is not a
-   control, so no ring. */
+   control, so no ring. It waits for the live cards to go. */
+.endCard {
+  animation-delay: 0.3s;
+  animation-fill-mode: both;
+}
+
 .endCard:focus {
   outline: none;
 }
 
-/* A word in the stats bar, not a number, so it stays in the text face. */
+/* A word in the stats bar, not a number, so it stays in the text face.
+   It reserves the width of the longest name, so the bar never shifts. */
 .barWord {
+  position: relative;
+  display: inline-block;
   font-size: 1rem;
   line-height: 1.3;
   color: var(--ink);
   letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.barWord::after {
+  content: attr(data-room);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* The name crosses over: the old one fades where it stood, the new fades in. */
+.wordIn {
+  display: inline-block;
+  animation: wordIn 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.wordOut {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  animation: wordOut 0.2s ease-out both;
+}
+
+@keyframes wordIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wordOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The strike count gives a kick as it goes up. */
+.strikes {
+  display: inline-block;
+  transform-origin: left center;
+}
+
+.strikes[data-pulse='a'] {
+  animation: pulseA 0.3s ease-out both;
+}
+
+.strikes[data-pulse='b'] {
+  animation: pulseB 0.3s ease-out both;
+}
+
+@keyframes pulseA {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseB {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Sub headings on the end card: quiet, like a label. */
@@ -341,13 +509,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .card[data-status='acked']::after,
+  .pager[data-shake],
+  .strikes[data-pulse],
+  .wordIn,
+  .wordOut {
     animation: none;
+  }
+
+  .card,
+  .pager,
+  .pager[data-phase='over'] .card[data-status='live'] {
     transition: none;
   }
 
-  .pager {
-    transition: none;
+  .endCard {
+    animation-delay: 0s;
   }
 
   .slot[data-status='live']:active .card {

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { IDENTITY } from '@/data/career';
 import { SITE_URL, PERSON_ID, breadcrumb } from '@/lib/seo';
 import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';

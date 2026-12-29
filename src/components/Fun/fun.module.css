@@ -26,14 +26,63 @@
   grid-template-columns: 1fr auto;
   gap: 0.15rem 0.75rem;
   width: 100%;
-  max-width: 24rem;
+  max-width: min(24rem, calc(100vw - 32px));
+  box-sizing: border-box;
   padding: 0.8rem 0.95rem 0.9rem;
   border: 1px solid var(--rule);
   border-radius: 3px;
   background: var(--paper);
   color: var(--ink);
   pointer-events: auto;
-  animation: rise 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: rise 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition:
+    border-color 0.24s ease,
+    background-color 0.24s ease,
+    color 0.24s ease;
+}
+
+/* On the way out: a short fade and a 4px drop, then Toast.tsx unmounts it. */
+.toast[data-leaving] {
+  animation: sink 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* The ink line along the bottom drains over the toast's lifetime, so you
+   can see it will go on its own. --life is set inline from Toast.tsx. */
+.toast::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left;
+  /* Longhands on purpose: a var() inside the animation shorthand stops the
+     CSS module from rewriting the keyframes name, and the line never moves. */
+  animation-name: drain;
+  animation-duration: var(--life, 5.6s);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes sink {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .toast::before {
@@ -78,10 +127,17 @@
   font-size: 0.8125rem;
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.toastLink:hover {
+.toastLink:hover,
+.toastLink:active {
   color: var(--ink);
   text-decoration-color: var(--signal);
 }
@@ -101,11 +157,22 @@
   background: none;
   color: var(--ink-3);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.12s ease;
 }
 
-.toastClose:hover {
+.toastClose:hover,
+.toastClose:active {
   color: var(--ink);
   background: var(--signal-soft);
+}
+
+.toastClose:active {
+  transform: translateY(1px);
 }
 
 @keyframes rise {
@@ -176,7 +243,9 @@
   border: 1px solid var(--rule);
   border-radius: 3px;
   color: var(--ink-3);
-  transition: border-color 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    color 0.24s ease;
 }
 
 .stamp[data-found] {
@@ -244,8 +313,10 @@
   min-height: 1.5em;
 }
 
+/* The toast's own animations end in their resting state, so the global
+   reduced-motion rule (zero duration) is enough for them. The roll is
+   skipped in script; this is the belt to that pair of braces. */
 @media (prefers-reduced-motion: reduce) {
-  .toast,
   .roll {
     animation: none;
   }

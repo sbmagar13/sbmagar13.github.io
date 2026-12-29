@@ -181,6 +181,21 @@
   }
 }
 
+/* Browsers without container queries fall back to the viewport. */
+@supports not (container-type: inline-size) {
+  @media (min-width: 480px) {
+    .atSm {
+      display: flex;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .atMd {
+      display: inline;
+    }
+  }
+}
+
 /* ---- the translator ----------------------------------------------------- */
 
 .narrationBar {

@@ -13,7 +13,8 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d out",
     "serve": "npx serve out",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:all": "ALL_BROWSERS=1 playwright test"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

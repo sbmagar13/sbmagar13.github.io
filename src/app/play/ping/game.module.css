@@ -39,6 +39,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The score went up: a flash of signal that settles back to ink. */
+.scoreUp {
+  animation: scoreUp 0.3s ease-out both;
+}
+
+@keyframes scoreUp {
+  from {
+    color: var(--signal);
+  }
+  to {
+    color: var(--ink);
+  }
+}
+
 .headLink {
   padding: 0;
   border: 0;
@@ -329,6 +343,72 @@
   color: var(--signal);
 }
 
+/* Lock in: the answer presses in as it starts counting. */
+.bigPress {
+  animation: press 0.14s ease-out both;
+}
+
+@keyframes press {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.94);
+  }
+}
+
+/* The reveal below the number, in reading order: a short rise and fade,
+   each one beat after the last. Opacity and transform only, so nothing
+   shifts; the panel already reserves the height. */
+.enter {
+  animation: enter 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.fade {
+  animation: fadeIn 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.enter1 {
+  animation-delay: 60ms;
+}
+
+.enter2 {
+  animation-delay: 120ms;
+}
+
+.enter3 {
+  animation-delay: 180ms;
+}
+
+.enter4 {
+  animation-delay: 240ms;
+}
+
+.enter5 {
+  animation-delay: 300ms;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .unit {
   font-size: 1rem;
   color: var(--ink-3);
@@ -607,5 +687,12 @@
   .arc,
   .range::-webkit-slider-thumb {
     transition: none;
+  }
+
+  .scoreUp,
+  .bigPress,
+  .enter,
+  .fade {
+    animation: none;
   }
 }

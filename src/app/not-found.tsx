@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { PageShell, PageHeader } from '@/components/Site/Page';
 import { LostPath, PageOwner } from '@/components/Fun/Lost';
 import Fact from '@/components/Learn/Fact';

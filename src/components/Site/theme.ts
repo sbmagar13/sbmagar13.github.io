@@ -26,8 +26,21 @@ export function hasOverride(): boolean {
   }
 }
 
+// The paper colour of each theme, for the browser chrome (address bar,
+// overscroll) so it matches the page instead of the OS preference.
+const PAPER: Record<Theme, string> = { day: '#eceeea', night: '#121a21' };
+
+export function syncThemeColor(theme: Theme = getTheme()): void {
+  if (typeof document === 'undefined') return;
+  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  metas.forEach((m) => {
+    m.content = PAPER[theme];
+  });
+}
+
 export function setTheme(theme: Theme, persist: boolean): void {
   document.documentElement.dataset.theme = theme;
+  syncThemeColor(theme);
   if (persist) {
     try {
       localStorage.setItem(THEME_KEY, theme);

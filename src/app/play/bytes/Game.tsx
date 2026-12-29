@@ -96,6 +96,41 @@ interface Swipe {
 
 const SWIPE_PX = 24;
 const NO_BEST: Best = { score: 0, tile: 0, moves: 0 };
+// How long the merged total takes to count from the old value to the new.
+const TICK_MS = 300;
+// Where the board nudges when a move finds the wall, in px.
+const NUDGE: Record<Dir, [number, number]> = { left: [-2, 0], right: [2, 0], up: [0, -2], down: [0, 2] };
+
+// Two names for one animation, so a repeat of the same event runs it again.
+function alt(n: number): 'a' | 'b' {
+  return n % 2 ? 'a' : 'b';
+}
+
+// The merged total. After a merge it counts from the old total to the new
+// over a short beat instead of jumping; anything else (an undo, a new
+// board) shows the value as it is.
+function Ticking({ value, tick, reduced }: { value: number; tick: { to: number } | null; reduced: boolean }) {
+  const [shown, setShown] = useState(value);
+  const shownRef = useRef(value);
+  useEffect(() => {
+    const start = shownRef.current;
+    if (!tick || reduced || tick.to !== value || start >= value) {
+      shownRef.current = value;
+      setShown(value);
+      return;
+    }
+    const t0 = performance.now();
+    let id = requestAnimationFrame(function step(now: number) {
+      const k = Math.min(1, (now - t0) / TICK_MS);
+      const v = Math.round(start + (value - start) * (1 - (1 - k) * (1 - k)));
+      shownRef.current = v;
+      setShown(v);
+      if (k < 1) id = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [value, tick, reduced]);
+  return <>{fmtSize(shown)}</>;
+}
 const ROWS = Array.from({ length: N }, (_, i) => i);
 const KEYS = [
   { keys: ['←', '→', '↑', '↓'], does: 'slide' },
@@ -176,6 +211,10 @@ export default function Game() {
   const parked = useRef<Partial<Record<Mode, Game>>>({});
   const boardRef = useRef<HTMLDivElement>(null);
   const swipe = useRef<Swipe | null>(null);
+  // The last merge, for the count and the flash in the bar.
+  const [tick, setTick] = useState<{ to: number; n: number } | null>(null);
+  // The last move that found the wall, for the nudge.
+  const [nudge, setNudge] = useState<{ dir: Dir; n: number } | null>(null);
 
   const commit = useCallback((g: Game) => {
     live.current = g;
@@ -234,11 +273,13 @@ export default function Game() {
       const s = shift(g.board, dir);
       if (!s.moved) {
         commit({ ...g, say: `Nothing moves ${dir}` });
+        setNudge((prev) => ({ dir, n: (prev?.n ?? 0) + 1 }));
         return;
       }
       const draws = g.rng.draws;
       const board = spawn(s.board, g.rng.next);
       const score = g.score + sum(s.merges);
+      if (s.merges.length > 0) setTick((prev) => ({ to: score, n: (prev?.n ?? 0) + 1 }));
       const top = maxTile(board.tiles);
       const hitTb = !g.reached && top >= TB;
       const stuck = !canMove(board.tiles);
@@ -456,6 +497,12 @@ export default function Game() {
       <div
         ref={boardRef}
         className={[shared.board, styles.board, reduced ? styles.still : '', closed(phase) ? styles.over : ''].join(' ')}
+        style={
+          nudge
+            ? ({ '--nx': `${NUDGE[nudge.dir][0]}px`, '--ny': `${NUDGE[nudge.dir][1]}px` } as CSSProperties)
+            : undefined
+        }
+        data-nudge={nudge && !reduced ? alt(nudge.n) : undefined}
         role="grid"
         aria-label="Bytes board, 4 rows of 4 storage tiles"
         aria-rowcount={N}
@@ -515,7 +562,9 @@ export default function Game() {
       <ul className={shared.bar}>
         <li>
           <span className={shared.barLabel}>Merged</span>
-          <span className={shared.barValue}>{fmtSize(score)}</span>
+          <span className={`${shared.barValue} ${styles.score}`} data-flash={tick && !reduced ? alt(tick.n) : undefined}>
+            <Ticking value={score} tick={tick} reduced={reduced} />
+          </span>
         </li>
         <li>
           <span className={shared.barLabel}>Moves</span>

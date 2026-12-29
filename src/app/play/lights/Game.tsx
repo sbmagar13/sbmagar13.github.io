@@ -29,6 +29,7 @@ import {
   litCount,
   move,
   namesOf,
+  neighbours,
   press,
   quip,
   randomRack,
@@ -72,6 +73,38 @@ interface Daily {
 
 const TOP = RUNGS.length - 1;
 
+// How the last press reads on the rack: the pressed cell dips, and every
+// cell it flipped follows after a short delay (ms), so the flip travels
+// outward. On the solving press the delays fan out across the rack instead,
+// in reading order, so the last lights go out one after another.
+interface Wave {
+  // Alternates so the press animation restarts on a repeated cell.
+  press: 'a' | 'b';
+  origin: number;
+  delay: Record<number, number>;
+}
+
+const NEIGHBOUR_DELAY = 40;
+const SOLVE_STAGGER = 60;
+
+function waveFor(i: number, n: number, solved: boolean, prev: Wave | null): Wave {
+  const flipped = neighbours(i, n);
+  const delay: Record<number, number> = {};
+  if (solved) {
+    // Every cell the last press flipped was lit; they go dark left to
+    // right, top to bottom.
+    flipped
+      .slice()
+      .sort((a, b) => a - b)
+      .forEach((c, k) => {
+        delay[c] = k * SOLVE_STAGGER;
+      });
+  } else {
+    for (const c of flipped) delay[c] = c === i ? 0 : NEIGHBOUR_DELAY;
+  }
+  return { press: prev?.press === 'a' ? 'b' : 'a', origin: i, delay };
+}
+
 function fresh(rack: Rack, hints = 0): Live {
   return { rack, board: rack.start, pressed: [], hinted: [], hints, startedAt: null, endedAt: null };
 }
@@ -105,6 +138,9 @@ export default function Game() {
   // Highest rung cleared at par, 0..5.
   const [ladderBest, setLadderBest] = useStored<number>('play:lights:ladder', 0);
   const cells = useRef<(HTMLButtonElement | null)[]>([]);
+  const [wave, setWave] = useState<Wave | null>(null);
+  // The rung a par solve has just opened, for its one-time ink in.
+  const [justUnlocked, setJustUnlocked] = useState<number | null>(null);
 
   useEffect(() => {
     const today = dayIndex();
@@ -145,6 +181,8 @@ export default function Game() {
   const load = (rack: Rack) => {
     setLive(fresh(rack));
     setShowSolution(false);
+    setWave(null);
+    setJustUnlocked(null);
     setFocusIdx(Math.floor((rack.n * rack.n) / 2));
   };
 
@@ -167,10 +205,14 @@ export default function Game() {
       startedAt: live.startedAt ?? t,
       endedAt: done ? t : null,
     });
+    setWave(reduced ? null : waveFor(i, n, done, wave));
     setAnnounce(done ? `Rack dark in ${presses} presses` : `${lit} lit, ${presses} ${presses === 1 ? 'press' : 'presses'}`);
     if (done && presses <= live.rack.par) {
       if (live.hints === 0) unlockDiscovery('par');
-      if (inLadder) setLadderBest((b) => Math.max(b, rung + 1));
+      if (inLadder) {
+        if (rung + 1 > ladderBest && rung < TOP) setJustUnlocked(rung + 1);
+        setLadderBest((b) => Math.max(b, rung + 1));
+      }
     }
   };
 
@@ -225,6 +267,7 @@ export default function Game() {
   const reset = () => {
     setLive((prev) => (prev ? fresh(prev.rack, prev.hints) : prev));
     setShowSolution(false);
+    setWave(null);
   };
   const newRandom = () => {
     leaveChallenge(todays());
@@ -361,6 +404,7 @@ export default function Game() {
                   aria-pressed={i === rung}
                   aria-label={`Rung ${i + 1}, ${r.n} by ${r.n}${locked ? ', locked' : ''}`}
                   disabled={locked}
+                  data-new={!locked && i === justUnlocked ? '' : undefined}
                   onClick={() => climb(i)}
                 >
                   {r.n}
@@ -385,6 +429,7 @@ export default function Game() {
           {board.map((lit, i) => {
             const marked = marks.has(i);
             const tail = marked ? (solved ? ', in a shortest solution' : ', hinted') : '';
+            const delay = wave?.delay[i];
             return (
               <button
                 key={i}
@@ -393,10 +438,12 @@ export default function Game() {
                   cells.current[i] = el;
                 }}
                 className={styles.cell}
+                style={delay ? ({ '--d': `${delay}ms` } as React.CSSProperties) : undefined}
                 tabIndex={i === focusIdx ? 0 : -1}
                 aria-label={`row ${row(i, n) + 1}, column ${col(i, n) + 1}, ${lit ? 'lit' : 'dark'}${tail}`}
                 data-lit={lit ? '' : undefined}
                 data-mark={marked ? '' : undefined}
+                data-press={wave && wave.origin === i ? wave.press : undefined}
                 disabled={!ready || solved}
                 onClick={() => onPress(i)}
                 onFocus={() => setFocusIdx(i)}
@@ -440,7 +487,7 @@ export default function Game() {
       </p>
 
       {solved && result ? (
-        <div className={shared.result} role="status">
+        <div className={`${shared.result} ${!finishedBefore && !reduced ? styles.late : ''}`} role="status">
           <h2 className={shared.resultTitle}>{resultLine(result.presses, result.par, result.hints ?? 0)}</h2>
           <p className={shared.resultBody}>
             {quip(result.presses, result.par, result.hints ?? 0)} Lights off in {fmtClock(result.ms)}.{' '}

@@ -202,7 +202,8 @@
   background: var(--paper);
   color: var(--ink);
   font: inherit;
-  font-size: 0.9375rem;
+  /* 16px: anything smaller makes iOS Safari zoom the page on focus. */
+  font-size: 1rem;
 }
 
 .input {

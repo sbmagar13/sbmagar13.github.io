@@ -23,23 +23,78 @@
   }
 }
 
+/* Each card enters a beat after the one before it (--i is set inline on the
+   li). The fill is `backwards`, not `both`: the end frame equals the card's
+   resting style, and releasing the animation when it ends is what lets the
+   hover transform below take over. */
 .card {
   border: 1px solid var(--rule);
   border-radius: 3px;
-  transition: border-color 0.18s ease;
+  animation: cardIn 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.24s ease,
+    transform 0.18s ease;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .card:hover,
 .card:focus-within {
   border-color: var(--ink-3);
+  transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)) translateY(-2px);
+}
+
+/* A soft spot of the accent that follows the pointer (Site/Spotlight sets
+   --mx and --my); the link sits above it. */
+.card {
+  position: relative;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
+}
+
+/* Pressed: settle back down. On touch this is the only feedback, so the
+   border darkens here too. */
+.card:active {
+  border-color: var(--ink-3);
+  transform: none;
+  transition-duration: 0.1s;
 }
 
 .cardLink {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   height: 100%;
   color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .cardLink:focus-visible {
@@ -53,6 +108,9 @@
   aspect-ratio: 16 / 9;
   border-bottom: 1px solid var(--rule);
   color: var(--ink);
+  transition:
+    border-color 0.24s ease,
+    color 0.24s ease;
 }
 
 .glyph svg {
@@ -70,7 +128,8 @@
 }
 
 .card:hover .live,
-.card:focus-within .live {
+.card:focus-within .live,
+.card:active .live {
   opacity: 1;
 }
 
@@ -108,6 +167,7 @@
   max-width: 780px;
   list-style: none;
   border-top: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .moreItem {
@@ -117,6 +177,7 @@
   align-items: baseline;
   padding: 1rem 0;
   border-bottom: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .moreTitle {
@@ -124,10 +185,17 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.moreTitle:hover {
+.moreTitle:hover,
+.moreTitle:active {
   text-decoration-color: var(--signal);
 }
 
@@ -168,6 +236,7 @@
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
   font-size: 0.9375rem;
+  transition: border-color 0.24s ease;
 }
 
 .dailiesLabel {
@@ -194,10 +263,17 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.dailiesLink:hover {
+.dailiesLink:hover,
+.dailiesLink:active {
   text-decoration-color: var(--signal);
 }
 
@@ -221,6 +297,13 @@
   flex-basis: 100%;
   color: var(--ink-3);
   font-size: 0.875rem;
+}
+
+/* The note's text arrives after mount. A zero width space gives the empty
+   span a real line and a real baseline first, so the strip and the grid
+   under it stay put when the words land. */
+.dailiesNote::before {
+  content: '\200B';
 }
 
 @media (min-width: 900px) {
@@ -247,6 +330,7 @@
   margin: 0;
   max-width: 780px;
   border-top: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .numbersRow {
@@ -256,6 +340,7 @@
   align-items: baseline;
   padding: 0.65rem 0;
   border-bottom: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 @media (max-width: 480px) {
@@ -272,12 +357,19 @@
 
 .numbersLink {
   color: var(--ink);
-  text-decoration: none;
-}
-
-.numbersLink:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.numbersLink:hover,
+.numbersLink:active {
   text-decoration-color: var(--signal);
 }
 
@@ -286,4 +378,11 @@
   color: var(--ink-2);
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* Less motion: the cards are simply there, no beat between them. */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation-delay: 0s;
+  }
 }

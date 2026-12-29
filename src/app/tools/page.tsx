@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ComponentType } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
 import { SITE_URL, breadcrumb, faqPage } from '@/lib/seo';
 import Cron from './Cron';

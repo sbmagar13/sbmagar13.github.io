@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { dayIndex, msUntilMidnight, readStore } from '@/components/Play/lib';
 import { GAMES } from './games';
 import styles from './play.module.css';

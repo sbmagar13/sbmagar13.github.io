@@ -140,7 +140,7 @@
 
 /* A merged tile waits for the two that made it to arrive, then pops. */
 .merged .face {
-  animation: pop 0.18s 0.09s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: pop 0.16s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 /* A new tile fades in once the slide has settled. */
@@ -155,7 +155,7 @@
   }
   55% {
     opacity: 1;
-    transform: scale(1.08);
+    transform: scale(1.06);
   }
   100% {
     transform: scale(1);
@@ -181,11 +181,80 @@
   background: var(--paper);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .over .veil {
   opacity: 0.55;
+}
+
+/* A move that moves nothing: the board leans 2px the way you pushed and
+   comes back, so the wall is felt. Two names so a repeat runs again. */
+.board[data-nudge='a'] {
+  animation: nudgeA 0.12s ease-out both;
+}
+
+.board[data-nudge='b'] {
+  animation: nudgeB 0.12s ease-out both;
+}
+
+@keyframes nudgeA {
+  0% {
+    transform: translate(0, 0);
+  }
+  40% {
+    transform: translate(var(--nx, 0px), var(--ny, 0px));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes nudgeB {
+  0% {
+    transform: translate(0, 0);
+  }
+  40% {
+    transform: translate(var(--nx, 0px), var(--ny, 0px));
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* The merged total in the bar: room for "512 GB" or "12.3 TB" so the count
+   never moves its neighbours, and a signal flash on each merge. */
+.score {
+  display: inline-block;
+  min-width: 6ch;
+}
+
+.score[data-flash='a'] {
+  animation: flashA 0.3s ease-out both;
+}
+
+.score[data-flash='b'] {
+  animation: flashB 0.3s ease-out both;
+}
+
+@keyframes flashA {
+  0%,
+  45% {
+    color: var(--signal);
+  }
+  100% {
+    color: var(--ink);
+  }
+}
+
+@keyframes flashB {
+  0%,
+  45% {
+    color: var(--signal);
+  }
+  100% {
+    color: var(--ink);
+  }
 }
 
 /* The terabyte card lets the tile land first. */
@@ -205,6 +274,10 @@
 
 .still .veil {
   transition: none;
+}
+
+.still[data-nudge] {
+  animation: none;
 }
 
 /* The row of controls under the bar. */
@@ -286,7 +359,7 @@
 
 .factText {
   margin: 0;
-  animation: fadein 0.4s ease-out both;
+  animation: fadein 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .factSize {
@@ -300,9 +373,11 @@
 @keyframes fadein {
   from {
     opacity: 0;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 

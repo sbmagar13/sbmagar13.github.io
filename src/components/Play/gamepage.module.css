@@ -75,3 +75,27 @@
   font-size: 0.875rem;
   line-height: 1.45;
 }
+
+/* The game's own drawing beside the title on wide screens; it is the card's
+   glyph arriving from the hub when the page is reached by a click. */
+.headerGlyph {
+  display: block;
+  width: 190px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.headerGlyph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.headerLive {
+  fill: var(--signal);
+  stroke: var(--signal);
+  opacity: 1;
+}

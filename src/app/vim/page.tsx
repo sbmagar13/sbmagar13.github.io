@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { SITE_URL, PERSON_ID, breadcrumb } from '@/lib/seo';
 import { PageShell, PageHeader } from '@/components/Site/Page';
 import VimDojo from './VimDojo';

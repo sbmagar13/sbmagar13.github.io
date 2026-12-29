@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { IDENTITY } from '@/data/career';
 import { FollowSun } from './ThemeToggle';
 import FooterStatus from '@/components/Fun/FooterStatus';

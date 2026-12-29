@@ -221,6 +221,30 @@ test.describe('play', () => {
     }
   });
 
+  test('site links navigate through the transition layer and the theme toggle still toggles', async ({ page }) => {
+    await page.goto('/play/');
+    await page.getByRole('link', { name: /\bPing\b/ }).first().click();
+    await expect(page).toHaveURL(/\/play\/ping\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Ping' })).toBeVisible();
+    // The brand link goes home the same way.
+    await page.getByRole('link', { name: 'Sagar Budhathoki' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    const before = await page.evaluate(() => document.documentElement.dataset.theme);
+    await page.getByRole('button', { name: /Switch to/ }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(before);
+    await expect.poll(() => page.evaluate(() => document.documentElement.className)).toBe('');
+  });
+
+  test('sections reveal as they scroll into view and the page is complete without them', async ({ page }) => {
+    await page.goto('/play/');
+    await expect.poll(() => page.evaluate(() => 'revealReady' in document.documentElement.dataset)).toBe(true);
+    const hidden = await page.evaluate(() => document.querySelectorAll('[data-reveal]:not([data-in])').length);
+    expect(hidden).toBeGreaterThan(0);
+    // scrollTo rather than a wheel event: mobile WebKit has no wheel.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => document.querySelectorAll('[data-reveal]:not([data-in])').length)).toBe(0);
+  });
+
   test('/tools/ explains a cron expression', async ({ page }) => {
     await page.goto('/tools/');
     await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();

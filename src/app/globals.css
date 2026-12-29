@@ -20,6 +20,8 @@
   --night: rgba(21, 25, 29, 0.09);
   --signal: #b5276e;
   --signal-soft: rgba(181, 39, 110, 0.12);
+  --scrim: rgba(236, 238, 234, 0.78);
+  --glow: rgba(181, 39, 110, 0.2);
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -38,6 +40,8 @@
   --night: rgba(0, 0, 0, 0.3);
   --signal: #f08bc1;
   --signal-soft: rgba(240, 139, 193, 0.14);
+  --scrim: rgba(18, 26, 33, 0.78);
+  --glow: rgba(240, 139, 193, 0.22);
   color-scheme: dark;
 }
 
@@ -82,6 +86,12 @@ body {
 :focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
+}
+
+/* In-page anchors (/tools/#ports, /play/#stamps) land a little below the
+   top edge of the viewport rather than flush against it. */
+main [id] {
+  scroll-margin-top: 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -268,3 +278,94 @@ body {
     background-position: 200% center;
   }
 }
+
+/* Paper is white when printed, whatever the theme. */
+@media print {
+  body {
+    background: #fff !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Page transitions (View Transitions API). The old page fades and sinks a
+   touch while the new one fades in; named pieces morph on their own. The
+   theme switch reveals the new theme in a circle from the toggle. Reduced
+   motion never starts a transition (see Site/transitions.tsx).
+   ------------------------------------------------------------------------- */
+::view-transition-group(*) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+::view-transition-old(root) {
+  animation: vt-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-vt::view-transition-old(root) {
+  z-index: 0;
+}
+
+html.theme-vt::view-transition-new(root) {
+  z-index: 1;
+  animation: theme-reveal 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reveal on scroll. Hidden only once the Reveal component is awake, so the
+   page is complete without JavaScript; whatever is in view at load is in at
+   once, the rest rise as they arrive.
+   ------------------------------------------------------------------------- */
+html[data-reveal-ready] [data-reveal]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+[data-reveal] {
+  transition:
+    opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-reveal][data-in='now'] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-reveal-ready] [data-reveal]:not([data-in]) {
+    opacity: 1;
+    transform: none;
+  }
+}
+

@@ -13,11 +13,15 @@
   max-width: 1120px;
   margin: 0 auto;
   padding: 1.1rem 20px 0;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
 }
 
 @media (min-width: 640px) {
   .navInner {
     padding: 1.4rem 32px 0;
+    padding-left: max(32px, env(safe-area-inset-left));
+    padding-right: max(32px, env(safe-area-inset-right));
     gap: 2rem;
   }
 }
@@ -29,6 +33,13 @@
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color 0.24s ease;
+}
+
+.brand:active {
+  color: var(--signal);
 }
 
 .links {
@@ -66,24 +77,50 @@
 }
 
 .link {
+  position: relative;
   color: var(--ink-2);
   font-size: 0.9375rem;
   text-decoration: none;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--rule);
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color 0.15s ease;
 }
 
-.link:hover {
+/* The underline is a hairline that grows in from the left on hover. On the
+   current page it is already drawn, in the quiet ink, and does not move. */
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.24s ease;
+}
+
+.link:hover,
+.link:active {
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--signal);
+}
+
+.link:hover::after,
+.link:active::after {
+  transform: scaleX(1);
 }
 
 .link[aria-current='page'] {
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--ink-3);
+}
+
+.link[aria-current='page']::after {
+  background: var(--ink-3);
+  transform: scaleX(1);
 }
 
 .toggle {
@@ -98,11 +135,61 @@
   background: none;
   color: var(--ink-2);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.24s ease,
+    background-color 0.24s ease,
+    transform 0.12s ease;
 }
 
 .toggle:hover {
   color: var(--ink);
   background: var(--signal-soft);
+}
+
+.toggle:active {
+  color: var(--ink);
+  background: var(--signal-soft);
+  transform: translateY(1px);
+}
+
+.toggle svg {
+  transition: transform 0.18s ease;
+}
+
+.toggle:hover svg {
+  transform: rotate(20deg);
+}
+
+/* The sun and the moon swap through a short fade rather than a snap. The
+   button's label changes with the icon, and a change of animation name is
+   what restarts a CSS animation, so each label gets its own copy of the
+   same keyframes. The labels live in ThemeToggle.tsx. */
+.toggle[aria-label='Switch to night'] svg {
+  animation: moonIn 0.18s ease both;
+}
+
+.toggle[aria-label='Switch to day'] svg {
+  animation: sunIn 0.18s ease both;
+}
+
+@keyframes moonIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sunIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .linkButton {
@@ -113,11 +200,18 @@
   color: var(--ink-2);
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.linkButton:hover {
+.linkButton:hover,
+.linkButton:active {
   color: var(--ink);
   text-decoration-color: var(--signal);
 }
@@ -125,17 +219,24 @@
 .footer {
   margin-top: clamp(4rem, 9vw, 7rem);
   border-top: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .footerInner {
   max-width: 1120px;
   margin: 0 auto;
   padding: 1.5rem 20px 2.5rem;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+  padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 640px) {
   .footerInner {
     padding: 1.75rem 32px 3rem;
+    padding-left: max(32px, env(safe-area-inset-left));
+    padding-right: max(32px, env(safe-area-inset-right));
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -152,11 +253,13 @@
   margin: 1rem 0 0;
   font-size: 0.8125rem;
   color: var(--ink-3);
+  transition: color 0.24s ease;
 }
 
 /* ---- page shell (content pages) ---------------------------------------- */
 
 .page {
+  min-height: 100vh;
   min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
@@ -167,10 +270,31 @@
     color 0.4s ease;
 }
 
+/* Every route renders its own shell, so main remounts on each navigation
+   and the entrance plays again: a short fade and a 6px rise. The end frame
+   is the resting style (opacity 1, no transform), so nothing flashes, and
+   with the reduced-motion rule zeroing the duration the page is simply
+   there. The fill is `backwards` rather than `both`: once the animation
+   ends it lets go, so main is left with no transform at all and anything
+   fixed inside it (a game's HUD) is positioned by the viewport again. */
 .main,
 .mainWide {
   margin: 0 auto;
   padding: clamp(2rem, 5vw, 3.25rem) 20px 0;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+  animation: pageIn 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .main {
@@ -184,8 +308,8 @@
 @media (min-width: 640px) {
   .main,
   .mainWide {
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-left: max(32px, env(safe-area-inset-left));
+    padding-right: max(32px, env(safe-area-inset-right));
   }
 }
 
@@ -193,11 +317,34 @@
   margin-bottom: clamp(2rem, 5vw, 3rem);
 }
 
+.pageHeaderText {
+  min-width: 0;
+}
+
+.pageHeaderSide {
+  display: none;
+}
+
+@media (min-width: 760px) {
+  .pageHeaderAside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+
+  .pageHeaderSide {
+    display: block;
+    padding-top: 0.35rem;
+  }
+}
+
 .kicker {
   margin: 0 0 0.75rem;
   color: var(--ink-3);
   font-size: 0.9375rem;
   font-variation-settings: 'wdth' 92;
+  transition: color 0.24s ease;
 }
 
 .pageTitle {
@@ -217,6 +364,7 @@
   font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
   line-height: 1.5;
   color: var(--ink-2);
+  transition: color 0.24s ease;
 }
 
 .sectionTitle {

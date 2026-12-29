@@ -29,5 +29,27 @@ export default defineConfig({
       name: 'mobile',
       use: { ...devices['Pixel 7'] },
     },
+    // Cross-browser projects are opt-in: CI only installs Chromium, so the
+    // default list stays desktop + mobile. Locally run
+    //   npx playwright install webkit firefox
+    //   ALL_BROWSERS=1 npx playwright test
+    // (or `npm run test:e2e:all`). `iphone` is WebKit with touch and a
+    // 390px viewport, so it also exercises the mobile-only paths in Safari.
+    ...(process.env.ALL_BROWSERS
+      ? [
+          {
+            name: 'webkit',
+            use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } },
+          },
+          {
+            name: 'firefox',
+            use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 800 } },
+          },
+          {
+            name: 'iphone',
+            use: { ...devices['iPhone 13'] },
+          },
+        ]
+      : []),
   ],
 });

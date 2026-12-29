@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type React from 'react';
 import { unlockDiscovery } from '@/lib/discoveries';
-import { clearOverride, getTheme, hasOverride, onThemeChange, setTheme, type Theme } from './theme';
+import { clearOverride, getTheme, hasOverride, onThemeChange, setTheme, syncThemeColor, type Theme } from './theme';
 import styles from './site.module.css';
 
 // One button: shows the sun by night and the moon by day, meaning "switch to
@@ -11,13 +12,31 @@ export function ThemeToggle() {
   const [theme, setThemeState] = useState<Theme>('night');
   useEffect(() => {
     setThemeState(getTheme());
+    syncThemeColor();
     return onThemeChange(() => setThemeState(getTheme()));
   }, []);
   const next: Theme = theme === 'day' ? 'night' : 'day';
   // Ten toggles inside ten seconds is a stamp, not a bug report.
   const clicks = useRef<number[]>([]);
-  const onClick = () => {
-    setTheme(next, true);
+  const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const root = document.documentElement;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document.startViewTransition === 'function' && !reduced && !root.classList.contains('vt')) {
+      // The new theme spreads out from the button, far enough to cover the
+      // farthest corner, then the helper classes come off.
+      const r = e.currentTarget.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      root.style.setProperty('--vt-x', `${x}px`);
+      root.style.setProperty('--vt-y', `${y}px`);
+      root.style.setProperty('--vt-r', `${Math.ceil(radius)}px`);
+      root.classList.add('theme-vt', 'vt');
+      const vt = document.startViewTransition(() => setTheme(next, true));
+      vt.finished.finally(() => root.classList.remove('theme-vt', 'vt'));
+    } else {
+      setTheme(next, true);
+    }
     const now = Date.now();
     clicks.current = [...clicks.current.filter((t) => now - t < 10_000), now];
     if (clicks.current.length >= 10) unlockDiscovery('flicker');

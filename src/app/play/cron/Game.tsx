@@ -112,6 +112,14 @@ function freshLive(): Live {
   return { grid: emptyPattern(), toggles: 0, startedAt: null, result: null };
 }
 
+// Two names for one animation, so a repeat of the same event runs it again.
+function alt(n: number): 'a' | 'b' {
+  return n % 2 ? 'a' : 'b';
+}
+
+// How long the old Play label stays while the new one fades in, in ms.
+const WORD_MS = 200;
+
 function scheduleFor(day: number): Daily {
   return { day, schedule: dailySchedule(seedForDay('cron', day)) };
 }
@@ -144,6 +152,8 @@ export default function Game() {
   const [live, setLiveState] = useState<Live>(freshLive);
   const [now, setNow] = useState(0);
   const [announce, setAnnounce] = useState('');
+  // Counts the rounds finished here, for the grid's flash and the card's wait.
+  const [doneFlash, setDoneFlash] = useState(0);
 
   // Painting fires many events before React re-renders, so the puzzle
   // state is read and written through a ref and mirrored into state.
@@ -348,6 +358,7 @@ export default function Game() {
             setStored(next.result);
           }
           setAnnounce(`Three schedules matched in ${fmtMs(next.result.ms)}`);
+          setDoneFlash((k) => k + 1);
           patternRef.current = next.grid;
           if (!transport.current) void start(true);
         } else {
@@ -542,6 +553,20 @@ export default function Game() {
   const reading = readRow(grid[readIdx]);
   const readKey = `${readIdx}:${reading.cron}`;
 
+  // The Play button's label crosses over: the old word fades where it was
+  // while the new one fades in.
+  const playLabel = playing ? 'Stop' : 'Play';
+  const [playGhost, setPlayGhost] = useState<string | null>(null);
+  const lastPlay = useRef(playLabel);
+  useEffect(() => {
+    const prev = lastPlay.current;
+    lastPlay.current = playLabel;
+    if (prev === playLabel || reduced) return;
+    setPlayGhost(prev);
+    const id = window.setTimeout(() => setPlayGhost(null), WORD_MS + 20);
+    return () => window.clearTimeout(id);
+  }, [playLabel, reduced]);
+
   return (
     <div className={styles.machine}>
       <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="Cron">
@@ -616,7 +641,16 @@ export default function Game() {
             aria-pressed={playing}
             aria-keyshortcuts="Space"
           >
-            {playing ? 'Stop' : 'Play'}
+            <span className={styles.playLabel}>
+              {playGhost ? (
+                <span className={styles.playOut} aria-hidden>
+                  {playGhost}
+                </span>
+              ) : null}
+              <span key={playLabel} className={playGhost ? styles.playIn : undefined}>
+                {playLabel}
+              </span>
+            </span>
           </button>
           <div className={styles.knob}>
             <div className={styles.knobHead}>
@@ -662,6 +696,7 @@ export default function Game() {
           onPointerCancel={endPaint}
           onPointerLeave={() => setHoverRow(null)}
           onKeyDown={onGridKey}
+          data-done={inDaily && doneFlash > 0 && !reduced ? alt(doneFlash) : undefined}
         >
           <div className={styles.beats} aria-hidden>
             <div className={styles.beatMarks}>
@@ -680,6 +715,9 @@ export default function Game() {
               : inDaily && schedule
                 ? `${ROW_LABEL[id]}, free`
                 : ROW_LABEL[id];
+            // The playhead is on one of this row's hits: the label flashes.
+            // Keyed by step so a run of hits flashes on every one.
+            const fires = step >= 0 && grid[r][step];
             return (
               <div
                 key={id}
@@ -691,7 +729,13 @@ export default function Game() {
                 }}
               >
                 <div className={styles.rowHead}>
-                  <span className={styles.label}>{ROW_LABEL[id]}</span>
+                  <span
+                    key={fires ? step : 'idle'}
+                    className={styles.label}
+                    data-fire={fires && !reduced ? '' : undefined}
+                  >
+                    {ROW_LABEL[id]}
+                  </span>
                   {inDaily ? (
                     <span className={styles.want}>
                       {given ? (
@@ -703,7 +747,13 @@ export default function Game() {
                             data-matched={ok ? 'true' : 'false'}
                           >
                             <span className={styles.mark} aria-hidden>
-                              {ok ? '✓' : ''}
+                              {ok ? (
+                                <span key="ok" className={reduced ? undefined : styles.markIn}>
+                                  ✓
+                                </span>
+                              ) : (
+                                ''
+                              )}
                             </span>
                             {given.cron}
                           </span>
@@ -786,7 +836,11 @@ export default function Game() {
             </ul>
 
             {result && schedule ? (
-              <div className={shared.result} role="status" data-result>
+              <div
+                className={`${shared.result} ${doneFlash > 0 && !reduced ? styles.late : ''}`}
+                role="status"
+                data-result
+              >
                 <h2 className={shared.resultTitle}>Three schedules matched</h2>
                 <p className={shared.resultBody}>
                   In {fmtMs(result.ms)} and {result.toggles} {togglesWord(result.toggles)}. The three rows are a bar

@@ -25,7 +25,9 @@ export default function PaletteButton() {
         <path d="M10.4 10.4 14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
       </svg>
       <span className={styles.navLabel}>Search</span>
-      {mod ? <kbd className={styles.navKbd}>{mod}</kbd> : null}
+      <kbd className={styles.navKbd} aria-hidden={!mod}>
+        {mod ?? ''}
+      </kbd>
     </button>
   );
 }

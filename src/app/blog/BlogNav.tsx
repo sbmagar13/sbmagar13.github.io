@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 
 const LINKS = [
   { href: '/work', label: '/work' },

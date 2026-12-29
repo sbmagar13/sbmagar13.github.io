@@ -54,14 +54,25 @@
   stroke-width: 1.4;
   stroke-linecap: round;
   fill: none;
+  transition: stroke-width 0.12s ease-out;
 }
 
 .cableCross {
   stroke: var(--signal);
 }
 
+/* A crossing that just cleared: the cable fades from signal back to ink.
+   Only the clearing cable carries the transition, so a new crossing snaps. */
+.cableClearing,
 .solved .cable {
-  transition: stroke 0.3s ease;
+  transition:
+    stroke 0.2s ease-out,
+    stroke-width 0.12s ease-out;
+}
+
+/* The cables on the port in hand draw a pixel heavier. */
+.cableHeld {
+  stroke-width: 2.4;
 }
 
 .portG {
@@ -102,7 +113,7 @@
 
 .overlay .port {
   transform: scale(1.15);
-  animation: lift 0.12s ease;
+  animation: lift 0.12s ease-out both;
 }
 
 @keyframes lift {
@@ -114,13 +125,27 @@
   }
 }
 
+/* Let go: the real node comes back from the lifted size. */
+.portDrop {
+  animation: drop 0.12s ease-out both;
+}
+
+@keyframes drop {
+  from {
+    transform: scale(1.15);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 .portG:focus-visible .port {
   stroke: var(--signal);
   stroke-width: 2;
 }
 
 .settled .port {
-  animation: pulse 0.45s ease;
+  animation: pulse 0.3s ease-out both;
 }
 
 @keyframes pulse {
@@ -128,7 +153,7 @@
     transform: scale(1);
   }
   40% {
-    transform: scale(1.35);
+    transform: scale(1.2);
   }
   100% {
     transform: scale(1);
@@ -170,6 +195,16 @@
   stroke: var(--signal);
   stroke-width: 1;
   stroke-dasharray: 2 2;
+  animation: fadeIn 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .hintLead {
@@ -207,12 +242,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .port,
+  .cable,
+  .cableClearing,
   .solved .cable {
     transition: none;
   }
 
   .settled .port,
   .overlay .port,
+  .portDrop,
+  .hintGhost,
   .hintPulse {
     animation: none;
   }

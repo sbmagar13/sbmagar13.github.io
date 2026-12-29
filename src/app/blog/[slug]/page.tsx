@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { coverSources } from '@/lib/covers';
 import {
   getBlogSlugs,
@@ -132,7 +132,7 @@ export default async function BlogPostPage({
               <time dateTime={post.date}>{formatDate(post.date)}</time>, {post.readTime} read
             </>
           }
-          title={post.title}
+          title={<span style={{ viewTransitionName: `post-${post.slug}` }}>{post.title}</span>}
           lede={post.excerpt}
         >
           <p className="mt-4 text-[0.9375rem] text-ink-2">

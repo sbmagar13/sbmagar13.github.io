@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import LearnPage, { learnMetadata } from '@/components/Learn/LearnPage';
 import { SectionTitle } from '@/components/Site/Page';
 import shared from '@/components/Learn/learn.module.css';

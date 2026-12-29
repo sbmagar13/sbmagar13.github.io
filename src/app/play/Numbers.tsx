@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { SectionTitle } from '@/components/Site/Page';
 import { fmtMs, readStore } from '@/components/Play/lib';
 import { fmtSize, fmtTile } from './bytes/logic';

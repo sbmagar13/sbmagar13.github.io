@@ -2,6 +2,7 @@
    Left aligned throughout; the text column is narrower than the map. */
 
 .page {
+  min-height: 100vh;
   min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
@@ -99,9 +100,14 @@
   text-underline-offset: 3px;
   text-decoration-color: var(--rule);
   text-decoration-thickness: 1px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.inlineLink:hover {
+.inlineLink:hover,
+.inlineLink:active {
   text-decoration-color: var(--signal);
 }
 
@@ -113,6 +119,7 @@
   max-width: 780px;
   list-style: none;
   border-top: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .note {
@@ -121,6 +128,7 @@
   column-gap: 1.5rem;
   padding: 1.5rem 0;
   border-bottom: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .noteYear {
@@ -212,6 +220,7 @@
   max-width: 780px;
   list-style: none;
   border-top: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .labItem {
@@ -221,6 +230,7 @@
   align-items: baseline;
   padding: 1.1rem 0;
   border-bottom: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .labTitle {
@@ -228,10 +238,17 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.labTitle:hover {
+.labTitle:hover,
+.labTitle:active {
   text-decoration-color: var(--signal);
 }
 
@@ -258,6 +275,7 @@
   max-width: 780px;
   list-style: none;
   border-top: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .post {
@@ -266,6 +284,7 @@
   column-gap: 1.5rem;
   padding: 1.1rem 0;
   border-bottom: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
 }
 
 .postDate {
@@ -281,10 +300,17 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--rule);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
-.postTitle:hover {
+.postTitle:hover,
+.postTitle:active {
   text-decoration-color: var(--signal);
 }
 

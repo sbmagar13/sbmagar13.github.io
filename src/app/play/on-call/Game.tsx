@@ -10,6 +10,7 @@ import shared from '@/components/Play/play.module.css';
 import styles from './game.module.css';
 import { lessonFor, meansFor } from './lessons';
 import {
+  NIGHT,
   ack,
   create,
   median,
@@ -74,6 +75,16 @@ function times(n: number): string {
   return n === 2 ? 'twice' : `${n} times`;
 }
 
+// Two names for one animation, so a repeat of the same event runs it again.
+function alt(n: number): 'a' | 'b' {
+  return n % 2 ? 'a' : 'b';
+}
+
+// The longest name the night has, so the bar reserves its width once.
+const NIGHT_ROOM = NIGHT.reduce((w, n) => (n.label.length > w.length ? n.label : w), '');
+// How long the old name stays while the new one fades in, in ms.
+const WORD_MS = 200;
+
 export default function Game() {
   // The game lives in a ref and ticks every frame. React only re-renders
   // when something discrete happened (rev) or the shift clock moved a second.
@@ -93,12 +104,15 @@ export default function Game() {
   const [career, setCareer] = useStored<Career>(CAREER_KEY, NO_CAREER);
   // Decided once per shift, when it ends.
   const [verdict, setVerdict] = useState<{ newBest: boolean; before: Best | null } | null>(null);
+  // Counts strikes as they land, for the pager's shake and the count's pulse.
+  const [shake, setShake] = useState(0);
 
   const commit = useCallback(
     (next: State) => {
       const prev = stateRef.current;
       if (next === prev) return;
       stateRef.current = next;
+      if (next.strikes.length > prev.strikes.length) setShake((k) => k + 1);
       if (next.phase === 'over' && prev.phase !== 'over') {
         const before = bestRef.current;
         const newBest = !before || next.t > before.ms;
@@ -202,6 +216,20 @@ export default function Game() {
   const medianText = medianMs === null ? 'none yet' : fmtAck(medianMs);
   const strikes = view.strikes.length;
   const running = view.phase === 'running';
+
+  // The night's name crosses over when it changes: the old word fades
+  // where it was while the new one fades in.
+  const night = nightPhase(view.t);
+  const [nightGhost, setNightGhost] = useState<string | null>(null);
+  const lastNight = useRef(night);
+  useEffect(() => {
+    const prev = lastNight.current;
+    lastNight.current = night;
+    if (prev === night || reduced) return;
+    setNightGhost(prev);
+    const id = window.setTimeout(() => setNightGhost(null), WORD_MS + 20);
+    return () => window.clearTimeout(id);
+  }, [night, reduced]);
   const announce = view.phase === 'over' ? `${view.last ?? ''} Shift over after ${fmtMs(view.t)}.` : (view.last ?? '');
   const shareLine = `On call: ${fmtMs(view.t)} shift, ${view.acked} acknowledged, median ${medianText}\n${SHARE_URL}`;
   const learned = view.phase === 'over' ? topSymptoms(view.ackedSymptoms, 6) : [];
@@ -209,7 +237,12 @@ export default function Game() {
   return (
     <div>
       <div className={`${shared.board} ${styles.board}`}>
-        <div className={styles.pager} data-phase={view.phase} inert={!running}>
+        <div
+          className={styles.pager}
+          data-phase={view.phase}
+          data-shake={shake > 0 && !reduced ? alt(shake) : undefined}
+          inert={!running}
+        >
           {view.slots.map((a, i) => (
             <Slot
               key={i}
@@ -257,8 +290,15 @@ export default function Game() {
         </li>
         <li>
           <span className={shared.barLabel}>Right now</span>
-          <span className={styles.barWord} data-night>
-            {nightPhase(view.t)}
+          <span className={styles.barWord} data-night data-room={NIGHT_ROOM}>
+            {nightGhost ? (
+              <span className={styles.wordOut} aria-hidden>
+                {nightGhost}
+              </span>
+            ) : null}
+            <span key={night} className={nightGhost ? styles.wordIn : undefined}>
+              {night}
+            </span>
           </span>
         </li>
         <li>
@@ -271,7 +311,12 @@ export default function Game() {
         </li>
         <li>
           <span className={shared.barLabel}>Strikes</span>
-          <span className={`${shared.barValue} ${strikes > 0 ? shared.barValueLive : ''}`}>{strikes} of 3</span>
+          <span
+            className={`${shared.barValue} ${styles.strikes} ${strikes > 0 ? shared.barValueLive : ''}`}
+            data-pulse={shake > 0 && !reduced ? alt(shake) : undefined}
+          >
+            {strikes} of 3
+          </span>
         </li>
       </ul>
 

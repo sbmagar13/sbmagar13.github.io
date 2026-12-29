@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import Link from '@/components/Site/Link';
 import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
 import { SITE_URL, breadcrumb } from '@/lib/seo';
 import Fact from '@/components/Learn/Fact';
@@ -55,12 +56,14 @@ export default function LearnHub() {
 
       <ul className={styles.grid}>
         {LEARN.map((p, i) => (
-          <li key={p.slug} className={styles.card}>
+          <li key={p.slug} className={styles.card} data-spot="" style={{ '--i': i } as CSSProperties}>
             <Link href={`/learn/${p.slug}`} className={styles.cardLink}>
               <span className={styles.cardKicker}>
                 <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span> {p.kind}
               </span>
-              <span className={styles.cardTitle}>{p.title}</span>
+              <span className={styles.cardTitle} style={{ viewTransitionName: `learn-${p.slug}` }}>
+                {p.title}
+              </span>
               <span className={styles.cardBlurb}>{p.blurb}</span>
             </Link>
           </li>

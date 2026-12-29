@@ -346,6 +346,16 @@ export default function Game() {
   const progress = last && counted !== null && last.truth > 0 ? Math.min(1, counted / last.truth) : 0;
   const runningTotal = play.results.reduce((s, r) => s + r.score, 0);
 
+  // The score in the head flashes once each time it goes up. A counter, so
+  // a second rise remounts the number and flashes again; a reset to zero
+  // for a new game does not.
+  const prevTotal = useRef(0);
+  const [scoreFlash, setScoreFlash] = useState(0);
+  useEffect(() => {
+    if (runningTotal > prevTotal.current) setScoreFlash((k) => k + 1);
+    prevTotal.current = runningTotal;
+  }, [runningTotal]);
+
   // ---- end card ------------------------------------------------------------
 
   if (showingEnd && result && day !== null && puzzleDay !== null) {
@@ -450,7 +460,10 @@ export default function Game() {
           </button>
         ) : (
           <span className={styles.headScore}>
-            Score <b>{runningTotal}</b>
+            Score{' '}
+            <b key={scoreFlash} className={scoreFlash > 0 ? styles.scoreUp : ''}>
+              {runningTotal}
+            </b>
           </span>
         )}
       </div>
@@ -492,16 +505,20 @@ export default function Game() {
             <p className={styles.verdict}>{verdict(last.score)}</p>
             <div className={styles.readoutRow} aria-hidden>
               <span className={styles.readout}>
-                <span className={`${styles.big} ${styles.bigLive}`}>{fmtTruth(counted ?? 0)}</span>
+                {/* Keyed on the round so the press plays on every Lock in. */}
+                <span key={play.idx} className={`${styles.big} ${styles.bigLive} ${styles.bigPress}`}>
+                  {fmtTruth(counted ?? 0)}
+                </span>
                 <span className={styles.unit}>ms</span>
               </span>
             </div>
+            {/* The rest arrives in reading order, one beat apart. */}
             {!last.measured ? (
-              <p className={styles.scale} data-scale>
-                {scaleLine(last.truth)} {soundLine(last.truth)}
+              <p className={`${styles.scale} ${styles.enter} ${styles.enter1}`} data-scale>
+                {scaleLine(last.truth)} <span className={`${styles.fade} ${styles.enter2}`}>{soundLine(last.truth)}</span>
               </p>
             ) : null}
-            <ul className={shared.bar} aria-hidden>
+            <ul className={`${shared.bar} ${styles.enter} ${styles.enter3}`} aria-hidden>
               <li>
                 <span className={shared.barLabel}>You said</span>
                 <span className={shared.barValue}>{fmtGuess(last.guess)} ms</span>
@@ -515,7 +532,7 @@ export default function Game() {
                 <span className={shared.barValue}>{last.score} / 100</span>
               </li>
             </ul>
-            <div className={styles.reach} data-reach>
+            <div className={`${styles.reach} ${styles.enter} ${styles.enter4}`} data-reach>
               <div className={styles.reachTrack} aria-hidden>
                 <span className={styles.reachFill} style={{ width: `${reachPercent(last.km) * progress}%` }} />
               </div>
@@ -524,9 +541,9 @@ export default function Game() {
               </span>
             </div>
             {last.measured ? (
-              <p className={shared.note}>{measuredNote(last.km, last.truth)}</p>
+              <p className={`${shared.note} ${styles.enter} ${styles.enter5}`}>{measuredNote(last.km, last.truth)}</p>
             ) : (
-              <p className={styles.request} data-request>
+              <p className={`${styles.request} ${styles.enter} ${styles.enter5}`} data-request>
                 Over HTTPS on this path, the first byte needs at least three round trips: TCP handshake, TLS 1.3
                 handshake, then the request. That is at least{' '}
                 <span className={styles.requestValue}>{fmtTruth(firstByteMs(last.truth))} ms</span> before anything

@@ -168,6 +168,10 @@ export default function Game() {
   const [crossings, setCrossings] = useState(0);
   const [moves, setMoves] = useState(0);
   const [dragId, setDragId] = useState<number | null>(null);
+  // The port just let go, settling back from the lifted size.
+  const [dropped, setDropped] = useState<number | null>(null);
+  // How far the hint's lead line has drawn from the port to its spot, 0 to 1.
+  const [lead, setLead] = useState(1);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const [solvedMs, setSolvedMs] = useState<number | null>(null);
@@ -194,6 +198,9 @@ export default function Game() {
   const hintRef = useRef<number | null>(null);
   const hintsRef = useRef(0);
   const blendRef = useRef(0);
+  // When each cable last stopped crossing anything, so it can fade from
+  // signal back to ink instead of snapping. A new crossing still snaps.
+  const clearedRef = useRef<number[]>([]);
 
   const solved = solvedMs !== null;
   const today = useMemo(() => dayLabel(), []);
@@ -213,12 +220,14 @@ export default function Game() {
     hintRef.current = null;
     hintsRef.current = 0;
     blendRef.current = 0;
+    clearedRef.current = [];
     setRound(r);
     setPos(p);
     setPerEdge(c.perEdge.slice());
     setCrossings(c.pairs.size);
     setMoves(0);
     setDragId(null);
+    setDropped(null);
     setStartedAt(null);
     setSolvedMs(null);
     setBest(null);
@@ -252,6 +261,14 @@ export default function Game() {
     startRef.current = now;
     setStartedAt(now);
     setTick(now);
+  }, []);
+
+  // Note which cables went from crossing to clear in this update.
+  const markCleared = useCallback((before: number[], after: number[]) => {
+    const now = performance.now();
+    for (let i = 0; i < after.length; i++) {
+      if (before[i] > 0 && after[i] === 0) clearedRef.current[i] = now;
+    }
   }, []);
 
   const finish = useCallback((r: Round) => {
@@ -295,6 +312,7 @@ export default function Game() {
         setHint(null);
       }
       const c = fullCrossings(posRef.current, rk.edges);
+      markCleared(crossRef.current.perEdge, c.perEdge);
       crossRef.current = c;
       setPos(posRef.current);
       setPerEdge(c.perEdge.slice());
@@ -303,7 +321,7 @@ export default function Game() {
       if (c.pairs.size === 0) finish(r);
       else setAnnounce(`${c.pairs.size} crossing${c.pairs.size === 1 ? '' : 's'} left`);
     },
-    [finish],
+    [finish, markCleared],
   );
 
   // One state update per animation frame while dragging.
@@ -315,11 +333,13 @@ export default function Game() {
     next[d.id] = d.target;
     d.target = null;
     posRef.current = next;
+    const before = crossRef.current.perEdge.slice();
     updateCrossings(crossRef.current, next, rack.edges, rack.incident[d.id]);
+    markCleared(before, crossRef.current.perEdge);
     setPos(next);
     setPerEdge(crossRef.current.perEdge.slice());
     setCrossings(crossRef.current.pairs.size);
-  }, [rack]);
+  }, [rack, markCleared]);
 
   const onPointerDown = (e: ReactPointerEvent<SVGGElement>, id: number) => {
     if (solved || !rack || size.w === 0) return;
@@ -346,6 +366,7 @@ export default function Game() {
       target: null,
       moved: false,
     };
+    setDropped(null);
     setDragId(id);
   };
 
@@ -378,6 +399,7 @@ export default function Game() {
     }
     dragRef.current = null;
     setDragId(null);
+    setDropped(d.id);
     commitFull(round, rack, d.id, d.moved);
   };
 
@@ -471,6 +493,26 @@ export default function Game() {
     return () => cancelAnimationFrame(id);
   }, [reveal, reduced]);
 
+  // A new hint: its lead line draws from the port to the spot over 240 ms.
+  // Under reduced motion it is simply there.
+  useEffect(() => {
+    if (hint === null) return;
+    if (reduced) {
+      setLead(1);
+      return;
+    }
+    setLead(0);
+    const t0 = performance.now();
+    let id = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / 240);
+      setLead(1 - (1 - t) ** 3);
+      if (t < 1) id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(id);
+  }, [hint, reduced]);
+
   useEffect(() => {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -538,6 +580,11 @@ export default function Game() {
       : '';
 
   const hinted = hint !== null && !solved && hint < shown.length;
+  // A cable that stopped crossing within the last quarter second fades back
+  // to ink; its class carries the transition, so a fresh crossing still snaps.
+  const renderedAt = performance.now();
+  const clearing = (i: number) => perEdge[i] === 0 && renderedAt - (clearedRef.current[i] ?? -Infinity) < 250;
+  const leadEnd = hinted && hint !== null && rack ? lerp(shown[hint], rack.solution[hint], lead) : null;
 
   return (
     <div className={styles.wrap}>
@@ -592,7 +639,12 @@ export default function Game() {
               {rack.edges.map((e, i) => (
                 <line
                   key={i}
-                  className={`${styles.cable} ${perEdge[i] > 0 ? styles.cableCross : ''}`}
+                  className={[
+                    styles.cable,
+                    perEdge[i] > 0 ? styles.cableCross : '',
+                    clearing(i) ? styles.cableClearing : '',
+                    dragId !== null && (e.a === dragId || e.b === dragId) ? styles.cableHeld : '',
+                  ].join(' ')}
                   x1={shown[e.a].x * w}
                   y1={shown[e.a].y * h}
                   x2={shown[e.b].x * w}
@@ -600,16 +652,17 @@ export default function Game() {
                 />
               ))}
             </g>
-            {hinted && hint !== null ? (
+            {hinted && hint !== null && leadEnd ? (
               // Where the hinted port goes: a ghost square at its spot in
-              // the arrangement, with a dashed lead from the port.
-              <g aria-hidden="true" className={styles.hintLayer}>
+              // the arrangement, with a dashed lead from the port. Keyed on
+              // the port so a new hint fades and draws again.
+              <g aria-hidden="true" className={styles.hintLayer} key={`hint-${hint}`}>
                 <line
                   className={styles.hintLead}
                   x1={shown[hint].x * w}
                   y1={shown[hint].y * h}
-                  x2={rack.solution[hint].x * w}
-                  y2={rack.solution[hint].y * h}
+                  x2={leadEnd.x * w}
+                  y2={leadEnd.y * h}
                 />
                 <rect
                   className={styles.hintGhost}
@@ -637,7 +690,15 @@ export default function Game() {
                   onKeyDown={(e) => onKeyDown(e, id)}
                 >
                   <rect className={styles.hit} x={-HIT / 2} y={-HIT / 2} width={HIT} height={HIT} />
-                  <rect className={styles.port} x={-PORT / 2} y={-PORT / 2} width={PORT} height={PORT} rx={1} />
+                  <rect
+                    className={`${styles.port} ${dropped === id ? styles.portDrop : ''}`}
+                    x={-PORT / 2}
+                    y={-PORT / 2}
+                    width={PORT}
+                    height={PORT}
+                    rx={1}
+                    onAnimationEnd={dropped === id ? () => setDropped(null) : undefined}
+                  />
                 </g>
               );
             })}

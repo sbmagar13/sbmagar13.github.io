@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { PageShell, PageHeader } from '@/components/Site/Page';
 import { GAMES, TAG_LABEL, getGame } from '@/app/play/games';
 import { SITE_URL, PERSON_ID, breadcrumb } from '@/lib/seo';
 import Visited from './Visited';
+import { GLYPHS } from '@/app/play/Glyphs';
 import styles from './gamepage.module.css';
 
 // Metadata for a game route, from the registry, so titles and descriptions
@@ -36,6 +37,7 @@ export default function GamePage({
   children: ReactNode;
 }) {
   const g = getGame(slug);
+  const Glyph = GLYPHS[slug];
   const others = GAMES.filter((x) => x.slug !== slug);
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -67,8 +69,15 @@ export default function GamePage({
             <span>{g.tags.map((t) => TAG_LABEL[t]).join(', ')}</span>
           </span>
         }
-        title={g.title}
+        title={<span style={{ viewTransitionName: `game-${slug}` }}>{g.title}</span>}
         lede={g.blurb}
+        aside={
+          Glyph ? (
+            <span className={styles.headerGlyph} style={{ viewTransitionName: `glyph-${slug}` }} aria-hidden>
+              <Glyph live={styles.headerLive} />
+            </span>
+          ) : null
+        }
       >
         {how ? <p className={styles.how}>{how}</p> : null}
       </PageHeader>
@@ -76,7 +85,7 @@ export default function GamePage({
       <Visited slug={slug} />
       {children}
 
-      <nav aria-label="Other games" className={styles.others}>
+      <nav aria-label="Other games" className={styles.others} data-reveal="">
         <h2 className={styles.othersTitle}>More to play</h2>
         <ul className={styles.othersList}>
           {others.map((o) => (

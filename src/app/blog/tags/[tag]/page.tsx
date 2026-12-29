@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { getAllTags, getPostsByTag } from '@/lib/blog';
 import { SITE_URL, breadcrumb } from '@/lib/seo';
 import { PageShell, PageHeader } from '@/components/Site/Page';

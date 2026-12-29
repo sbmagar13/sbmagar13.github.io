@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { SITE_URL, breadcrumb } from '@/lib/seo';
 import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
 import styles from './colophon.module.css';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Site/Link';
 import { ThemeToggle } from './ThemeToggle';
 import PaletteButton from '@/components/Palette/PaletteButton';
 import styles from './site.module.css';
@@ -17,7 +17,12 @@ export default function SiteNav({ current }: { current?: NavKey }) {
   return (
     <header className={styles.nav}>
       <div className={styles.navInner}>
-        <Link href="/" className={styles.brand} aria-current={current === 'home' ? 'page' : undefined}>
+        <Link
+          href="/"
+          className={styles.brand}
+          aria-current={current === 'home' ? 'page' : undefined}
+          style={current === 'home' ? { viewTransitionName: 'nav-current' } : undefined}
+        >
           Sagar Budhathoki
         </Link>
         <nav aria-label="Site" className={styles.links}>
@@ -27,6 +32,7 @@ export default function SiteNav({ current }: { current?: NavKey }) {
               href={l.href}
               className={styles.link}
               aria-current={current === l.key ? 'page' : undefined}
+              style={current === l.key ? { viewTransitionName: 'nav-current' } : undefined}
             >
               {l.label}
             </Link>

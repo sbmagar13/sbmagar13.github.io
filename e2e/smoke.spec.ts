@@ -266,7 +266,8 @@ test.describe('play', () => {
     });
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Your year' })).toBeVisible();
-    await expect(page.getByText(/2 days played/)).toBeVisible();
+    // The numbers section counts the same two days, so match the year line's own tail.
+    await expect(page.getByText(/2 days played, longest run/)).toBeVisible();
     await page.goto('/play/status/');
     await expect(page.getByRole('button', { name: 'Share as image' })).toBeVisible();
   });

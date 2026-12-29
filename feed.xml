@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>DevOps Runbooks &amp; Insights</title>
+    <title>Sagar Budhathoki, writing</title>
     <link>https://sagarbudhathoki.com/</link>
-    <description>Technical articles, guides, and thoughts on DevOps, infrastructure, and software development.</description>
+    <description>Notes from running a European SaaS on AWS from Kathmandu: Vim, shells, incidents, and the occasional postmortem.</description>
     <language>en</language>
     <atom:link href="https://sagarbudhathoki.com/feed.xml" rel="self" type="application/rss+xml" />
     <item>

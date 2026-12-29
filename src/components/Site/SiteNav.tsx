@@ -1,6 +1,7 @@
 import Link from '@/components/Site/Link';
 import { ThemeToggle } from './ThemeToggle';
 import PaletteButton from '@/components/Palette/PaletteButton';
+import NavScroll from './NavScroll';
 import styles from './site.module.css';
 
 export type NavKey = 'home' | 'work' | 'writing' | 'play' | 'learn' | 'lab' | 'resume';
@@ -15,7 +16,8 @@ const LINKS: { key: NavKey; href: string; label: string }[] = [
 
 export default function SiteNav({ current }: { current?: NavKey }) {
   return (
-    <header className={styles.nav}>
+    <header className={`${styles.nav} site-nav`}>
+      <NavScroll />
       <div className={styles.navInner}>
         <Link
           href="/"

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type React from 'react';
 import SiteNav, { type NavKey } from './SiteNav';
 import SiteFooter from './SiteFooter';
 import styles from './site.module.css';
@@ -27,6 +28,25 @@ export function PageShell({
   );
 }
 
+// A string split into words that rise in one after another (the .word
+// rule in globals.css). Anything that is not a plain string is left alone.
+export function Words({ text }: { text: ReactNode }) {
+  if (typeof text !== 'string') return <>{text}</>;
+  const words = text.split(' ');
+  return (
+    <>
+      {words.map((w, i) => (
+        <span key={i}>
+          <span className="word" style={{ '--w': i } as React.CSSProperties}>
+            {w}
+          </span>
+          {i < words.length - 1 ? ' ' : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
 // Page title block: an optional small line above (a date, a section), the
 // h1, and a lede in the secondary ink. No eyebrows in caps, no rules.
 export function PageHeader({
@@ -47,7 +67,9 @@ export function PageHeader({
     <header className={aside ? `${styles.pageHeader} ${styles.pageHeaderAside}` : styles.pageHeader}>
       <div className={styles.pageHeaderText}>
         {kicker ? <p className={styles.kicker}>{kicker}</p> : null}
-        <h1 className={styles.pageTitle}>{title}</h1>
+        <h1 className={styles.pageTitle}>
+          <Words text={title} />
+        </h1>
         {lede ? <p className={styles.pageLede}>{lede}</p> : null}
         {children}
       </div>

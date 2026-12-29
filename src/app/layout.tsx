@@ -7,6 +7,7 @@ import SunTheme from "@/components/Site/SunTheme";
 import { ViewTransitions } from "@/components/Site/transitions";
 import Spotlight from "@/components/Site/Spotlight";
 import Reveal from "@/components/Site/Reveal";
+import Cursor from "@/components/Site/Cursor";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -179,7 +180,9 @@ export default function RootLayout({
           <Palette />
           <Spotlight />
           <Reveal />
+          <Cursor />
         </ViewTransitions>
+        <div className="grain" aria-hidden="true" />
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).
             Register the code 'sbmagar13' at goatcounter.com to activate;
             until then the beacon 404s harmlessly. */}

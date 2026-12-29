@@ -3,7 +3,26 @@
 
 .nav {
   position: relative;
-  z-index: 2;
+  z-index: 20;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.24s ease;
+}
+
+/* From tablet up the nav stays, blurring what slides beneath it. On a
+   phone it wraps to two rows and would take too much of the screen. */
+@media (min-width: 600px) {
+  .nav {
+    position: sticky;
+    top: 0;
+    background: var(--scrim);
+    background: color-mix(in srgb, var(--paper) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  .navInner {
+    padding-bottom: 0.9rem;
+  }
 }
 
 .navInner {
@@ -350,7 +369,7 @@
 .pageTitle {
   margin: 0;
   max-width: 20ch;
-  font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+  font-size: clamp(2rem, 3.8vw, 3rem);
   font-weight: 600;
   font-variation-settings: 'wdth' 110;
   line-height: 1.05;

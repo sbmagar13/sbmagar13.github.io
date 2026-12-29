@@ -8,7 +8,7 @@
   overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: 3px;
-  background: var(--paper);
+  background: var(--paper-2);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -122,8 +122,9 @@
   min-width: 1.5em;
   padding: 0.05rem 0.4rem;
   border: 1px solid var(--rule);
+  border-bottom-width: 2px;
   border-radius: 3px;
-  background: var(--land);
+  background: var(--paper-2);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.8125rem;
   line-height: 1.4;
@@ -147,6 +148,7 @@
   padding: 1.1rem 1.25rem 1.25rem;
   border: 1px solid var(--rule);
   border-radius: 3px;
+  background: var(--paper-2);
   animation: settle 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 

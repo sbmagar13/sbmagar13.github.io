@@ -245,6 +245,17 @@ test.describe('play', () => {
     await expect.poll(() => page.evaluate(() => document.querySelectorAll('[data-reveal]:not([data-in])').length)).toBe(0);
   });
 
+  test('titles keep their spaces when split into words, and the cursor ring is desktop only', async ({ page, isMobile }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Go on. Break it.');
+    await page.goto('/play/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Play');
+    await page.mouse.move(200, 300);
+    const ring = await page.locator('.cursor-ring').count();
+    expect(ring).toBe(isMobile ? 0 : 1);
+    await expect(page.locator('.grain')).toHaveCount(1);
+  });
+
   test('/tools/ explains a cron expression', async ({ page }) => {
     await page.goto('/tools/');
     await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();

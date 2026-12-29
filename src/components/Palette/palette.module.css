@@ -54,7 +54,7 @@
   flex-direction: column;
   border: 1px solid var(--rule);
   border-radius: 3px;
-  background: var(--paper);
+  background: var(--paper-2);
   color: var(--ink);
   font-family: var(--font-archivo), system-ui, sans-serif;
   animation: rise 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;

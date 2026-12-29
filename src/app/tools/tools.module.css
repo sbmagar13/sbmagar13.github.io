@@ -74,7 +74,7 @@
   border: 1px solid var(--rule);
   border-radius: 3px;
   padding: clamp(1rem, 2.5vw, 1.5rem);
-  background: var(--paper);
+  background: var(--paper-2);
   transition:
     border-color 0.24s ease,
     background-color 0.24s ease;
@@ -102,7 +102,7 @@
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--rule);
   border-radius: 3px;
-  background: var(--paper);
+  background: var(--paper-3);
   color: var(--ink);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   /* 16px so iOS does not zoom the page when the field takes focus */
@@ -118,6 +118,13 @@
 .input::placeholder,
 .textarea::placeholder {
   color: var(--ink-3);
+}
+
+.input:focus-visible,
+.textarea:focus-visible {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
 }
 
 .input:hover,

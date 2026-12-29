@@ -31,7 +31,7 @@
   padding: 0.8rem 0.95rem 0.9rem;
   border: 1px solid var(--rule);
   border-radius: 3px;
-  background: var(--paper);
+  background: var(--paper-2);
   color: var(--ink);
   pointer-events: auto;
   animation: rise 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;

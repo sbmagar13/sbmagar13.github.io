@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/components/Site/Link';
+import { Words } from '@/components/Site/Page';
 import { STORIES } from '@/data/career';
 import { getAllBlogPosts } from '@/lib/blog';
 import Atlas from '@/components/Atlas/Atlas';
@@ -124,7 +125,9 @@ export default function HomePage() {
 
       <main className={styles.wrap}>
         <section className={styles.hero}>
-          <h1 className={styles.h1}>Go on. Break it.</h1>
+          <h1 className={styles.h1}>
+            <Words text="Go on. Break it." />
+          </h1>
           <p className={styles.lede}>
             I&rsquo;m Sagar Budhathoki, senior DevOps / SRE engineer and the only platform engineer
             on a European SaaS, working from Kathmandu. This is a working model of that platform:

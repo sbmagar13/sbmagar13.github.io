@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens. Two themes, day and night, switched by data-theme on <html>.
+   Design tokens (two themes, three surface tiers, one accent). Two themes, day and night, switched by data-theme on <html>.
    Day is chart paper, not cream; night is a deep slate, not a tinted black.
    One accent, the magenta of aeronautical charts, is reserved for the live
    layer: the visitor, the arcs, the measured numbers.
@@ -22,6 +22,9 @@
   --signal-soft: rgba(181, 39, 110, 0.12);
   --scrim: rgba(236, 238, 234, 0.78);
   --glow: rgba(181, 39, 110, 0.2);
+  /* Surfaces: a raised sheet for cards and boards, a recessed one for fields. */
+  --paper-2: #f3f4f1;
+  --paper-3: #e3e6e1;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -42,6 +45,8 @@
   --signal-soft: rgba(240, 139, 193, 0.14);
   --scrim: rgba(18, 26, 33, 0.78);
   --glow: rgba(240, 139, 193, 0.22);
+  --paper-2: #172028;
+  --paper-3: #0e151b;
   color-scheme: dark;
 }
 
@@ -59,6 +64,8 @@
   --color-land: var(--land);
   --color-signal: var(--signal);
   --color-signal-soft: var(--signal-soft);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
   --font-sans: var(--font-archivo);
   --font-mono: var(--font-plex-mono);
 }
@@ -66,6 +73,17 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--ink-3) transparent;
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: var(--signal-soft);
+  color: var(--ink);
+}
+
+p {
+  text-wrap: pretty;
 }
 
 body {
@@ -308,7 +326,7 @@ main [id] {
 @keyframes vt-out {
   to {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-6px) scale(0.985);
   }
 }
 
@@ -369,3 +387,100 @@ html[data-reveal-ready] [data-reveal]:not([data-in]) {
   }
 }
 
+
+/* ---------------------------------------------------------------------------
+   The cursor ring: a hairline circle that trails the pointer, grows over
+   anything you can press, hides over text fields and on touch. The native
+   cursor stays. Drawn in difference blend so it reads on both themes.
+   ------------------------------------------------------------------------- */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 90;
+  mix-blend-mode: difference;
+  transition:
+    width 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.3s ease,
+    border-width 0.2s ease;
+  will-change: transform;
+}
+
+.cursor-ring[data-on] {
+  opacity: 0.75;
+}
+
+.cursor-ring[data-hover] {
+  width: 44px;
+  height: 44px;
+  opacity: 0.9;
+}
+
+.cursor-ring[data-press] {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+}
+
+.cursor-ring[data-text] {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Paper grain: a faint noise over everything, so the paper is paper.
+   ------------------------------------------------------------------------- */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+:root[data-theme='day'] .grain {
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+}
+
+@media print {
+  .grain,
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Titles arrive a word at a time (Site/Page.tsx splits them). From a faint
+   paint, not from nothing, so the largest paint is not delayed.
+   ------------------------------------------------------------------------- */
+.word {
+  display: inline-block;
+  animation: wordIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--w, 0) * 45ms);
+}
+
+@keyframes wordIn {
+  from {
+    opacity: 0.3;
+    transform: translateY(0.3em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The sticky nav draws its hairline once the page has scrolled. */
+html[data-scrolled] .site-nav {
+  border-bottom-color: var(--rule);
+}

@@ -8,6 +8,7 @@
 // their own keys.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
 import { useNavigate } from '@/components/Site/transitions';
 import { unlockDiscovery } from '@/lib/discoveries';
@@ -90,6 +91,29 @@ export default function Palette() {
   const listRef = useRef<HTMLUListElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
 
+  // The box morphs out of the nav's search button and back into it through
+  // the View Transitions API where the browser has it and motion is welcome;
+  // elsewhere the box fades the old way. `data-palette` on <html> hands the
+  // shared name from the button to the box for the duration.
+  const morph = useCallback((change: () => void, opening: boolean): boolean => {
+    const root = document.documentElement;
+    let reduced = false;
+    try {
+      reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      // treat as not reduced
+    }
+    if (typeof document.startViewTransition !== 'function' || reduced || root.classList.contains('vt')) return false;
+    root.classList.add('vt', 'palette-vt');
+    const vt = document.startViewTransition(() => {
+      if (opening) root.dataset.palette = 'open';
+      else delete root.dataset.palette;
+      flushSync(change);
+    });
+    vt.finished.finally(() => root.classList.remove('vt', 'palette-vt'));
+    return true;
+  }, []);
+
   // Closing is two steps: mark the box as leaving so it can fade, then take
   // it down and hand focus back to wherever it came from.
   const finishClose = useCallback(() => {
@@ -98,6 +122,7 @@ export default function Palette() {
     setOpen(false);
     setQuery('');
     setStatus('');
+    delete document.documentElement.dataset.palette;
     const el = returnTo.current;
     returnTo.current = null;
     if (el && document.contains(el)) el.focus();
@@ -105,9 +130,10 @@ export default function Palette() {
 
   const close = useCallback(() => {
     if (closeTimer.current !== null) return;
+    if (morph(finishClose, false)) return;
     setClosing(true);
     closeTimer.current = window.setTimeout(finishClose, CLOSE_MS);
-  }, [finishClose]);
+  }, [finishClose, morph]);
 
   const show = useCallback(() => {
     if (closeTimer.current !== null) {
@@ -119,14 +145,14 @@ export default function Palette() {
       returnTo.current = document.activeElement as HTMLElement | null;
     }
     setRecent(readRecent());
-    setOpen(true);
+    if (!morph(() => setOpen(true), true)) setOpen(true);
     unlockDiscovery('palette');
     if (!cache) {
       loadIndex()
         .then((list) => setItems(list))
         .catch(() => setFailed(true));
     }
-  }, []);
+  }, [morph]);
 
   useEffect(
     () => () => {
@@ -158,6 +184,8 @@ export default function Palette() {
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus();
+    // The cursor ring glides over to the box, so the eye follows the hand.
+    if (inputRef.current) window.dispatchEvent(new CustomEvent('sb:cursor-to', { detail: inputRef.current }));
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -173,6 +201,7 @@ export default function Palette() {
     }
     setClosing(false);
     setOpen(false);
+    delete document.documentElement.dataset.palette;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
@@ -346,6 +375,9 @@ export default function Palette() {
     >
       <div
         className={styles.panel}
+        // Inline, because the CSS module would hash the name and the nav
+        // button's copy of it would no longer match.
+        style={{ viewTransitionName: 'palette' }}
         data-closing={closing ? '' : undefined}
         role="dialog"
         aria-modal="true"

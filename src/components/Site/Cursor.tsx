@@ -23,8 +23,8 @@ export default function Cursor() {
     let on = false;
 
     const step = () => {
-      x += (tx - x) * 0.22;
-      y += (ty - y) * 0.22;
+      x += (tx - x) * 0.18;
+      y += (ty - y) * 0.18;
       ring.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
       if (Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2) raf = requestAnimationFrame(step);
       else raf = 0;
@@ -62,11 +62,27 @@ export default function Cursor() {
       }
     };
 
+    // Something asked the ring to go and sit on an element (the search box
+    // when it opens); the next real pointer move takes over again.
+    const onSend = (e: Event) => {
+      const el = (e as CustomEvent<HTMLElement>).detail;
+      if (!el || !document.contains(el)) return;
+      const r = el.getBoundingClientRect();
+      tx = r.left + Math.min(28, r.width / 2);
+      ty = r.top + r.height / 2;
+      on = true;
+      ring.dataset.on = '';
+      ring.dataset.hover = '';
+      delete ring.dataset.text;
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    window.addEventListener('sb:cursor-to', onSend);
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerdown', onDown, { passive: true });
     document.addEventListener('pointerup', onUp, { passive: true });
     document.addEventListener('mouseout', onLeave, { passive: true });
     return () => {
+      window.removeEventListener('sb:cursor-to', onSend);
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('pointerup', onUp);

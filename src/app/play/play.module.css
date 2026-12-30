@@ -503,3 +503,13 @@
   font-size: 0.875rem;
   line-height: 1.45;
 }
+
+/* The shuffle light from "Dealer's choice" running along the cards. */
+.card[data-flash] {
+  border-color: var(--signal);
+  transform: translateY(-2px);
+}
+
+.card[data-flash]::before {
+  opacity: 1;
+}

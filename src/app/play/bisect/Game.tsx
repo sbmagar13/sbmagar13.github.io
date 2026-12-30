@@ -404,6 +404,7 @@ export default function Game() {
         <div
           ref={trackRef}
           className={[shared.board, styles.track].join(' ')}
+          data-won={done ? '' : undefined}
           role="slider"
           tabIndex={0}
           aria-label="Commit range. Pick a commit to test."

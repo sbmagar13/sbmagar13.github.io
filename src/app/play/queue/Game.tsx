@@ -381,7 +381,7 @@ export default function Game() {
         )}
       </p>
 
-      <div className={`${shared.board} ${styles.board}`} ref={boardRef}>
+      <div className={`${shared.board} ${styles.board}`} ref={boardRef} data-won={over ? '' : undefined}>
         {round && view && w > 0 ? (
           <Board w={w} curve={round.curve} view={view} need={over || finishedBefore ? (hind?.need ?? null) : null} />
         ) : null}

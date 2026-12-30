@@ -19,6 +19,51 @@
   outline-offset: 3px;
 }
 
+/* The board draws in when a game mounts. */
+.board {
+  animation: boardIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes boardIn {
+  from {
+    opacity: 0.4;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A sonar ring from the middle of the board when a round is won: the
+   games set data-won on their board (Untangle already carries
+   data-solved), the board clips it at its own edge. */
+.board[data-won]::after,
+.board[data-solved='true']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border: 1px solid var(--signal);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: sonar 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes sonar {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(14);
+  }
+}
+
 /* A row of measured values under the board. */
 .bar {
   display: flex;
@@ -84,8 +129,57 @@
 }
 
 .btn {
+  position: relative;
+  overflow: hidden;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* The ink ripple: a circle of the accent that grows from where the press
+   landed (Site/Press.tsx sets --px, --py and flips data-ripple). */
+.btn::after {
+  content: '';
+  position: absolute;
+  left: var(--px, 50%);
+  top: var(--py, 50%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--glow);
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+.btn[data-ripple='a']::after {
+  animation: rippleA 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.btn[data-ripple='b']::after {
+  animation: rippleB 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes rippleA {
+  from {
+    opacity: 0.9;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(28);
+  }
+}
+
+@keyframes rippleB {
+  from {
+    opacity: 0.9;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(28);
+  }
 }
 
 .btn:disabled {

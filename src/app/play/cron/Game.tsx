@@ -690,6 +690,7 @@ export default function Game() {
         <div
           ref={gridRef}
           className={`${shared.board} ${styles.grid}`}
+          data-won={inDaily && result ? '' : undefined}
           role="group"
           aria-label={inDaily ? "Today's schedule, five instruments by sixteen steps" : 'Step sequencer, five instruments by sixteen steps'}
           onPointerMove={onGridPointerMove}

@@ -10,6 +10,7 @@ import Reveal from "@/components/Site/Reveal";
 import Cursor from "@/components/Site/Cursor";
 import Anchor from "@/components/Site/Anchor";
 import Vitals from "@/components/Site/Vitals";
+import Press from "@/components/Site/Press";
 import Offline from "@/components/Site/Offline";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
@@ -187,6 +188,7 @@ export default function RootLayout({
           <Anchor />
           <Offline />
           <Vitals />
+          <Press />
         </ViewTransitions>
         <div className="grain" aria-hidden="true" />
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).

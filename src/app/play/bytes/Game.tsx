@@ -509,6 +509,7 @@ export default function Game() {
       <div
         ref={boardRef}
         className={[shared.board, styles.board, reduced ? styles.still : '', closed(phase) ? styles.over : ''].join(' ')}
+        data-won={phase === 'won' ? '' : undefined}
         style={
           nudge
             ? ({ '--nx': `${NUDGE[nudge.dir][0]}px`, '--ny': `${NUDGE[nudge.dir][1]}px` } as CSSProperties)

@@ -236,7 +236,7 @@ export default function Game() {
 
   return (
     <div>
-      <div className={`${shared.board} ${styles.board}`}>
+      <div className={`${shared.board} ${styles.board}`} data-won={view.phase === 'over' ? '' : undefined}>
         <div
           className={styles.pager}
           data-phase={view.phase}

@@ -418,6 +418,7 @@ export default function Game() {
 
       <div
         className={[shared.board, styles.rack, solved ? styles.settled : '', reduced ? styles.still : ''].join(' ')}
+        data-won={solved ? '' : undefined}
         style={{ '--n': n } as React.CSSProperties}
         data-n={n}
       >

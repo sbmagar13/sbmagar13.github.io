@@ -15,7 +15,7 @@ export default function PaletteButton() {
   return (
     <button
       type="button"
-      className={styles.navButton}
+      className={`${styles.navButton} nav-search`}
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT))}
       aria-label="Search this site"
       title="Search this site"

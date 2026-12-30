@@ -533,6 +533,7 @@ export default function Game() {
         <>
           <div
             className={[shared.board, styles.board, focused ? '' : styles.idle].join(' ')}
+            data-won={over ? '' : undefined}
             onClick={() => input.current?.focus()}
             onMouseDown={(e) => e.preventDefault()}
           >

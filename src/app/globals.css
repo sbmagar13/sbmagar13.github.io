@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens (two themes, three surface tiers, one accent). Two themes, day and night, switched by data-theme on <html>.
+   Design tokens: two themes, three surface tiers, one accent. Two themes, day and night, switched by data-theme on <html>.
    Day is chart paper, not cream; night is a deep slate, not a tinted black.
    One accent, the magenta of aeronautical charts, is reserved for the live
    layer: the visitor, the arcs, the measured numbers.
@@ -490,4 +490,53 @@ html[data-reveal-ready] [data-reveal]:not([data-in]) {
 /* The sticky nav draws its hairline once the page has scrolled. */
 html[data-scrolled] .site-nav {
   border-bottom-color: var(--rule);
+}
+
+/* ---------------------------------------------------------------------------
+   The search box grows out of the nav's search button (and shrinks back):
+   both carry the name "palette", never at the same time. The page itself
+   stays put during that transition; only the scrim crossfades.
+   ------------------------------------------------------------------------- */
+.nav-search {
+  view-transition-name: palette;
+}
+
+html[data-palette='open'] .nav-search {
+  view-transition-name: none;
+}
+
+html.palette-vt::view-transition-old(root),
+html.palette-vt::view-transition-new(root) {
+  animation-duration: 0.22s;
+  animation-name: vt-fade;
+  transform: none;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+html.palette-vt::view-transition-old(root) {
+  animation-name: none;
+}
+
+html.palette-vt::view-transition-group(palette) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html.palette-vt::view-transition-old(palette) {
+  animation: vt-out-quick 0.16s ease-out both;
+}
+
+html.palette-vt::view-transition-new(palette) {
+  animation: vt-in 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both;
+}
+
+@keyframes vt-out-quick {
+  to {
+    opacity: 0;
+  }
 }

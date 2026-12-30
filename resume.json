@@ -1,0 +1,226 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Sagar Budhathoki",
+    "label": "Senior DevOps / SRE Engineer",
+    "email": "sagar@sagarbudhathoki.com",
+    "url": "https://sagarbudhathoki.com",
+    "summary": "Senior DevOps / SRE Engineer with 5+ years of experience. Sole platform owner of a Swedish multi-tenant event-management SaaS on AWS: ECS Fargate, Aurora PostgreSQL with schema-per-tenant, ElastiCache Redis, Amazon MQ in eu-north-1. Building AI agents for ops (MCP, LangGraph, local LLM inference); open to remote senior roles.",
+    "location": {
+      "city": "Kathmandu",
+      "countryCode": "NP"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "sbmagar13",
+        "url": "https://github.com/sbmagar13"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "sbmagar13",
+        "url": "https://linkedin.com/in/sbmagar13"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Threadcode Technologies Pvt. Ltd.",
+      "position": "DevOps / SRE Engineer",
+      "location": "Lalitpur, Nepal",
+      "description": "EventLogic, Swedish multi-tenant event-management SaaS",
+      "startDate": "2023-05",
+      "summary": "May 2023 to present",
+      "highlights": [
+        "Owner of the entire AWS platform end to end: ECS Fargate, Aurora PostgreSQL, ElastiCache Redis, Amazon MQ in eu-north-1.",
+        "Diagnosed and resolved a 19-minute full-platform outage caused by blocking Redis KEYS calls exhausting the Tomcat/JDBC thread pool. Added connection-pool checkout timeouts, tuned RDS parameters, then drove a 68-task reliability program across 11 epics and 7 sprints to prevent recurrence.",
+        "Established a cross-region DR path where none existed: Aurora Global Database from eu-north-1 to eu-west-1, EFS and ECR replication, shared KMS keys, and a documented runbook for promotion.",
+        "One Python API call sets up schema-per-tenant on Aurora, wires SQS and EventBridge, creates ALB listener rules, provisions a CloudFront / S3 distribution, configures Route 53 records, and registers the tenant in DynamoDB.",
+        "Stood up OneUptime on a K3s cluster in a separate region (eu-central-1) for status pages, uptime monitoring, on-call scheduling and incident management. Deliberately off the primary region so observability survives a primary-region outage.",
+        "Self-managed three-node Elasticsearch cluster orchestrated with Terraform and Ansible. Split deploy and split-restart playbooks so a single config change cannot cascade across the cluster.",
+        "Cut monthly AWS spend by removing orphaned NAT Gateways, adding S3 and DynamoDB gateway endpoints to drop data-transfer cost, setting log-retention policies on CloudWatch, and right-sizing EBS volumes.",
+        "Technical Reviewer for Python for DevOps (Packt)."
+      ]
+    },
+    {
+      "name": "Cloudyfox Technology Pvt. Ltd.",
+      "position": "DevOps Engineer",
+      "location": "Kathmandu, Nepal",
+      "startDate": "2021-09",
+      "endDate": "2023-04",
+      "summary": "Sep 2021 to Apr 2023",
+      "highlights": [
+        "Ran Kubernetes for containerized workloads at Cloudyfox. Built CI/CD on GitLab CI and Jenkins for both app and infra deploys.",
+        "First Terraform / Terragrunt at scale across AWS.",
+        "SysOps, Linux admin, OpenVPN, centralized logging with CloudWatch, ELK, Grafana."
+      ]
+    },
+    {
+      "name": "VolgAI, Genese Cloud Academy and IBZ Networks",
+      "position": "AI/ML and Backend Engineer (earlier roles)",
+      "location": "Kathmandu, Nepal",
+      "startDate": "2020",
+      "endDate": "2021",
+      "summary": "2020 to 2021",
+      "highlights": [
+        "Built AI chatbots with RASA (NLP), backend APIs with Django and Flask, RTSP/FFmpeg pipelines for CCTV image processing.",
+        "Async work via Celery and RabbitMQ. AWS AI/ML Internship at Genese."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Tribhuvan University, Western Regional Campus (IOE), Pokhara, Nepal",
+      "area": "Computer Engineering",
+      "studyType": "Bachelor",
+      "startDate": "2016",
+      "endDate": "2020"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Technical Reviewer, Python for DevOps",
+      "date": "2023",
+      "issuer": "Packt Publishing"
+    },
+    {
+      "name": "Generative AI: From GANs to CLIP with Python and PyTorch",
+      "date": "2021",
+      "issuer": "Udemy"
+    },
+    {
+      "name": "AWS AI/ML Internship (2020 to 2021)",
+      "date": "2020",
+      "issuer": "Genese Cloud Academy"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Cloud & Infrastructure",
+      "keywords": [
+        "AWS",
+        "ECS Fargate",
+        "AWS Lambda",
+        "Amazon MQ",
+        "CloudFront",
+        "S3",
+        "API Gateway",
+        "Route 53",
+        "VPC Networking",
+        "EFS",
+        "ECR",
+        "Terraform",
+        "Terragrunt",
+        "CloudFormation",
+        "AWS CDK",
+        "Ansible",
+        "Docker",
+        "Kubernetes (K3s)"
+      ]
+    },
+    {
+      "name": "CI/CD",
+      "keywords": [
+        "GitLab CI",
+        "Jenkins",
+        "CodePipeline",
+        "GitHub Actions"
+      ]
+    },
+    {
+      "name": "Observability",
+      "keywords": [
+        "Prometheus",
+        "Grafana",
+        "Loki",
+        "OpenTelemetry",
+        "AWS CloudWatch",
+        "OneUptime",
+        "ELK Stack",
+        "Elasticsearch"
+      ]
+    },
+    {
+      "name": "Databases",
+      "keywords": [
+        "Aurora PostgreSQL",
+        "ElastiCache (Redis)",
+        "DynamoDB",
+        "AWS DMS",
+        "PostgreSQL",
+        "Redis"
+      ]
+    },
+    {
+      "name": "Languages & Frameworks",
+      "keywords": [
+        "Python",
+        "FastAPI",
+        "Django",
+        "Flask",
+        "Bash",
+        "JavaScript"
+      ]
+    },
+    {
+      "name": "Security",
+      "keywords": [
+        "AWS IAM",
+        "AWS KMS",
+        "Secrets Manager",
+        "AWS Inspector",
+        "CloudTrail",
+        "OpenVPN"
+      ]
+    },
+    {
+      "name": "AI / ML",
+      "keywords": [
+        "Anthropic MCP",
+        "LangGraph",
+        "LangChain",
+        "Local LLM Inference",
+        "PyTorch",
+        "RASA"
+      ]
+    },
+    {
+      "name": "OS & Tooling",
+      "keywords": [
+        "Apache Airflow",
+        "Airbyte",
+        "Celery + RabbitMQ",
+        "FFmpeg",
+        "Arch Linux",
+        "Ubuntu"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "hashnode-mcp-server",
+      "description": "AI assistant integration. Open-source Model Context Protocol server that wires AI assistants like Claude into the Hashnode content API. The pattern carries into the broader agentic-DevOps work.",
+      "url": "https://github.com/sbmagar13/hashnode-mcp-server",
+      "keywords": [
+        "Python",
+        "MCP",
+        "Hashnode API"
+      ]
+    },
+    {
+      "name": "VQGAN-CLIP-Text-to-Image",
+      "description": "text-to-image, 2021. Multimodal text-to-image generation using VQGAN + CLIP architectures in PyTorch.",
+      "url": "https://github.com/sbmagar13/VQGAN-CLIP-Text-to-Image",
+      "keywords": [
+        "PyTorch",
+        "CLIP",
+        "VQGAN",
+        "Python"
+      ]
+    }
+  ],
+  "meta": {
+    "canonical": "https://sagarbudhathoki.com/resume.json",
+    "version": "v1.0.0"
+  }
+}

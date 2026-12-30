@@ -7,6 +7,7 @@ import { SectionTitle } from '@/components/Site/Page';
 import { getVisited, onVisited, normalizePath, ourKeys, forgetEverything, recordVisit } from '@/lib/visited';
 import { unlockDiscovery } from '@/lib/discoveries';
 import { clearOverride } from '@/components/Site/theme';
+import ShareVisit from '@/components/Fun/ShareVisit';
 import play from '@/components/Play/play.module.css';
 import { allPaths, countVisited, type Wing } from './rooms';
 import styles from './map.module.css';
@@ -89,6 +90,10 @@ export default function Map({ wings }: { wings: Wing[] }) {
           </>
         )}
       </p>
+
+      <div className={styles.shareRow}>
+        <ShareVisit wings={wings} className={styles.share} />
+      </div>
 
       <Walk wings={wings} visited={visited} here={here} ready={ready} />
 

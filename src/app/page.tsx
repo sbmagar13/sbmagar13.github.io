@@ -8,6 +8,7 @@ import System from '@/components/System/System';
 import Outage from '@/components/System/Outage';
 import Peek from '@/components/Me/Peek';
 import LastRoom from '@/components/Site/LastRoom';
+import TourButton from '@/components/Site/TourButton';
 import SiteNav from '@/components/Site/SiteNav';
 import SiteFooter from '@/components/Site/SiteFooter';
 import styles from './home.module.css';
@@ -142,6 +143,7 @@ export default function HomePage() {
             purpose.
           </p>
           <LastRoom />
+          <TourButton />
         </section>
 
         <System />

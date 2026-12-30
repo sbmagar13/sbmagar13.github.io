@@ -914,3 +914,150 @@ html[data-flicker] body {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   The tour (Site/Tour.tsx): a caption bar along the bottom edge while the site
+   shows itself, and the button that starts it. */
+.tour-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tour-start::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 7px solid var(--signal);
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+}
+
+.tour-start:hover {
+  border-color: var(--ink);
+  background: var(--paper-2);
+}
+
+.tour-start:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.tour-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 88;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  width: min(44rem, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 0.75rem 0.9rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  transform: translateX(-50%);
+  animation: tourIn 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes tourIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+.tour-dots {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 5px;
+}
+
+.tour-dot {
+  width: 18px;
+  height: 2px;
+  background: var(--rule);
+  transition: background-color 0.3s ease;
+}
+
+.tour-dot[data-on] {
+  background: var(--signal);
+}
+
+.tour-caption {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  animation: captionIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes captionIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tour-stop {
+  align-self: start;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tour-stop:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.tour-stop:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* The button the tour is pressing, for the beat it is pressed. */
+[data-tour-press] {
+  transform: translateY(1px) scale(0.985);
+}
+
+@media print {
+  .tour-bar,
+  .tour-start {
+    display: none;
+  }
+}

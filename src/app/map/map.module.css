@@ -472,3 +472,56 @@
     display: none;
   }
 }
+
+/* ---- share my visit ------------------------------------------------------ */
+
+/* A small row under the progress line, pulled up toward it. */
+.shareRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: -1.25rem 0 2rem;
+}
+
+/* The hairline button, held at one width so the caption can change to
+   Saved or Shared without the row shifting. */
+.share {
+  min-inline-size: 9.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.share:hover,
+.share:active {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.share:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share {
+    transition: none;
+  }
+}
+
+@media print {
+  .shareRow {
+    display: none;
+  }
+}

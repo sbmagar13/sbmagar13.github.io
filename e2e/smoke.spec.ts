@@ -355,6 +355,19 @@ test('the postmortem carries a reading line along the top edge', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('the tour drives itself: it loses Dublin, brings it back, and can be stopped', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Show me around' }).click();
+  const bar = page.getByTestId('tour-bar');
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText('working model');
+  // The second step presses Lose Dublin for real.
+  await expect(bar).toContainText('standby goes dark', { timeout: 10_000 });
+  await expect(page.getByText('dark', { exact: true }).first()).toBeVisible({ timeout: 10_000 });
+  await bar.getByRole('button', { name: 'Stop' }).click();
+  await expect(bar).toHaveCount(0);
+});
+
 test('the map can be walked: a tap walks to a door, Enter goes in', async ({ page }) => {
   await page.goto('/map/');
   const plan = page.getByRole('application', { name: /floor plan you can walk/ });

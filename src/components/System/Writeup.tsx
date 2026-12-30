@@ -8,6 +8,7 @@
 // =============================================================================
 
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
+import { drillEvent } from '@/lib/drill';
 import ShareButton from '@/components/Play/ShareButton';
 import styles from './system.module.css';
 
@@ -50,6 +51,11 @@ export default function Writeup({ md, name, onClose }: { md: string; name: strin
   useEffect(() => {
     ref.current?.focus();
   }, [md]);
+
+  // Opening the write-up is the drill's last step.
+  useEffect(() => {
+    drillEvent('writeup');
+  }, []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== 'Escape') return;

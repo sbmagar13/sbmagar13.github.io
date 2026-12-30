@@ -27,6 +27,7 @@ import {
   resetImage,
 } from '@/lib/image';
 import Portrait from '@/components/Me/Portrait';
+import ShareMe from '@/components/Me/ShareMe';
 import styles from '@/components/Me/me.module.css';
 
 const IDS = LAYERS.map((l) => l.id);
@@ -201,9 +202,10 @@ export default function Me() {
           )}
         </p>
 
-        {complete ? (
-          <div className={styles.runRow}>
-            {running ? (
+        {/* Run once every layer is in; share the card at any progress. */}
+        <div className={styles.runRow}>
+          {complete ? (
+            running ? (
               <button type="button" className={styles.runQuiet} onClick={() => setRunning(false)}>
                 docker stop sagar
               </button>
@@ -211,9 +213,10 @@ export default function Me() {
               <button type="button" className={styles.run} onClick={() => setRunning(true)}>
                 docker run {IMAGE_NAME}
               </button>
-            )}
-          </div>
-        ) : null}
+            )
+          ) : null}
+          <ShareMe />
+        </div>
 
         {running ? (
           <div className={styles.container} role="status">

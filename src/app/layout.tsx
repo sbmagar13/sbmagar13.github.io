@@ -13,6 +13,7 @@ import Vitals from "@/components/Site/Vitals";
 import Press from "@/components/Site/Press";
 import Offline from "@/components/Site/Offline";
 import Pull from "@/components/Me/Pull";
+import DrillWatch from "@/components/Drill/DrillWatch";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -191,6 +192,7 @@ export default function RootLayout({
           <Vitals />
           <Press />
           <Pull />
+          <DrillWatch />
         </ViewTransitions>
         <div className="grain" aria-hidden="true" />
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).

@@ -219,7 +219,7 @@ export default function ColophonPage() {
           other way to ask.
         </p>
         <p>
-          There are stamps to collect across the site, twenty-nine at the last count, listed at the
+          There are stamps to collect across the site, thirty at the last count, listed at the
           bottom of <A href="/play#stamps">/play</A>. Some are for playing well, some for doing
           something you were not supposed to. The terminal calls them achievements; it is the same
           list. They live in your browser&rsquo;s local storage and nowhere else, so I will never
@@ -293,6 +293,18 @@ export default function ColophonPage() {
           rounds are in the history.
         </p>
         <ul className={styles.rows}>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-30">30 Dec 2026</time>
+            </span>
+            <div>
+              The drill, <A href="/drill">a pager goes off</A>: five real steps across the site
+              against a clock, your time as your MTTR. The nav holds still while pages change, back
+              runs in reverse, palette rows cascade, numbers roll, posts carry a reading line, game
+              glyphs redraw under the pointer, and links draw their underline. The image can be
+              shared as a card, and the home page remembers where you left off.
+            </div>
+          </li>
           <li className={styles.row}>
             <span className={styles.key}>
               <time dateTime="2026-12-30">30 Dec 2026</time>

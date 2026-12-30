@@ -383,6 +383,14 @@
   outline-offset: 2px;
 }
 
+/* "Share the image": the quiet button, held at one width so the caption
+   can change to Saved or Shared without the row shifting. */
+.share {
+  composes: runQuiet;
+  min-inline-size: 9.75rem;
+  text-align: center;
+}
+
 .container {
   margin: 1.25rem 0 0;
   padding: 0.9rem 1rem;

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from '@/components/Site/Link';
 import { onDiscovery, type Discovery } from '@/lib/discoveries';
 import { IMAGE_REPO, LAYER_COUNT, digestFor, imageProgress, nextLayer, onPull, type Layer } from '@/lib/image';
+import { fmtClock, onDrill, type Completion } from '@/lib/drill';
 import styles from './fun.module.css';
 
 // How long a toast stays, and how long it takes to leave. The ink line along
@@ -18,7 +19,10 @@ const EXIT = 220;
 const DOWNLOAD_MS = 520;
 const EXTRACT_MS = 380;
 
-type Item = { kind: 'stamp'; key: string; stamp: Discovery } | { kind: 'layer'; key: string; layer: Layer };
+type Item =
+  | { kind: 'stamp'; key: string; stamp: Discovery }
+  | { kind: 'layer'; key: string; layer: Layer }
+  | { kind: 'drill'; key: string; drill: Completion };
 
 // A small card in the corner when a stamp is found or a layer of the image
 // is pulled. One at a time; a queue behind it, so taking the home page down
@@ -29,6 +33,7 @@ export default function Toast() {
   const exitTimer = useRef<number | null>(null);
   useEffect(() => onDiscovery((d) => setQueue((q) => [...q, { kind: 'stamp', key: `stamp:${d.id}`, stamp: d }])), []);
   useEffect(() => onPull((l) => setQueue((q) => [...q, { kind: 'layer', key: `layer:${l.id}`, layer: l }])), []);
+  useEffect(() => onDrill((c) => setQueue((q) => [...q, { kind: 'drill', key: `drill:${c.step.id}:${c.elapsedMs}`, drill: c }])), []);
 
   const current = queue[0] ?? null;
   const leaving = current !== null && leavingKey === current.key;
@@ -74,8 +79,25 @@ export default function Toast() {
                 All stamps
               </Link>
             </>
-          ) : (
+          ) : current.kind === 'layer' ? (
             <PullCard layer={current.layer} />
+          ) : (
+            <>
+              <span className={styles.toastKicker}>{current.drill.finished ? 'Drill, closed' : 'Drill'}</span>
+              <span className={styles.toastTitle}>
+                {current.drill.finished
+                  ? `Incident closed in ${fmtClock(current.drill.elapsedMs)}`
+                  : `Step ${current.drill.index} of ${current.drill.total}: ${current.drill.step.title.toLowerCase()}`}
+              </span>
+              <span className={styles.toastBody}>
+                {current.drill.finished
+                  ? 'All five steps. That time is your MTTR, and it is on the drill page with the stamp.'
+                  : `${fmtClock(current.drill.elapsedMs)} on the clock. ${current.drill.total - current.drill.index} to go.`}
+              </span>
+              <Link href="/drill" className={styles.toastLink}>
+                The drill
+              </Link>
+            </>
           )}
           <button type="button" className={styles.toastClose} aria-label="Dismiss" onClick={dismiss}>
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>

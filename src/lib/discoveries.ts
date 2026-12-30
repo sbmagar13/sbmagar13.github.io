@@ -198,6 +198,12 @@ export const DISCOVERIES: Record<string, Discovery> = {
     detail: 'Every room on the map, inked. The cleaning staff would like a word.',
     hint: 'There is a map. Fill it in.',
   },
+  drill: {
+    id: 'drill',
+    title: 'Closed It',
+    detail: 'Ran the drill end to end: the page, DNS, the bad commit, the real postmortem, the write-up. Five steps, one clock, a time to beat.',
+    hint: 'There is a drill. A pager goes off. Run it.',
+  },
   image: {
     id: 'image',
     title: 'Pulled It',

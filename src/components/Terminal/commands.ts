@@ -17,6 +17,7 @@ import {
   pullLayer,
   pullRows,
 } from '@/lib/image';
+import { DRILL_STEPS, drillEvent, elapsedMs, fmtClock as fmtDrillClock, readDrill } from '@/lib/drill';
 // The pure libraries behind /tools, reused read-only so the shell and
 // the page can never disagree about what a record or a digest means.
 import {
@@ -180,6 +181,8 @@ async function runDig(p: Plan): Promise<string> {
   } finally {
     window.clearTimeout(timer);
   }
+
+  if (lookups.some((l) => l.ok)) drillEvent('dns');
 
   const lines: string[] = [''];
   for (const l of lookups) {
@@ -450,6 +453,7 @@ const commands: Record<string, (args: string[]) => string> = {
   \x1b[1;36m404\x1b[0m                  Show a not found page
   \x1b[1;36mplay [game]\x1b[0m          Ten small games, e.g. 'play ping'
   \x1b[1;36mstamps\x1b[0m               What you have found on this site so far (alias: achievements)
+  \x1b[1;36mdrill\x1b[0m                Where you are in the drill, the on-call scavenger hunt
   \x1b[1;36mlearn [page]\x1b[0m         The field guide, e.g. 'learn nines'
   \x1b[1;36mfact\x1b[0m                 One true thing about computers, the same for everyone today
   \x1b[1;36mmap\x1b[0m                  Every room on this site, the ones you have seen inked
@@ -1098,6 +1102,31 @@ ${rows}
 
   trophies: (args: string[]) => commands['achievements'](args),
   stamps: (args: string[]) => commands['achievements'](args),
+
+  drill: () => {
+    const d = readDrill();
+    const running = d.startedAt !== null && d.finishedAt === null;
+    const rows = DRILL_STEPS.map((s, i) => {
+      const at = d.done[s.id];
+      const done = at !== undefined && d.startedAt !== null;
+      const mark = done ? '\x1b[1;32m[x]' : '\x1b[90m[ ]';
+      const tail = done ? `  done at ${fmtDrillClock(at - (d.startedAt as number))}` : `  in ${s.where}`;
+      return `  ${mark} ${i + 1}. ${s.title}\x1b[0m\x1b[90m${tail}\x1b[0m`;
+    }).join('\n');
+    const clock = d.startedAt === null
+      ? "Not started. Open /drill and press start; the clock runs from there."
+      : d.finishedAt !== null
+        ? `Closed in ${fmtDrillClock(elapsedMs(d))}.`
+        : `${fmtDrillClock(elapsedMs(d))} on the clock.`;
+    return `
+\x1b[1;32m=== THE DRILL ===\x1b[0m
+\x1b[90mA pager goes off. Five real things to do across this site, against the clock.\x1b[0m
+
+${rows}
+
+\x1b[1;33m${clock}\x1b[0m${running ? " \x1b[90m'dig <name>' here counts for step 2.\x1b[0m" : ''}
+`;
+  },
 
   history: () => {
     if (commandHistory.length === 0) {

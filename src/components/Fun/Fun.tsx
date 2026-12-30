@@ -5,10 +5,11 @@
 // and the toast that announces a stamp. The 3D site and the terminal keep
 // their own keys and their own toasts, so this stays quiet there.
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { unlockDiscovery } from '@/lib/discoveries';
 import { recordVisit } from '@/lib/visited';
+import { recordLast } from '@/lib/last';
 import { installConsole } from './console';
 import { pickAwayTitle } from './status';
 import Toast from './Toast';
@@ -28,6 +29,30 @@ export default function Fun() {
   useEffect(() => {
     recordVisit(pathname);
   }, [pathname]);
+
+  // The home page offers a way back to the last room. What gets stored is
+  // the room being left, not the one arriving: on a route change the
+  // previous pathname, and when the tab is hidden or unloaded the current
+  // one, so the final room of a session is kept too.
+  const here = useRef<string | null>(null);
+  useEffect(() => {
+    if (here.current !== null && here.current !== pathname) recordLast(here.current);
+    here.current = pathname;
+  }, [pathname]);
+  useEffect(() => {
+    const leave = () => {
+      if (here.current) recordLast(here.current);
+    };
+    const onVis = () => {
+      if (document.hidden) leave();
+    };
+    window.addEventListener('pagehide', leave);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
 
   // Night owl: here between one and five in the morning, by the visitor's clock.
   useEffect(() => {

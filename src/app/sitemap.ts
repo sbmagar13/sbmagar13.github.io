@@ -63,6 +63,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/cheatsheet/`, lastModified: learnDate, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/map/`, lastModified: learnDate, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/me/`, lastModified: toolsDate, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/drill/`, lastModified: toolsDate, changeFrequency: "monthly", priority: 0.7 },
     ...blogEntries,
     ...tagEntries,
     { url: `${SITE_URL}/writing/redis-keys-outage/`, lastModified, changeFrequency: "yearly", priority: 0.8 },

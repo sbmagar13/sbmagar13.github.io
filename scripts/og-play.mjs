@@ -116,5 +116,9 @@ await page.setContent(learnPage({ title: 'Map', blurb: 'Every room on this site,
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: 'public/og/map.png' });
 console.log('wrote public/og/map.png');
+await page.setContent(learnPage({ title: 'A pager goes off', blurb: 'Five real steps across this site, against the clock: take the page, check DNS, find the bad commit, read the real postmortem, write yours up. Your time is your MTTR.', mono: '01 page  02 dig  03 bisect  04 read  05 write up' }, 'The drill. sagarbudhathoki.com', '<b>sagarbudhathoki.com/drill</b>, the clock lives in your browser'), { waitUntil: 'networkidle' });
+await page.evaluate(() => document.fonts.ready);
+await page.screenshot({ path: 'public/og/drill.png' });
+console.log('wrote public/og/drill.png');
 writeFileSync('public/og/.gitkeep', '');
 await browser.close();

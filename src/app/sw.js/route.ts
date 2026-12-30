@@ -23,6 +23,7 @@ const SHELL = [
   '/cheatsheet/',
   '/map/',
   '/me/',
+  '/drill/',
   '/offline/',
   '/manifest.webmanifest',
   '/search.json',

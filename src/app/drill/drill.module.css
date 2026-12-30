@@ -1,0 +1,283 @@
+/* /drill: the clock, five steps, the time at the end. Paper tokens; mono for
+   the clock and the step numbers. */
+
+.drill {
+  max-width: 62ch;
+}
+
+.clockRow {
+  /* Tall enough for the idle and the running states, so the first render
+     (a blank line until storage is read) does not shift the steps below. */
+  min-height: 8.75rem;
+  box-sizing: border-box;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  transition:
+    border-color 0.24s ease,
+    background-color 0.24s ease;
+}
+
+.clockBig {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0;
+}
+
+.clockLabel {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.clockValue {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+  animation: tick 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes tick {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.clockNote {
+  margin: 0.6rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.inline {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.inline:hover {
+  text-decoration-color: var(--signal);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.start {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 0.15s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease;
+}
+
+.start:hover {
+  transform: translateY(-1px);
+}
+
+.start:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.start:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.quiet {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+  cursor: pointer;
+}
+
+.quiet:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
+}
+
+/* ---- steps --------------------------------------------------------------- */
+
+.steps {
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  column-gap: 0.75rem;
+  padding: 1rem 0 1.1rem;
+  border-bottom: 1px solid var(--rule);
+  transition: border-color 0.24s ease;
+}
+
+.num {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  padding-top: 0.2rem;
+}
+
+.step[data-done] .num {
+  color: var(--signal);
+}
+
+/* A done step gets a short stroke of accent down its left edge. */
+.step[data-done]::before {
+  content: '';
+  position: absolute;
+  left: -0.9rem;
+  top: 1rem;
+  bottom: 1.1rem;
+  width: 2px;
+  background: var(--signal);
+  transform-origin: top;
+  animation: stroke 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes stroke {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.stepBody {
+  min-width: 0;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.step[data-done] .stepTitle {
+  color: var(--ink-2);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-3);
+  text-decoration-thickness: 1px;
+}
+
+.stepDetail {
+  margin: 0.25rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.stepStatus {
+  margin: 0.55rem 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+
+.step[data-done] .stepStatus {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.stepWhere {
+  color: var(--ink-3);
+}
+
+.go {
+  display: inline-block;
+  padding: 0.38rem 0.75rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 3px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 0.15s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    opacity 0.2s ease;
+}
+
+.go:hover {
+  border-color: var(--ink);
+  background: var(--paper-3);
+  transform: translateY(-1px);
+}
+
+.go:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.go:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* Before the clock starts the rooms are still open, just quieter: the
+   secondary ink and a hairline, never a faded button, so the label keeps
+   its contrast. */
+.go[data-disabled] {
+  color: var(--ink-2);
+  border-color: var(--rule);
+}
+
+.foot {
+  margin: 1.5rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+@media print {
+  .actions {
+    display: none;
+  }
+}

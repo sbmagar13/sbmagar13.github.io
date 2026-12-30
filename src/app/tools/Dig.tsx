@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { drillEvent } from '@/lib/drill';
 import shared from '@/components/Play/play.module.css';
 import styles from './tools.module.css';
 import { ErrorLine } from './Dl';
@@ -70,6 +71,7 @@ export default function Dig() {
       }
       if (ac.signal.aborted) return;
       setResult({ plan: p, lookups, aExists });
+      if (lookups.some((l) => l.ok)) drillEvent('dns');
     } catch {
       // only an abort gets here, and a newer lookup owns the screen
     } finally {

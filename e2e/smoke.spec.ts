@@ -524,3 +524,44 @@ test.describe('the image', () => {
     await expect(page.locator('.xterm')).toContainText(/of 12 layers/, { timeout: 10_000 });
   });
 });
+
+test.describe('the drill', () => {
+  test('/drill/ starts a clock and steps complete from other rooms', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/drill/');
+    await expect(page.getByRole('heading', { level: 1, name: 'A pager goes off' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Steps' }).getByRole('listitem')).toHaveCount(5);
+    await page.getByTestId('drill-start').click();
+    await expect(page.getByTestId('drill-time')).toBeVisible();
+    // The dig tool and the terminal announce a resolved name this way.
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('sb:drill', { detail: 'dns' })));
+    await expect(page.locator('[data-step="dns"][data-done]')).toHaveCount(1);
+    await expect(page.getByText(/Step 1 of 5: check dns/)).toBeVisible();
+    // Reading the postmortem is a room.
+    await page.goto('/writing/redis-keys-outage/');
+    await expect(page.getByText(/Step 2 of 5: read the real one/)).toBeVisible({ timeout: 10_000 });
+    await page.goto('/drill/');
+    await expect(page.locator('[data-step="read"][data-done]')).toHaveCount(1);
+    await expect(page.getByText('2 of 5 steps done.')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('the terminal knows the drill', async ({ page }) => {
+    const vp = page.viewportSize();
+    await page.goto('/terminal/');
+    if (vp && vp.width < 768) {
+      const input = page.getByLabel('Terminal command input');
+      await input.waitFor({ state: 'visible', timeout: 15000 });
+      await input.fill('drill');
+      await page.getByRole('button', { name: 'Run command' }).click();
+    } else {
+      const xterm = page.locator('.xterm');
+      await xterm.waitFor({ state: 'visible', timeout: 15000 });
+      await xterm.click();
+      await page.keyboard.type('drill');
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('.xterm')).toContainText(/Take the page/, { timeout: 10_000 });
+  });
+});

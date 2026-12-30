@@ -31,6 +31,7 @@ const PAGES: Item[] = [
   { id: 'map', title: 'Map', hint: 'Every room on this site. The ones you have been in are inked.', group: 'page', href: '/map', keys: 'sitemap rooms visited explore progress forget me' },
   { id: 'cheatsheet', title: 'Cheat sheet', hint: 'One printable page: exit codes, signals, ports, status codes, the nines, cron, chmod.', group: 'page', href: '/cheatsheet', keys: 'print poster reference quick' },
   { id: 'resume', title: 'Resume', hint: 'One page, and a PDF.', group: 'page', href: '/resume', keys: 'cv pdf hire' },
+  { id: 'drill', title: 'The drill', hint: 'A pager goes off. Five real steps across the site, against the clock. Your time is your MTTR.', group: 'page', href: '/drill', keys: 'drill incident on-call pager scavenger hunt mttr clock game' },
   { id: 'me', title: 'The image', hint: 'Me as a container image: twelve true layers, pulled from the rooms as you explore.', group: 'page', href: '/me', keys: 'about me sagar latest docker pull layers portrait photo who is' },
   { id: 'colophon', title: 'Colophon', hint: 'How this site is built and the honesty rules it follows.', group: 'page', href: '/colophon', keys: 'about site built stack privacy' },
   { id: 'terminal', title: 'sagar.sh', hint: 'A shell with real content behind it. Try help.', group: 'page', href: '/terminal', keys: 'terminal shell console cli' },

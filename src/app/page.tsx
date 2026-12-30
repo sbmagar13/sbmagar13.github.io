@@ -7,6 +7,7 @@ import Atlas from '@/components/Atlas/Atlas';
 import System from '@/components/System/System';
 import Outage from '@/components/System/Outage';
 import Peek from '@/components/Me/Peek';
+import LastRoom from '@/components/Site/LastRoom';
 import SiteNav from '@/components/Site/SiteNav';
 import SiteFooter from '@/components/Site/SiteFooter';
 import styles from './home.module.css';
@@ -51,6 +52,11 @@ const LAB = [
     title: 'Play',
     href: '/play',
     body: 'Ten small games with an on-call flavour: guess the latency between two cities, untangle the cables behind a rack, survive a pager shift, program a drum machine in cron, turn a rack dark, type a runbook, bisect a bad commit, merge your way to a terabyte, name the status code, keep a queue under its SLO. Every one of them teaches something on the way. Dailies, streaks, and links to challenge a friend. All of it works on a phone.',
+  },
+  {
+    title: 'The drill',
+    href: '/drill',
+    body: 'A pager goes off. Five steps across this site, each one a real thing you would do on call: take the page, check DNS, find the bad commit, read the real postmortem, write yours up. The clock runs from the moment you start, and your time is your MTTR.',
   },
   {
     title: 'Learn',
@@ -135,6 +141,7 @@ export default function HomePage() {
             production in Stockholm, a standby in Dublin, and a pager that lives in Frankfurt on
             purpose.
           </p>
+          <LastRoom />
         </section>
 
         <System />

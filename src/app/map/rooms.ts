@@ -69,6 +69,7 @@ export function buildWings(posts: PostRef[]): Wing[] {
     {
       name: 'The lab',
       rooms: [
+        { path: '/drill', title: 'The drill', note: 'a pager goes off, five rooms, one clock' },
         { path: '/terminal', title: 'sagar.sh', note: 'a shell' },
         { path: '/vim', title: 'Vim Dojo' },
         { path: '/3d', title: 'The 3D site', note: 'the old front door' },

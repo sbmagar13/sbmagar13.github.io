@@ -14,6 +14,7 @@ import Press from "@/components/Site/Press";
 import Offline from "@/components/Site/Offline";
 import Pull from "@/components/Me/Pull";
 import DrillWatch from "@/components/Drill/DrillWatch";
+import DrillHud from "@/components/Drill/DrillHud";
 import Magnet from "@/components/Site/Magnet";
 import Cascade from "@/components/Site/Cascade";
 import Trail from "@/components/Site/Trail";
@@ -196,6 +197,7 @@ export default function RootLayout({
           <Press />
           <Pull />
           <DrillWatch />
+          <DrillHud />
           <Magnet />
           <Cascade />
           <Trail />

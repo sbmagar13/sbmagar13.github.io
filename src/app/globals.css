@@ -829,3 +829,88 @@ html[data-flicker] body {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   The drill clock, following you (Drill/DrillHud.tsx). A pill in the
+   corner while a drill runs, on every page but the drill's own. */
+.drill-hud {
+  position: fixed;
+  right: 16px;
+  /* Above the corner the vim hint uses. */
+  bottom: 72px;
+  z-index: 39;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem 0.45rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  animation: rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.drill-hud:hover {
+  border-color: var(--ink-3);
+  transform: translateY(-1px);
+}
+
+.drill-hud:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.drill-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  animation: pulse 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+.drill-hud-steps {
+  color: var(--ink-3);
+}
+
+@media (min-width: 640px) {
+  .drill-hud {
+    right: 24px;
+    bottom: 76px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media print {
+  .drill-hud {
+    display: none;
+  }
+}

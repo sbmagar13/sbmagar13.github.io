@@ -10,6 +10,7 @@ import { clearOverride } from '@/components/Site/theme';
 import play from '@/components/Play/play.module.css';
 import { allPaths, countVisited, type Wing } from './rooms';
 import styles from './map.module.css';
+import Walk from './Walk';
 
 // How long the "Yes, forget everything" confirmation stays armed.
 const ARM_MS = 8000;
@@ -88,6 +89,8 @@ export default function Map({ wings }: { wings: Wing[] }) {
           </>
         )}
       </p>
+
+      <Walk wings={wings} visited={visited} here={here} ready={ready} />
 
       <div className={styles.plan} aria-label="Floor plan">
         {wings.map((w) => (

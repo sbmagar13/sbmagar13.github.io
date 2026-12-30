@@ -355,6 +355,28 @@ test('the postmortem carries a reading line along the top edge', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('the map can be walked: a tap walks to a door, Enter goes in', async ({ page }) => {
+  await page.goto('/map/');
+  const plan = page.getByRole('application', { name: /floor plan you can walk/ });
+  await expect(plan).toBeVisible();
+  // The Work room is on the first row, in view before any walking.
+  await plan.locator('[class*="roomBox"]').filter({ hasText: '/work' }).first().click();
+  await expect(page.getByText(/By the door to Work\./)).toBeVisible({ timeout: 15_000 });
+  await plan.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Work' })).toBeVisible();
+});
+
+test('the drill clock follows you to other pages while it runs', async ({ page }) => {
+  await page.goto('/drill/');
+  await page.getByTestId('drill-start').click();
+  await page.goto('/learn/');
+  const hud = page.getByRole('link', { name: /The drill, .* on the clock/ });
+  await expect(hud).toBeVisible();
+  await expect(hud).toContainText('0/5');
+});
+
 test('the postmortem replays its mechanism from the timeline rows and the buttons', async ({ page }) => {
   await page.goto('/writing/redis-keys-outage/');
   const panel = page.locator('[aria-label="The mechanism, replayed"]');

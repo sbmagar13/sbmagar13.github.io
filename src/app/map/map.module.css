@@ -245,3 +245,230 @@
     transition: none;
   }
 }
+
+/* ---- the walk ------------------------------------------------------------ */
+
+.walkWrap {
+  margin: 0 0 2rem;
+}
+
+.walk {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  outline: none;
+  touch-action: pan-y;
+  transition: border-color 0.2s ease;
+}
+
+.walk[data-focused] {
+  border-color: var(--ink-3);
+  box-shadow: 0 0 0 2px var(--signal-soft);
+}
+
+/* A fixed height, so the view never changes size once the columns are
+   known (the viewBox follows the box's own aspect). */
+.walkSvg {
+  display: block;
+  width: 100%;
+  height: 440px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  user-select: none;
+}
+
+@media (max-width: 559px) {
+  .walkSvg {
+    height: 360px;
+  }
+}
+
+.ground {
+  fill: var(--paper-2);
+}
+
+.floor {
+  fill: var(--paper-3);
+}
+
+.wingLabel {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 11px;
+  fill: var(--ink-3);
+  letter-spacing: 0.01em;
+}
+
+.roomBox {
+  cursor: pointer;
+}
+
+.roomRect {
+  fill: var(--paper);
+  stroke: var(--rule);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  transition:
+    fill 0.2s ease,
+    stroke 0.2s ease;
+}
+
+.roomBox[data-visited] .roomRect {
+  stroke: var(--ink-3);
+  stroke-dasharray: none;
+}
+
+.roomBox[data-here] .roomRect {
+  stroke: var(--signal);
+  stroke-dasharray: none;
+}
+
+.roomBox[data-at] .roomRect {
+  fill: var(--signal-soft);
+  stroke: var(--signal);
+  stroke-dasharray: none;
+}
+
+.roomBox:hover .roomRect {
+  stroke: var(--ink);
+}
+
+.roomName {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink-3);
+}
+
+.roomBox[data-visited] .roomName,
+.roomBox[data-at] .roomName {
+  fill: var(--ink);
+}
+
+.roomPathText {
+  font-size: 9.5px;
+  fill: var(--ink-3);
+}
+
+.door {
+  fill: var(--rule);
+  transition: fill 0.2s ease;
+}
+
+.roomBox[data-visited] .door {
+  fill: var(--ink-3);
+}
+
+.roomBox[data-at] .door {
+  fill: var(--signal);
+}
+
+.meRing {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.meDot {
+  fill: var(--signal);
+}
+
+.me {
+  animation: breathe 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* The d-pad, for thumbs. */
+.pad {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  grid-template-rows: repeat(2, 34px);
+  grid-template-areas:
+    '. up .'
+    'left down right';
+  gap: 4px;
+  touch-action: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pad {
+    display: none;
+  }
+}
+
+.padBtn {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.padBtn:active {
+  background: var(--signal-soft);
+  border-color: var(--signal);
+}
+
+.padBtn[data-pad='up'] {
+  grid-area: up;
+}
+.padBtn[data-pad='left'] {
+  grid-area: left;
+}
+.padBtn[data-pad='down'] {
+  grid-area: down;
+}
+.padBtn[data-pad='right'] {
+  grid-area: right;
+}
+
+.walkStatus {
+  margin: 0.6rem 0 0;
+  min-height: 1.5em;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.walkGo {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.walkGo:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media print {
+  .walkWrap {
+    display: none;
+  }
+}

@@ -45,7 +45,7 @@ export default function MapPage() {
       <PageHeader
         kicker="The premises"
         title="Map"
-        lede="Every room on this site, on one floor. The ones you have been in are inked, in this browser only, so I will never know how lost you got."
+        lede="Every room on this site, on one floor you can walk: arrow keys, or tap a room. The ones you have been in are inked, in this browser only, so I will never know how lost you got."
       />
       <Map wings={wings} />
     </PageShell>

@@ -131,6 +131,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export default function RedisKeysOutagePage() {
   return (
     <PageShell current="writing">
+      <div className={styles.progress} data-progress="" aria-hidden="true" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}

@@ -499,6 +499,7 @@ function Row({
         className={styles.row}
         role="option"
         aria-selected={selected}
+        style={{ '--i': Math.min(index, 9) } as React.CSSProperties}
         onMouseMove={onHover}
         onMouseDown={(e) => e.preventDefault()}
         onClick={onPick}

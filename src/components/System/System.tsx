@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Link from '@/components/Site/Link';
+import CountUp from '@/components/Site/CountUp';
 import { useLatency, useVisitor, clock, HOME_ZONE, homeAsleep } from '@/components/Site/visitor';
 import {
   act,
@@ -715,7 +716,9 @@ export default function System() {
         <dl className={styles.metrics}>
           <div className={styles.metric}>
             <dt>requests / s</dt>
-            <dd>{Math.round(s.load)}</dd>
+            <dd>
+              <CountUp value={Math.round(s.load)} />
+            </dd>
           </div>
           <div className={styles.metric}>
             <dt>errors</dt>
@@ -724,7 +727,15 @@ export default function System() {
           </div>
           <div className={styles.metric}>
             <dt>p99</dt>
-            <dd className={s.p99 === null || s.p99 > 600 ? styles.bad : ''}>{s.p99 === null ? 'timeout' : `${s.p99} ms`}</dd>
+            <dd className={s.p99 === null || s.p99 > 600 ? styles.bad : ''}>
+              {s.p99 === null ? (
+                'timeout'
+              ) : (
+                <>
+                  <CountUp value={s.p99} /> ms
+                </>
+              )}
+            </dd>
             <Spark values={s.history.p99} max={1500} bad={(v) => v > 600} />
           </div>
           <div className={styles.metric}>

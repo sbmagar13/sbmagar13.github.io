@@ -513,3 +513,27 @@
 .card[data-flash]::before {
   opacity: 1;
 }
+
+/* Under the pointer the glyph sketches itself again: every solid stroke runs
+   from empty to drawn. Dashed strokes and filled marks keep still. The dash
+   length only has to exceed the longest stroke in a 160 by 90 drawing. */
+.card:hover .glyph :is(path, circle, rect):not([stroke-dasharray]) {
+  stroke-dasharray: 420;
+  animation: glyphDraw 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes glyphDraw {
+  from {
+    stroke-dashoffset: 420;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (hover: none) {
+  .card:hover .glyph :is(path, circle, rect):not([stroke-dasharray]) {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

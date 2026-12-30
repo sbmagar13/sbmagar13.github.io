@@ -116,6 +116,7 @@ export default async function BlogPostPage({
 
   return (
     <PageShell current="writing">
+      <div className={styles.progress} data-progress="" aria-hidden="true" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}

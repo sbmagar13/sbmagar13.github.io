@@ -22,13 +22,18 @@
 
 .inlineLink {
   color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--rule);
+  text-decoration: none;
+  background-image: linear-gradient(var(--rule), var(--rule)), linear-gradient(var(--signal), var(--signal));
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 0% 1px;
+  background-position: 0 calc(100% - 0.05em), 0 calc(100% - 0.05em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .inlineLink:hover {
-  text-decoration-color: var(--signal);
+  background-size: 100% 1px, 100% 1px;
 }
 
 /* ---- board ---------------------------------------------------------------- */

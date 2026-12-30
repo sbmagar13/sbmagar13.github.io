@@ -51,6 +51,45 @@ export function ViewTransitions({ children }: { children: ReactNode }) {
     pending.current = null;
   }, [pathname]);
 
+  // Back and forward. The router's own popstate listener would swap the
+  // page before a transition could photograph the old one, so this listener
+  // runs first (capture phase), keeps the event from the router, starts the
+  // transition, and hands the router a copy of the event from inside the
+  // update callback, once the old page is captured. The transition then
+  // runs the other way, so history reads as a direction. Hash changes on the
+  // same page are left alone, and so is everything when motion is not
+  // welcome or the browser has no transitions.
+  const current = useRef(pathname ?? '/');
+  current.current = pathname ?? '/';
+  useEffect(() => {
+    let passing = false;
+    const onPop = (e: PopStateEvent) => {
+      if (passing) return;
+      if (typeof document.startViewTransition !== 'function' || !motionWelcome()) return;
+      if (pathOf(window.location.pathname) === pathOf(current.current)) return;
+      const root = document.documentElement;
+      if (root.classList.contains('vt')) return;
+      e.stopImmediatePropagation();
+      root.classList.add('vt', 'vt-back');
+      const vt = document.startViewTransition(
+        () =>
+          new Promise<void>((resolve) => {
+            pending.current = resolve;
+            window.setTimeout(resolve, WAIT_MS);
+            passing = true;
+            try {
+              window.dispatchEvent(new PopStateEvent('popstate', { state: e.state }));
+            } finally {
+              passing = false;
+            }
+          }),
+      );
+      vt.finished.finally(() => root.classList.remove('vt', 'vt-back'));
+    };
+    window.addEventListener('popstate', onPop, { capture: true });
+    return () => window.removeEventListener('popstate', onPop, { capture: true });
+  }, []);
+
   const navigate = useCallback<Navigate>(
     (href) => {
       const same = pathOf(href) === pathOf(pathname ?? '/');

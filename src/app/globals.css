@@ -331,20 +331,67 @@ main [id] {
 }
 
 ::view-transition-new(root) {
-  animation: vt-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: vt-in 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* Forward: the old page lifts away, the new one rises into place. */
 @keyframes vt-out {
   to {
     opacity: 0;
-    transform: translateY(-6px) scale(0.985);
+    transform: translateY(-8px) scale(0.985);
   }
 }
 
 @keyframes vt-in {
   from {
     opacity: 0;
+    transform: translateY(10px);
   }
+}
+
+/* Back and forward (Site/transitions.tsx sets vt-back): the same move, the
+   other way, so history reads as a direction. */
+html.vt-back::view-transition-old(root) {
+  animation-name: vt-out-back;
+}
+
+html.vt-back::view-transition-new(root) {
+  animation-name: vt-in-back;
+}
+
+@keyframes vt-out-back {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes vt-in-back {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* The site chrome is a fixed point: the nav keeps its place while the page
+   under it changes, and the current link still morphs inside it. The theme
+   reveal and the palette morph leave it in the root so they stay whole. */
+.site-nav {
+  view-transition-name: site-nav;
+}
+
+html.theme-vt .site-nav,
+html.palette-vt .site-nav {
+  view-transition-name: none;
+}
+
+::view-transition-group(site-nav) {
+  animation-duration: 0.01s;
+}
+
+::view-transition-old(site-nav),
+::view-transition-new(site-nav) {
+  animation: none;
 }
 
 html.theme-vt::view-transition-old(root),

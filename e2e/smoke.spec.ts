@@ -228,6 +228,11 @@ test.describe('play', () => {
     await page.getByRole('link', { name: /\bPing\b/ }).first().click();
     await expect(page).toHaveURL(/\/play\/ping\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Ping' })).toBeVisible();
+    // Back runs through the same layer, in reverse, and lands cleanly.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/play\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Play' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.className)).toBe('');
     // The brand link goes home the same way.
     await page.getByRole('link', { name: 'Sagar Budhathoki' }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -325,6 +330,12 @@ test.describe('learn', () => {
       expect(errors).toEqual([]);
     });
   }
+});
+
+test('the postmortem carries a reading line along the top edge', async ({ page }) => {
+  await page.goto('/writing/redis-keys-outage/');
+  await expect(page.locator('[data-progress]')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test.describe('finding things', () => {

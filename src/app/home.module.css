@@ -96,19 +96,22 @@
 
 .inlineLink {
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--rule);
-  text-decoration-thickness: 1px;
   -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+  background-image: linear-gradient(var(--rule), var(--rule)), linear-gradient(var(--signal), var(--signal));
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 0% 1px;
+  background-position: 0 calc(100% - 0.05em), 0 calc(100% - 0.05em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   transition:
     color 0.15s ease,
-    text-decoration-color 0.15s ease;
+    background-size 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .inlineLink:hover,
 .inlineLink:active {
-  text-decoration-color: var(--signal);
+  background-size: 100% 1px, 100% 1px;
 }
 
 /* ---- field notes -------------------------------------------------------- */
@@ -236,20 +239,23 @@
 .labTitle {
   color: var(--ink);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--rule);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  text-decoration: none;
+  background-image: linear-gradient(var(--rule), var(--rule)), linear-gradient(var(--signal), var(--signal));
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 0% 1px;
+  background-position: 0 calc(100% - 0.05em), 0 calc(100% - 0.05em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   transition:
     color 0.15s ease,
-    text-decoration-color 0.15s ease;
+    background-size 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .labTitle:hover,
 .labTitle:active {
-  text-decoration-color: var(--signal);
+  background-size: 100% 1px, 100% 1px;
 }
 
 .labBody {
@@ -298,20 +304,23 @@
 .postTitle {
   color: var(--ink);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--rule);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  text-decoration: none;
+  background-image: linear-gradient(var(--rule), var(--rule)), linear-gradient(var(--signal), var(--signal));
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 0% 1px;
+  background-position: 0 calc(100% - 0.05em), 0 calc(100% - 0.05em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   transition:
     color 0.15s ease,
-    text-decoration-color 0.15s ease;
+    background-size 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .postTitle:hover,
 .postTitle:active {
-  text-decoration-color: var(--signal);
+  background-size: 100% 1px, 100% 1px;
 }
 
 .postExcerpt {

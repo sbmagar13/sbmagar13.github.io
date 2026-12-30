@@ -119,14 +119,20 @@
 
 .link {
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--rule);
-  text-decoration-thickness: 1px;
+  text-decoration: none;
+  background-image: linear-gradient(var(--rule), var(--rule)), linear-gradient(var(--signal), var(--signal));
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 0% 1px;
+  background-position: 0 calc(100% - 0.05em), 0 calc(100% - 0.05em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition:
+    color 0.15s ease,
+    background-size 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .link:hover {
-  text-decoration-color: var(--signal);
+  background-size: 100% 1px, 100% 1px;
 }
 
 @media (max-width: 639px) {
@@ -137,5 +143,42 @@
   .key {
     padding-top: 0;
     font-size: 0.875rem;
+  }
+}
+
+/* A hairline of accent along the top edge that grows as you read, driven by
+   the scroll position itself. Browsers without scroll timelines show nothing. */
+.progress {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 100%;
+  height: 2px;
+  background: var(--signal);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: readLine linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes readLine {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media print {
+  .progress {
+    display: none;
   }
 }

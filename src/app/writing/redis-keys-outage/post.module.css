@@ -182,3 +182,289 @@
     display: none;
   }
 }
+
+/* ---- the replay ---------------------------------------------------------- */
+
+.replay {
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  transition:
+    border-color 0.24s ease,
+    background-color 0.24s ease;
+}
+
+/* On wide screens the panel keeps its place while the five rows below
+   scroll past and drive it. */
+@media (min-width: 760px) {
+  .replay {
+    position: sticky;
+    top: 5.5rem;
+    z-index: 2;
+  }
+
+  .row[data-stage] {
+    min-height: 7.5rem;
+  }
+}
+
+.replaySvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+.box {
+  fill: var(--paper);
+  stroke: var(--rule);
+  stroke-width: 1;
+  transition:
+    fill 0.3s ease,
+    stroke 0.3s ease;
+}
+
+.box[data-down] {
+  stroke: var(--signal);
+}
+
+.boxName {
+  font-size: 11px;
+  fill: var(--ink);
+}
+
+.boxSub {
+  font-size: 10px;
+  fill: var(--ink-3);
+}
+
+.answer {
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--ink);
+  transition: fill 0.3s ease;
+}
+
+.answer[data-down] {
+  fill: var(--signal);
+}
+
+.wire {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  transition: stroke 0.3s ease;
+}
+
+.wire[data-down] {
+  stroke: var(--signal);
+  stroke-dasharray: 3 3;
+}
+
+.q {
+  fill: var(--ink-2);
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+
+.q[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.scanTrack {
+  fill: var(--land);
+}
+
+/* The KEYS scan: a bar that sweeps the keyspace while the scan is on. */
+.scan {
+  fill: var(--signal);
+  transform-origin: 130px 115px;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.scan[data-on] {
+  opacity: 1;
+  animation: scanSweep 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: scaleX(0);
+  }
+  70% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.2;
+  }
+}
+
+/* Threads: outlined when free, inked when held, accent when the pool is
+   gone. They fill and drain in order, a few milliseconds apart. */
+.cell {
+  fill: var(--paper);
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  transition:
+    fill 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    stroke 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 9ms);
+}
+
+.cell[data-held] {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.replay[data-stage='2'] .cell[data-held] {
+  fill: var(--signal);
+  stroke: var(--signal);
+}
+
+.span {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.spanFill {
+  fill: var(--signal);
+  transition:
+    width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    fill 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.spanFill[data-state='open'] {
+  opacity: 0.45;
+}
+
+.spanFill[data-state='done'] {
+  fill: var(--ink-3);
+  opacity: 0.5;
+}
+
+.spanEnd {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  transition: stroke 0.3s ease;
+}
+
+.spanEnd[data-on] {
+  stroke: var(--signal);
+}
+
+.spanLabel {
+  font-size: 10px;
+  fill: var(--ink-3);
+}
+
+.replayCaption {
+  margin: 0.75rem 0 0;
+  min-height: 2.6em;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.replayStage {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.replayRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.replayStages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.stageBtn {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.stageBtn:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.stageBtn[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.stageBtn:focus-visible,
+.replayBtn:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.replayBtn {
+  padding: 0.38rem 0.8rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    opacity 0.2s ease;
+}
+
+.replayBtn:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--paper-3);
+}
+
+.replayBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.replayNote {
+  margin: 0.6rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+@media print {
+  .replayRow {
+    display: none;
+  }
+}

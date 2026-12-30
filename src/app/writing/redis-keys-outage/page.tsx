@@ -5,6 +5,7 @@ import { IDENTITY } from '@/data/career';
 import { SITE_URL, PERSON_ID, breadcrumb } from '@/lib/seo';
 import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
 import styles from './post.module.css';
+import Replay from './Replay';
 
 // Every career fact in this writeup comes from src/data/career.ts
 // (the aws war story, the reliability rack, and the 2024 milestone).
@@ -176,9 +177,10 @@ export default function RedisKeysOutagePage() {
         </Section>
 
         <Section id="timeline" title="Timeline">
+          <Replay />
           <ol className={styles.rows}>
-            {TIMELINE.map((t) => (
-              <li key={t.k} className={styles.row}>
+            {TIMELINE.map((t, i) => (
+              <li key={t.k} className={styles.row} data-stage={i}>
                 <span className={styles.key}>{t.k}</span>
                 <p className={styles.rowBody}>{t.body}</p>
               </li>

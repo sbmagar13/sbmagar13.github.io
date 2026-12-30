@@ -305,7 +305,9 @@ export default function ColophonPage() {
               shared as a card, and the home page remembers where you left off. Then the lights:
               taking the model down dims the whole page with a flicker, primary buttons lean toward
               the pointer, the drill clock is a split-flap board, layer digests resolve from noise,
-              and the portrait tilts with its tiles at different depths.
+              and the portrait tilts with its tiles at different depths. The postmortem replays
+              its mechanism as you scroll: the scan, the queue, the pool filling, the 503, the
+              timeouts.
             </div>
           </li>
           <li className={styles.row}>

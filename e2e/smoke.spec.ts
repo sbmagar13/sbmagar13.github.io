@@ -355,6 +355,21 @@ test('the postmortem carries a reading line along the top edge', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('the postmortem replays its mechanism from the timeline rows and the buttons', async ({ page }) => {
+  await page.goto('/writing/redis-keys-outage/');
+  const panel = page.locator('[aria-label="The mechanism, replayed"]');
+  await expect(panel).toHaveAttribute('data-stage', '0');
+  await expect(panel.getByRole('button', { name: 'Outage' })).toBeVisible();
+  // Scrolling the Outage row to the middle of the viewport drives the stage.
+  await page.locator('li[data-stage="2"]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(panel).toHaveAttribute('data-stage', '2', { timeout: 5000 });
+  await expect(panel.getByText('503')).toBeVisible();
+  // The buttons take over.
+  await panel.getByRole('button', { name: 'Minute 19' }).click();
+  await expect(panel).toHaveAttribute('data-stage', '3');
+  await expect(panel.getByText('Checkout timeouts bound the wait', { exact: false })).toBeVisible();
+});
+
 test.describe('finding things', () => {
   test('the palette finds the teapot', async ({ page }) => {
     await page.goto('/learn/');

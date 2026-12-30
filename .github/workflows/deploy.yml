@@ -32,6 +32,10 @@ jobs:
         run: npm ci
 
       - name: Build 🔧
+        env:
+          # The prebuild snapshot of the deploy log (/status) reads the
+          # Actions API; the token keeps it off the shared rate limit.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
 
       - name: Install Playwright Chromium 🎭

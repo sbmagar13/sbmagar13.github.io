@@ -207,6 +207,12 @@ export default function ResumePage() {
             Download as PDF
           </a>
         </p>
+        {/* Screen only, hidden in print. Plain anchors: these are files, not
+            pages, so they take the same path as /resume.pdf above. */}
+        <p className="resume-formats">
+          Also as <a href="/resume.json">resume.json</a> for machines and{' '}
+          <a href="/resume.txt">resume.txt</a> for curl.
+        </p>
 
         <article className="resume-sheet">
           <header className="resume-header">

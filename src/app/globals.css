@@ -949,6 +949,32 @@ html[data-flicker] body {
   border-bottom: 4.5px solid transparent;
 }
 
+/* The two front doors sit side by side. The ask one is a link in the same
+   coat, with a question mark in place of the play glyph. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.hero-actions .tour-start {
+  margin-top: 1rem;
+}
+
+.ask-start {
+  text-decoration: none;
+}
+
+.ask-start::before {
+  content: '?';
+  width: auto;
+  height: auto;
+  border: 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-weight: 500;
+  color: var(--signal);
+}
+
 .tour-start:hover {
   border-color: var(--ink);
   background: var(--paper-2);

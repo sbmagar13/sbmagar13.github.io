@@ -140,7 +140,7 @@ export const DISCOVERIES: Record<string, Discovery> = {
     id: 'ask',
     title: 'You Asked',
     detail: 'You asked the site a question. Curiosity counts here.',
-    hint: 'Ask the terminal something.',
+    hint: 'Ask the site something, here or in the terminal.',
   },
   tour: {
     id: 'tour',
@@ -209,6 +209,12 @@ export const DISCOVERIES: Record<string, Discovery> = {
     title: 'Pulled It',
     detail: 'Every layer of sagar:latest, then docker run. You know more about me than the hiring form asks, and you got it by wandering around.',
     hint: 'There is an image of me. Pull every layer, then run it.',
+  },
+  slo: {
+    id: 'slo',
+    title: 'Budget Conscious',
+    detail: 'You read the error budget. Most people only read it after it is gone.',
+    hint: 'Find out whether this site keeps its SLO.',
   },
 };
 

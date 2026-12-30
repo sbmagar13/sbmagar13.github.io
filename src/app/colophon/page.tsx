@@ -295,6 +295,20 @@ export default function ColophonPage() {
         <ul className={styles.rows} data-cascade="">
           <li className={styles.row}>
             <span className={styles.key}>
+              <time dateTime="2026-12-31">31 Dec 2026</time>
+            </span>
+            <div>
+              This site has an SLO: <A href="/status">status</A> shows availability over thirty days,
+              the error budget, and the four DORA measures, from a probe that runs on GitHub Actions
+              every fifteen minutes and the deploy log, live. <A href="/ask">Ask</A> answers any
+              question about my work from the record, with the source, on its own page and from the
+              search palette. The work page shows the overlap between your working day and mine, and
+              the resume is also served as JSON and plain text. The site shows itself around on
+              request, and the map can share a card of your visit.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
               <time dateTime="2026-12-30">30 Dec 2026</time>
             </span>
             <div>

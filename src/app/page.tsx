@@ -9,6 +9,8 @@ import Outage from '@/components/System/Outage';
 import Peek from '@/components/Me/Peek';
 import LastRoom from '@/components/Site/LastRoom';
 import TourButton from '@/components/Site/TourButton';
+import StatusLine from '@/components/Site/StatusLine';
+import github from '@/data/github.json';
 import SiteNav from '@/components/Site/SiteNav';
 import SiteFooter from '@/components/Site/SiteFooter';
 import styles from './home.module.css';
@@ -143,7 +145,13 @@ export default function HomePage() {
             purpose.
           </p>
           <LastRoom />
-          <TourButton />
+          <div className="hero-actions">
+            <TourButton />
+            <Link href="/ask" className="tour-start ask-start" data-magnet="">
+              Ask me anything
+            </Link>
+          </div>
+          <StatusLine probe={github.probe} lastDeploy={github.deploys.find((d) => d.ok) ?? null} />
         </section>
 
         <System />

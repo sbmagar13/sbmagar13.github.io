@@ -1,0 +1,51 @@
+name: Probe the site
+
+# Every fifteen minutes, ask the live site for three pages from a
+# GitHub-hosted runner and append the answer to probes.json on the `status`
+# branch (one commit, rewritten each time, so the branch never grows). The
+# site reads that file back in the visitor's browser on /status and on the
+# home page. GitHub runs cron late at busy hours; the gaps are part of the
+# record. Scheduled workflows are switched off after sixty days without a
+# push to the repository, which would show up on /status as silence.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'probe'
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Probe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: node scripts/probe.mjs "$RUNNER_TEMP/probes.json"
+
+      - name: Publish to the status branch
+        run: |
+          git config user.name "probe"
+          git config user.email "probe@users.noreply.github.com"
+          git checkout --quiet --orphan status
+          git rm -rfq .
+          cp "$RUNNER_TEMP/probes.json" probes.json
+          git add probes.json
+          git commit --quiet -m "probe $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push --force --quiet origin status

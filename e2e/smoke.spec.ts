@@ -343,6 +343,9 @@ test('cards say what the pointer does and the brand is set a letter at a time', 
 
 test('lists cascade in as they come into view', async ({ page }) => {
   await page.goto('/work/');
+  // The first cascading list sits under the overlap strip, below the fold
+  // on most screens; bring it into view and it should come in.
+  await page.locator('[data-cascade]').first().scrollIntoViewIfNeeded();
   const list = page.locator('[data-cascade][data-in]').first();
   await expect(list).toBeVisible();
   await expect(list.locator('> *').first()).toHaveAttribute('style', /--i/);
@@ -632,5 +635,53 @@ test.describe('the drill', () => {
       await page.keyboard.press('Enter');
     }
     await expect(page.locator('.xterm')).toContainText(/Take the page/, { timeout: 10_000 });
+  });
+});
+
+// /status reads two logs over the network in the browser: the probe log
+// from the repository's status branch and the deploy log from the Actions
+// API. Both are routed to fixtures here, so the arithmetic is what is
+// tested, not GitHub.
+test.describe('status', () => {
+  // Once the service worker controls a page, WebKit sends its fetches through
+  // the worker process, where Playwright cannot route them; the worker passes
+  // cross-origin requests straight through in production, so block it here.
+  test.use({ serviceWorkers: 'block' });
+  const now = Math.floor(Date.now() / 1000);
+  const points = Array.from({ length: 200 }, (_, i) => [now - (199 - i) * 900, i === 50 ? 503 : 200, 100 + (i % 7) * 5, 240]);
+  const log = { v: 1, interval: 900, from: 'a GitHub-hosted runner', paths: ['/', '/play/', '/search.json'], points, fails: [[now - 149 * 900, '/play/', 503]] };
+  const probeLog = JSON.stringify(log);
+
+  test('one failed probe out of two hundred burns fifteen minutes of the budget', async ({ page }) => {
+    await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: probeLog }));
+    await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"rate limited"}' }));
+    await page.goto('/status/');
+    await expect(page.getByTestId('status-source')).toContainText('Live from the probe log', { timeout: 10_000 });
+    await expect(page.getByTestId('status-now')).toContainText('Up');
+    await expect(page.getByTestId('status-availability')).toContainText('99.5');
+    await expect(page.getByTestId('status-budget')).toContainText('28.2 min');
+    await expect(page.getByTestId('status-strip')).toHaveAttribute('aria-label', /1 day had a failed probe/);
+    // The deploy log fell back to the build snapshot, and says so.
+    await expect(page.getByText('The deploy log could not be fetched just now', { exact: false })).toBeVisible();
+    await expect(page.getByTestId('status-runs').locator('li').first()).toContainText(/deployed|failed/);
+    await expect(page.getByTestId('dora-lead')).toContainText(/min|s/);
+  });
+
+  test('before the first probe the page says so, and the home line still says something true', async ({ page }) => {
+    await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 404, body: 'Not Found' }));
+    await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 403, body: '{}' }));
+    await page.goto('/status/');
+    await expect(page.getByTestId('status-source')).toContainText('has not written its first log yet', { timeout: 10_000 });
+    await expect(page.getByTestId('status-now')).toContainText('No probe yet');
+    await page.goto('/');
+    await expect(page.getByTestId('status-line')).toContainText(/last deploy took|has an SLO|over thirty days/);
+    await expect(page.getByTestId('status-line').getByRole('link', { name: 'Status' })).toBeVisible();
+  });
+
+  test('the home line corrects itself from the probe log', async ({ page }) => {
+    await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: probeLog }));
+    await page.goto('/');
+    await expect(page.getByTestId('status-line')).toContainText('Up. 99.50% over thirty days', { timeout: 10_000 });
+    await expect(page.getByTestId('status-line')).toContainText('28.2 of 43.2 min');
   });
 });

@@ -14,7 +14,9 @@ import {
 import { askSite, SAMPLE_QUESTIONS } from '@/lib/ask';
 import { SITE_URL, PERSON_ID, breadcrumb, faqPage } from '@/lib/seo';
 import { PageShell, PageHeader, SectionTitle } from '@/components/Site/Page';
+import Overlap from './Overlap';
 import styles from './work.module.css';
+import overlap from './overlap.module.css';
 
 export const metadata: Metadata = {
   title: 'Work',
@@ -139,6 +141,12 @@ export default function WorkPage() {
           on the home page, where the platform is a working model you can break.
         </p>
       </PageHeader>
+
+      <section aria-labelledby="overlap">
+        <SectionTitle id="overlap">The overlap</SectionTitle>
+        <p className={overlap.lede}>When I am awake relative to you, as arithmetic rather than a claim.</p>
+        <Overlap />
+      </section>
 
       <section aria-labelledby="selected-work">
         <SectionTitle id="selected-work">Selected work</SectionTitle>

@@ -43,6 +43,8 @@ Deploys run on every push to `main` via `.github/workflows/deploy.yml`. The work
 
 To deploy manually: `npm run deploy` (uses the `gh-pages` package).
 
+A second workflow, `.github/workflows/probe.yml`, runs `scripts/probe.mjs` every fifteen minutes: it asks the live site for three pages from a GitHub-hosted runner and rewrites `probes.json` on the orphan `status` branch (one commit, force-pushed each time, so the branch never grows). `/status` reads that file and the deploy log from the Actions API in the browser; `scripts/fetch-github.mjs` (the prebuild step) takes a snapshot of both into `src/data/github.json` for the server render. GitHub switches scheduled workflows off after sixty days without a push; re-enable it from the Actions tab if that happens.
+
 ## Project layout
 
 ```

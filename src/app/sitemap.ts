@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const playDate = new Date("2026-12-28");
   const learnDate = new Date("2026-12-29");
   const toolsDate = new Date("2026-12-30");
+  const statusDate = new Date("2026-12-31");
 
   const blogEntries: MetadataRoute.Sitemap = getAllBlogPosts().map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}/`,
@@ -64,6 +65,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/map/`, lastModified: learnDate, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/me/`, lastModified: toolsDate, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/drill/`, lastModified: toolsDate, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/ask/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/status/`, lastModified: statusDate, changeFrequency: "daily", priority: 0.6 },
     ...blogEntries,
     ...tagEntries,
     { url: `${SITE_URL}/writing/redis-keys-outage/`, lastModified, changeFrequency: "yearly", priority: 0.8 },

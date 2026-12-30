@@ -47,6 +47,23 @@
   text-decoration-color: var(--signal);
 }
 
+.resume-formats {
+  margin: -0.75rem 0 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.resume-formats a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.resume-formats a:hover {
+  text-decoration-color: var(--signal);
+}
+
 /* --- The sheet ------------------------------------------------------------ */
 
 .resume-sheet {
@@ -244,7 +261,8 @@
      footer, and the download line. */
   .resume-page header:not(.resume-header),
   .resume-page footer,
-  .resume-download {
+  .resume-download,
+  .resume-formats {
     display: none !important;
   }
 

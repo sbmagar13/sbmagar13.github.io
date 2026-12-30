@@ -12,6 +12,7 @@ import { flushSync } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
 import { useNavigate } from '@/components/Site/transitions';
 import { unlockDiscovery } from '@/lib/discoveries';
+import { askSite } from '@/lib/ask';
 import { clearOverride, getTheme, hasOverride, setTheme } from '@/components/Site/theme';
 import { GROUP_LABEL, type Item } from './index';
 import { matchRanges, prepare, search, tokenize, type Prepared } from './search';
@@ -66,6 +67,35 @@ function pick<T>(list: T[]): T | undefined {
 }
 
 const SUGGESTED = ['home', 'map', 'cheatsheet', 'stamps', 'play', 'learn'];
+
+// A question gets an answer pinned above the results: the query ends with
+// "?" or starts with "ask ", and is at least this long. askSite() runs here
+// in the browser over the career record, so the row is there before the
+// index has loaded and even if it never does. The row carries the first
+// line of the answer and opens the whole thing on /ask.
+const ANSWER_ID = 'ask-answer';
+const ANSWER_MIN = 8;
+const ANSWER_TITLE = 90;
+
+function questionOf(query: string): string | null {
+  const q = query.trim();
+  if (q.length < ANSWER_MIN) return null;
+  const prefixed = /^ask\s/i.test(q);
+  if (!prefixed && !q.endsWith('?')) return null;
+  const question = (prefixed ? q.replace(/^ask\s+/i, '') : q).trim();
+  return /[a-z0-9]/i.test(question) ? question : null;
+}
+
+function answerRow(question: string): Item {
+  const { answer } = askSite(question);
+  return {
+    id: ANSWER_ID,
+    title: answer.slice(0, ANSWER_TITLE).trimEnd(),
+    hint: 'Open the full answer on /ask',
+    group: 'action',
+    href: `/ask/?q=${encodeURIComponent(question)}`,
+  };
+}
 
 // The panel fades for this long before it unmounts (palette.module.css).
 const CLOSE_MS = 120;
@@ -277,13 +307,16 @@ export default function Palette() {
   const preparedActions = useMemo(() => prepare(actions), [actions]);
 
   const tokens = useMemo(() => tokenize(query), [query]);
+  const question = useMemo(() => questionOf(query), [query]);
 
   // What the list shows: results for a query, or recents and suggestions.
+  // A question puts its answer first, index or no index.
   const rows = useMemo<{ section?: string; item: Item }[]>(() => {
-    if (!items) return [];
+    const pinned: { section?: string; item: Item }[] = question ? [{ item: answerRow(question) }] : [];
+    if (!items) return pinned;
     if (tokens.length) {
       const hits = search([...prepared, ...preparedActions], query, 12);
-      return hits.map((h) => ({ item: h.item }));
+      return [...pinned, ...hits.map((h) => ({ item: h.item }))];
     }
     const byId = new Map<string, Item>();
     for (const i of items) byId.set(i.id, i);
@@ -298,7 +331,7 @@ export default function Palette() {
     sugg.forEach((item, i) => out.push({ section: i === 0 ? 'Somewhere to start' : undefined, item }));
     actions.slice(0, 3).forEach((item, i) => out.push({ section: i === 0 ? 'Or' : undefined, item }));
     return out;
-  }, [items, tokens, prepared, preparedActions, query, recent, actions]);
+  }, [items, tokens, prepared, preparedActions, query, recent, actions, question]);
 
   useEffect(() => {
     setActive(0);
@@ -311,7 +344,8 @@ export default function Palette() {
 
   const go = useCallback(
     (item: Item) => {
-      pushRecent(item.id);
+      // The answer row is never a recent: its text changes with the question.
+      if (item.id !== ANSWER_ID) pushRecent(item.id);
       const act = actions.find((a) => a.id === item.id);
       if (act) {
         const msg = act.run();
@@ -428,15 +462,7 @@ export default function Palette() {
           </button>
         </div>
 
-        {failed ? (
-          <p className={styles.empty}>The index did not load. The nav still works, and so does guessing the address.</p>
-        ) : !items ? (
-          <p className={styles.empty}>Loading the index. It is one small file, fetched once.</p>
-        ) : rows.length === 0 ? (
-          <p className={styles.empty}>
-            Nothing for &ldquo;{query.trim()}&rdquo;. The site is small. Try fewer letters, a number, or a path like /play.
-          </p>
-        ) : (
+        {rows.length > 0 ? (
           <ul id="palette-list" ref={listRef} className={styles.list} role="listbox" aria-label="Results">
             {rows.map((r, i) => (
               <Row
@@ -444,6 +470,7 @@ export default function Palette() {
                 index={i}
                 section={r.section}
                 item={r.item}
+                label={r.item.id === ANSWER_ID ? 'answer' : undefined}
                 tokens={tokens}
                 selected={i === active}
                 onHover={() => setActive(i)}
@@ -451,6 +478,15 @@ export default function Palette() {
               />
             ))}
           </ul>
+        ) : failed ? (
+          <p className={styles.empty}>The index did not load. The nav still works, and so does guessing the address.</p>
+        ) : !items ? (
+          <p className={styles.empty}>Loading the index. It is one small file, fetched once.</p>
+        ) : (
+          <p className={styles.empty}>
+            Nothing for &ldquo;{query.trim()}&rdquo;. The site is small. Try fewer letters, a number, a path like /play, or
+            a question ending in ?.
+          </p>
         )}
 
         <div className={styles.foot}>
@@ -459,7 +495,7 @@ export default function Palette() {
               {status}
             </span>
           ) : (
-            <span>Try teapot, 137, 6379, thundering herd, or a path.</span>
+            <span>Try teapot, 137, 6379, thundering herd, a path, or a question ending in ?.</span>
           )}
           <span className={styles.footKeys}>
             <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>enter</kbd> go, <kbd>esc</kbd> leave
@@ -474,6 +510,7 @@ function Row({
   index,
   section,
   item,
+  label,
   tokens,
   selected,
   onHover,
@@ -482,6 +519,8 @@ function Row({
   index: number;
   section?: string;
   item: Item;
+  // Overrides the group label on the right (the answer row says "answer").
+  label?: string;
   tokens: string[];
   selected: boolean;
   onHover: () => void;
@@ -500,6 +539,7 @@ function Row({
         className={styles.row}
         role="option"
         aria-selected={selected}
+        data-answer={label === 'answer' ? '' : undefined}
         style={{ '--i': Math.min(index, 9) } as React.CSSProperties}
         onMouseMove={onHover}
         onMouseDown={(e) => e.preventDefault()}
@@ -508,7 +548,7 @@ function Row({
         <span className={styles.title}>
           <Highlight text={item.title} tokens={tokens} />
         </span>
-        <span className={styles.group}>{GROUP_LABEL[item.group]}</span>
+        <span className={styles.group}>{label ?? GROUP_LABEL[item.group]}</span>
         {item.hint ? <span className={styles.hint}>{item.hint}</span> : null}
       </li>
     </>
@@ -532,7 +572,7 @@ function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
 // The empty search box types its own suggestions, one after another, the
 // way someone might: a few examples of what the index knows. Still text
 // under reduced motion, and the plain placeholder once the visitor types.
-const HINTS = ['A page, a game, a term, a port number', 'Try teapot', 'Try 137', 'Try thundering herd', 'Try /play/bisect', 'Try 6379'];
+const HINTS = ['A page, a game, a term, a port number', 'Try teapot', 'Try 137', 'Try thundering herd', 'Try /play/bisect', 'Try 6379', 'Or ask: hardest incident?'];
 function useHint(open: boolean, query: string): string {
   const [hint, setHint] = useState(HINTS[0]);
   useEffect(() => {

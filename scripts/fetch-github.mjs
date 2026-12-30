@@ -19,6 +19,10 @@ const OUT_PATH = path.join(ROOT, 'src', 'data', 'github.json');
 const BLOG_DIR = path.join(ROOT, 'content', 'blog');
 
 const GH_USER = 'sbmagar13';
+// The site's own repository: its deploy log and probe log feed /status.
+const SITE_REPO = 'sbmagar13/sbmagar13.github.io';
+// Only the first line of a commit message is shown, and only this many runs.
+const KEEP_DEPLOYS = 60;
 const BLOG_BASE = 'https://blog.budhathokisagar.com.np';
 const REQUEST_TIMEOUT_MS = 8000;
 
@@ -36,7 +40,7 @@ function readExisting() {
   }
 }
 
-async function fetchJson(url) {
+async function fetchJson(url, extraHeaders = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
@@ -44,6 +48,7 @@ async function fetchJson(url) {
       headers: {
         Accept: 'application/vnd.github+json',
         'User-Agent': 'brain-portfolio-build',
+        ...extraHeaders,
       },
       signal: controller.signal,
     });
@@ -150,6 +155,69 @@ async function fetchLatestCommit() {
   }
 }
 
+// The deploy log: the last completed runs of deploy.yml, reduced to what
+// /status shows (the page refreshes this live; the snapshot is what the
+// server renders). In CI the GITHUB_TOKEN keeps the call off the shared
+// unauthenticated rate limit.
+async function fetchDeploys() {
+  try {
+    const headers = process.env.GITHUB_TOKEN
+      ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+      : {};
+    const data = await fetchJson(
+      // No status filter: that view of the API lags behind by hours.
+      `https://api.github.com/repos/${SITE_REPO}/actions/workflows/deploy.yml/runs?per_page=${KEEP_DEPLOYS}`,
+      headers
+    );
+    if (!Array.isArray(data.workflow_runs)) return null;
+    return data.workflow_runs
+      .filter(
+        (r) => r.status === 'completed' && (r.conclusion === 'success' || r.conclusion === 'failure')
+      )
+      .map((r) => ({
+        id: r.id,
+        n: r.run_number,
+        ok: r.conclusion === 'success',
+        started: r.run_started_at || r.created_at,
+        done: r.updated_at,
+        commit: (r.head_commit && r.head_commit.timestamp) || r.run_started_at || r.created_at,
+        sha: r.head_sha,
+        msg: ((r.head_commit && r.head_commit.message) || '').split('\n')[0].trim(),
+        url: r.html_url,
+      }));
+  } catch (error) {
+    warn(`could not fetch the deploy log: ${error.message}`);
+    return null;
+  }
+}
+
+// The probe log's last row, so the home page can say "up" before the
+// browser has fetched the whole log. Absent until the first probe has run.
+async function fetchProbeSummary() {
+  try {
+    const log = await fetchJson(
+      `https://raw.githubusercontent.com/${SITE_REPO}/status/probes.json`,
+      { Accept: 'application/json' }
+    );
+    if (!Array.isArray(log.points) || !log.points.length) return null;
+    const points = log.points;
+    const last = points[points.length - 1];
+    const ok = points.filter((p) => p[1] === 200).length;
+    return {
+      interval: log.interval,
+      at: last[0],
+      code: last[1],
+      ttfb: last[2],
+      total: last[3],
+      probes: points.length,
+      ok,
+    };
+  } catch (error) {
+    warn(`could not fetch the probe log: ${error.message}`);
+    return null;
+  }
+}
+
 async function main() {
   const existing = readExisting();
 
@@ -159,21 +227,27 @@ async function main() {
     publicRepos: typeof existing.publicRepos === 'number' ? existing.publicRepos : 0,
     latestPost: existing.latestPost ?? { title: '', url: '', date: '' },
     generatedAt: existing.generatedAt ?? '1970-01-01T00:00:00.000Z',
+    deploys: Array.isArray(existing.deploys) ? existing.deploys : [],
+    probe: existing.probe ?? null,
   };
 
-  const [repos, commit, post] = await Promise.all([
+  const [repos, commit, post, deploys, probe] = await Promise.all([
     fetchPublicRepos(),
     fetchLatestCommit(),
     Promise.resolve(findLatestPost()),
+    fetchDeploys(),
+    fetchProbeSummary(),
   ]);
 
   if (repos !== null) result.publicRepos = repos;
   if (commit) result.latestCommit = commit;
   if (post) result.latestPost = post;
+  if (deploys) result.deploys = deploys;
+  if (probe) result.probe = probe;
 
   // Only stamp generatedAt when we actually wrote something fresh, so a fully
   // failed run leaves the previous timestamp honest.
-  if (repos !== null || commit || post) {
+  if (repos !== null || commit || post || deploys || probe) {
     result.generatedAt = new Date().toISOString();
   }
 
@@ -182,7 +256,9 @@ async function main() {
     console.log(
       `[fetch-github] wrote github.json (repos=${result.publicRepos}, commit=${
         result.latestCommit.message ? 'yes' : 'no'
-      }, post=${result.latestPost.title ? 'yes' : 'no'})`
+      }, post=${result.latestPost.title ? 'yes' : 'no'}, deploys=${result.deploys.length}, probe=${
+        result.probe ? 'yes' : 'no'
+      })`
     );
   } catch (error) {
     warn(`could not write ${OUT_PATH}: ${error.message} (keeping existing file)`);

@@ -8,6 +8,7 @@ This site is a static Next.js export. The homepage is a working model of the pla
 
 - [Work and war stories](https://sagarbudhathoki.com/work/): every real project, production war story, milestone, and skill with years of use
 - [Resume](https://sagarbudhathoki.com/resume/): one-page resume (PDF at /resume.pdf)
+- [The image](https://sagarbudhathoki.com/me/): Sagar as a container image, sagar:latest, twelve true layers (Kathmandu, the degree from IOE Pokhara, the AI/ML years, Cloudyfox, EventLogic, the 19 minute outage, cross-region DR, monitoring in a third region, Python and the tenant orchestrator, CI/CD on three platforms, MCP agents, open to remote senior roles), each pulled from a different page of the site as the visitor explores; a halftone portrait fills in layer by layer and each layer develops one tile of the photograph, in the visitor's browser only
 - [Redis KEYS outage postmortem](https://sagarbudhathoki.com/writing/redis-keys-outage/): real 2024 incident, 19 minutes of downtime, root cause and follow-through
 
 ## Play and tools
@@ -19,7 +20,7 @@ This site is a static Next.js export. The homepage is a working model of the pla
 - [Map](https://sagarbudhathoki.com/map/): every page of the site on one floor plan; visited rooms are inked in the visitor's browser only, with a "forget me" button that clears every key the site wrote
 - Search: Cmd K or Ctrl K on any page opens a palette over a build-time index (/search.json) of every page, game, tool, glossary term, port, status code, exit code, fact and post
 - [Vim Dojo](https://sagarbudhathoki.com/vim/): interactive Vim trainer, ten levels
-- Stamps: twenty-eight small achievements across the site (playing well, taking the home page down, finding the console, being there at 3 am), listed at the bottom of /play/; stored in the visitor's browser only
+- Stamps: twenty-nine small achievements across the site (playing well, taking the home page down, finding the console, being there at 3 am), listed at the bottom of /play/; stored in the visitor's browser only
 
 ## Site
 

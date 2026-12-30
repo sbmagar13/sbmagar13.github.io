@@ -1,7 +1,7 @@
 'use strict';
 // Service worker for sagarbudhathoki.com. Generated at build time.
 
-var VERSION = "sb-1798571066864";
+var VERSION = "sb-1798597511276";
 var OFFLINE = '/offline/';
 var PRECACHE = ["/","/play/","/play/ping/","/play/untangle/","/play/on-call/","/play/cron/","/play/lights/","/play/type/","/play/bisect/","/play/bytes/","/play/status/","/play/queue/","/tools/","/learn/","/learn/request/","/learn/latency/","/learn/nines/","/learn/handshake/","/learn/glossary/","/cheatsheet/","/map/","/offline/","/manifest.webmanifest","/search.json"];
 

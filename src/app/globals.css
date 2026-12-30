@@ -98,6 +98,7 @@ body {
 
   background: var(--background);
   color: var(--foreground);
+  transition: background-color 0.5s ease;
   font-family: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -625,4 +626,109 @@ html.palette-vt::view-transition-new(palette) {
   to {
     background-size: 100% 100%;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Blackout. While the home model is down (System/Outage.tsx sets
+   data-blackout on <html>) the lights go out: the paper dims to the
+   recessed tier, the grain thickens, the cursor ring and the 503 glow in the
+   accent. Going down and coming back each flicker the page once
+   (data-flicker, cleared after the keyframes). Reduced motion gets the
+   dimmer paper without the flicker, through the global duration rule. */
+html[data-blackout][data-theme='day'] {
+  --paper: #dedad2;
+  --paper-2: #e6e2da;
+  --paper-3: #d1cdc4;
+  --scrim: rgba(222, 218, 210, 0.8);
+  /* The small labels and the accent keep their contrast on the dimmer paper. */
+  --ink-3: #57534c;
+  --signal: #a53a0f;
+}
+
+html[data-blackout][data-theme='night'] {
+  --paper: #0f0e0d;
+  --paper-2: #151413;
+  --paper-3: #0a0909;
+  --scrim: rgba(15, 14, 13, 0.8);
+  --ink-3: #9d988f;
+}
+
+html[data-blackout] .grain {
+  opacity: 0.12;
+}
+
+html[data-blackout] .cursor-ring {
+  border-color: var(--signal);
+}
+
+html[data-flicker] body {
+  animation: flicker 0.9s steps(1, end) both;
+}
+
+@keyframes flicker {
+  0% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.35;
+  }
+  14% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.55;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  68% {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Split-flap digits (Site/Odometer.tsx): each digit is a column of ten that
+   rolls to its value, read out as plain text by assistive tech. Heights are 1em so the column lines up with the text. */
+.odo {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+}
+
+.odo-d {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: baseline;
+}
+
+.odo-col {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--n, 0) * -1em));
+  transition: transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+.odo-col > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.odo-c {
+  display: inline-block;
+  line-height: 1;
+}
+
+.odo-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

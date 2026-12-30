@@ -777,7 +777,7 @@ export default function System() {
             ))}
           </ul>
           <div className={styles.restoreRow}>
-            <button type="button" className={styles.restore} onClick={() => doAct('restore')}>
+            <button type="button" className={styles.restore} onClick={() => doAct('restore')} data-magnet="">
               Restore everything
             </button>
             <span className={styles.restoreNote}>

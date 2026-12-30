@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from '@/components/Site/Link';
+import Scramble from '@/components/Site/Scramble';
 import Highlight from '@/components/Site/Highlight';
 import { IDENTITY } from '@/data/career';
 import { unlockDiscovery } from '@/lib/discoveries';
@@ -164,7 +165,9 @@ export default function Me() {
                 data-pulled={got ? '' : undefined}
                 data-fresh={fresh === layer.id ? '' : undefined}
               >
-                <span className={styles.digest}>{digestFor(layer.id)}</span>
+                <span className={styles.digest}>
+                  {fresh === layer.id ? <Scramble text={digestFor(layer.id)} /> : digestFor(layer.id)}
+                </span>
                 <span className={styles.status} data-wait={!got && ready ? '' : undefined}>
                   {got ? 'Pull complete' : ready ? 'Waiting' : ' '}
                 </span>
@@ -210,7 +213,7 @@ export default function Me() {
                 docker stop sagar
               </button>
             ) : (
-              <button type="button" className={styles.run} onClick={() => setRunning(true)}>
+              <button type="button" className={styles.run} onClick={() => setRunning(true)} data-magnet="">
                 docker run {IMAGE_NAME}
               </button>
             )

@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from '@/components/Site/Link';
+import Odometer from '@/components/Site/Odometer';
 import {
   DRILL_STEPS,
   STEP_COUNT,
@@ -74,7 +75,7 @@ export default function Drill() {
             <p className={styles.clockBig}>
               <span className={styles.clockLabel}>MTTR</span>
               <span className={styles.clockValue} data-testid="drill-time">
-                {fmtClock(elapsed)}
+                <Odometer text={fmtClock(elapsed)} />
               </span>
             </p>
             <p className={styles.clockNote}>
@@ -83,7 +84,7 @@ export default function Drill() {
               The real one took 19 minutes, with a production platform on the other end.
             </p>
             <div className={styles.actions}>
-              <button type="button" className={styles.start} onClick={again}>
+              <button type="button" className={styles.start} onClick={again} data-magnet="">
                 Run it again
               </button>
             </div>
@@ -93,7 +94,7 @@ export default function Drill() {
             <p className={styles.clockBig}>
               <span className={styles.clockLabel}>On the clock</span>
               <span className={styles.clockValue} data-testid="drill-time">
-                {fmtClock(elapsed)}
+                <Odometer text={fmtClock(elapsed)} />
               </span>
             </p>
             <p className={styles.clockNote}>
@@ -121,7 +122,7 @@ export default function Drill() {
               {best !== null ? `Your best time is ${fmtClock(best)}.` : ''}
             </p>
             <div className={styles.actions}>
-              <button type="button" className={styles.start} onClick={start} data-testid="drill-start">
+              <button type="button" className={styles.start} onClick={start} data-testid="drill-start" data-magnet="">
                 Start the clock
               </button>
             </div>

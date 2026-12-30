@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from '@/components/Site/Link';
+import Scramble from '@/components/Site/Scramble';
 import { onDiscovery, type Discovery } from '@/lib/discoveries';
 import { IMAGE_REPO, LAYER_COUNT, digestFor, imageProgress, nextLayer, onPull, type Layer } from '@/lib/image';
 import { fmtClock, onDrill, type Completion } from '@/lib/drill';
@@ -137,7 +138,9 @@ function PullCard({ layer }: { layer: Layer }) {
     <>
       <span className={styles.toastKicker}>Pulling from {IMAGE_REPO}</span>
       <span className={styles.pullLine}>
-        <span className={styles.pullDigest}>{digestFor(layer.id)}</span>
+        <span className={styles.pullDigest}>
+          <Scramble text={digestFor(layer.id)} />
+        </span>
         <span className={styles.pullStatus} data-done={done ? '' : undefined}>
           {status}
         </span>

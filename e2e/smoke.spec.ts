@@ -21,8 +21,11 @@ test.describe('home', () => {
     await page.getByRole('button', { name: 'Lose Dublin' }).click();
     await page.getByRole('button', { name: 'Lose Stockholm' }).click();
     await expect(page.getByRole('heading', { name: 'Service unavailable.' })).toBeVisible({ timeout: 10_000 });
+    // The lights go out with the model.
+    await expect(page.locator('html[data-blackout]')).toHaveCount(1);
     await page.getByRole('button', { name: 'Restore everything' }).first().click();
     await expect(page.getByRole('heading', { name: 'Service unavailable.' })).toBeHidden({ timeout: 10_000 });
+    await expect(page.locator('html[data-blackout]')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 2, name: 'Field notes' })).toBeVisible();
   });
 
@@ -534,6 +537,8 @@ test.describe('the drill', () => {
     await expect(page.getByRole('list', { name: 'Steps' }).getByRole('listitem')).toHaveCount(5);
     await page.getByTestId('drill-start').click();
     await expect(page.getByTestId('drill-time')).toBeVisible();
+    // The clock is a split-flap: one rolling column per digit.
+    await expect(page.getByTestId('drill-time').locator('.odo-col').first()).toBeVisible();
     // The dig tool and the terminal announce a resolved name this way.
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('sb:drill', { detail: 'dns' })));
     await expect(page.locator('[data-step="dns"][data-done]')).toHaveCount(1);

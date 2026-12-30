@@ -302,7 +302,10 @@ export default function ColophonPage() {
               against a clock, your time as your MTTR. The nav holds still while pages change, back
               runs in reverse, palette rows cascade, numbers roll, posts carry a reading line, game
               glyphs redraw under the pointer, and links draw their underline. The image can be
-              shared as a card, and the home page remembers where you left off.
+              shared as a card, and the home page remembers where you left off. Then the lights:
+              taking the model down dims the whole page with a flicker, primary buttons lean toward
+              the pointer, the drill clock is a split-flap board, layer digests resolve from noise,
+              and the portrait tilts with its tiles at different depths.
             </div>
           </li>
           <li className={styles.row}>

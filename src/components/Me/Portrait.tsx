@@ -357,14 +357,33 @@ export default function Portrait({
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+    // The pointer also tilts the whole picture a few degrees and moves the
+    // perspective origin, so the developed tiles, which sit at different
+    // depths, slide against each other. Fine pointers only.
+    const tilts = window.matchMedia('(hover: hover) and (pointer: fine)').matches && !st.reduced;
     const onMove = (e: PointerEvent) => {
-      if (st.reduced || st.running) return;
+      if (st.reduced) return;
       const r = canvas.getBoundingClientRect();
+      if (tilts) {
+        const fx = (e.clientX - r.left) / r.width - 0.5;
+        const fy = (e.clientY - r.top) / r.height - 0.5;
+        wrap.style.setProperty('--rx', `${(fx * 7).toFixed(2)}deg`);
+        wrap.style.setProperty('--ry', `${(-fy * 7).toFixed(2)}deg`);
+        wrap.style.setProperty('--ox', `${((fx + 0.5) * 100).toFixed(1)}%`);
+        wrap.style.setProperty('--oy', `${((fy + 0.5) * 100).toFixed(1)}%`);
+        wrap.dataset.tilt = '';
+      }
+      if (st.running) return;
       st.pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
       kick();
     };
     const onLeave = () => {
       st.pointer = null;
+      if (tilts) {
+        wrap.style.setProperty('--rx', '0deg');
+        wrap.style.setProperty('--ry', '0deg');
+        delete wrap.dataset.tilt;
+      }
       kick();
     };
     canvas.addEventListener('pointermove', onMove, { passive: true });
@@ -462,6 +481,7 @@ export default function Portrait({
                     backgroundImage: tileSrc ? `url(${tileSrc})` : 'none',
                     backgroundSize: `${TILE_COLS * 100}% ${TILE_ROWS * 100}%`,
                     backgroundPosition: `${(c / (TILE_COLS - 1)) * 100}% ${(r / (TILE_ROWS - 1)) * 100}%`,
+                    '--z': `${(t * 7) % 29}px`,
                     '--d': entered ? '0ms' : `${400 + Math.max(0, rank) * 110}ms`,
                   } as CSSProperties
                 }

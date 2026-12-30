@@ -31,6 +31,33 @@ export default function Outage({ children }: { children: ReactNode }) {
     }
   }, [o.down]);
 
+  // The lights: the whole page dims while the model is down, with a flicker
+  // on the way down and on the way back (the rules live in globals.css).
+  const seen = useRef(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (o.down) root.dataset.blackout = '';
+    else delete root.dataset.blackout;
+    // No flicker for the state the page loaded in.
+    if (!seen.current) {
+      seen.current = true;
+      if (!o.down) return;
+    }
+    root.dataset.flicker = '';
+    const t = window.setTimeout(() => delete root.dataset.flicker, 950);
+    return () => {
+      window.clearTimeout(t);
+      delete root.dataset.flicker;
+    };
+  }, [o.down]);
+
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.blackout;
+    },
+    [],
+  );
+
   return (
     <>
       {o.down ? (

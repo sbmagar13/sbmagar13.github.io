@@ -49,7 +49,7 @@ export default function Surprise() {
   };
 
   return (
-    <button type="button" className={shared.btn} onClick={pick}>
+    <button type="button" className={shared.btn} onClick={pick} data-magnet="">
       {label}
     </button>
   );

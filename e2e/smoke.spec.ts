@@ -335,6 +335,12 @@ test.describe('learn', () => {
   }
 });
 
+test('cards say what the pointer does and the brand is set a letter at a time', async ({ page }) => {
+  await page.goto('/play/');
+  await expect(page.locator('[data-cursor="Play"]')).toHaveCount(10);
+  await expect(page.getByRole('link', { name: 'Sagar Budhathoki' }).locator('span[class*="brandLetter"]')).toHaveCount(15);
+});
+
 test('lists cascade in as they come into view', async ({ page }) => {
   await page.goto('/work/');
   const list = page.locator('[data-cascade][data-in]').first();

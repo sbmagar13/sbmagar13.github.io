@@ -90,7 +90,7 @@ export default function PlayPage() {
           const Glyph = GLYPHS[g.slug];
           return (
             // --i staggers the card's entrance; see .card in play.module.css.
-            <li key={g.slug} className={styles.card} data-spot="" style={{ '--i': i } as CSSProperties}>
+            <li key={g.slug} className={styles.card} data-spot="" data-cursor="Play" style={{ '--i': i } as CSSProperties}>
               <Link href={`/play/${g.slug}`} className={styles.cardLink}>
                 <span className={styles.glyph} style={{ viewTransitionName: `glyph-${g.slug}` }}>
                   {Glyph ? <Glyph live={styles.live} /> : null}

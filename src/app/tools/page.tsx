@@ -99,7 +99,7 @@ export default function ToolsPage() {
       <nav aria-label="On this page">
         <ol className={styles.contents} data-cascade="">
           {TOOLS.map((t) => (
-            <li key={t.id} className={styles.contentsItem}>
+            <li key={t.id} className={styles.contentsItem} data-cursor="Open">
               <a href={`#${t.id}`} className={styles.contentsLink}>
                 {t.title}
               </a>

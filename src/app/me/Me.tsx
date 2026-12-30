@@ -82,7 +82,7 @@ export default function Me() {
 
   return (
     <div className={styles.layout}>
-      <div className={styles.side}>
+      <div className={styles.side} data-cursor={running ? 'Running' : complete ? 'Run' : 'Pull'}>
         <Portrait
           src="/me/portrait-s.jpg"
           photo="/me/portrait.jpg"

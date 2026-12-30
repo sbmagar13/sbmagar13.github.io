@@ -492,16 +492,59 @@ html[data-reveal-ready] [data-reveal]:not([data-in]) {
   opacity: 0;
 }
 
+/* The word beside the ring (Cursor.tsx sets it from data-cursor). The ring
+   is drawn in difference blend, so white text reads as ink on paper and
+   as paper on ink. */
+.cursor-ring[data-label] {
+  width: 40px;
+  height: 40px;
+  opacity: 0.95;
+}
+
+.cursor-label {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-6px, -50%);
+  color: #fff;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    opacity 0.18s ease,
+    transform 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.cursor-ring[data-label] .cursor-label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* The ink flick behind a fast pointer (Site/Trail.tsx draws on it). */
+.ink-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  pointer-events: none;
+}
+
 /* ---------------------------------------------------------------------------
-   Paper grain: a faint noise over everything, so the paper is paper.
+   Paper grain: a faint noise over everything, so the paper reads as paper.
    ------------------------------------------------------------------------- */
 .grain {
   position: fixed;
-  inset: 0;
+  /* Oversized and nudged around in steps, so the grain lives like film
+     grain instead of sitting still; the move is a transform, so it costs
+     the compositor and nothing else. */
+  inset: -180px;
   z-index: 85;
   pointer-events: none;
   opacity: 0.055;
   mix-blend-mode: overlay;
+  will-change: transform;
+  animation: grainShift 1.1s steps(6, end) infinite;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
@@ -515,6 +558,30 @@ html[data-reveal-ready] [data-reveal]:not([data-in]) {
   .grain,
   .cursor-ring {
     display: none;
+  }
+}
+
+@keyframes grainShift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  17% {
+    transform: translate3d(-60px, 30px, 0);
+  }
+  34% {
+    transform: translate3d(30px, -90px, 0);
+  }
+  51% {
+    transform: translate3d(-120px, 60px, 0);
+  }
+  68% {
+    transform: translate3d(90px, 120px, 0);
+  }
+  85% {
+    transform: translate3d(-30px, -150px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
   }
 }
 

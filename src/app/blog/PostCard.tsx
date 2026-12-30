@@ -38,7 +38,7 @@ export default function PostRow({
   compact?: boolean;
 }) {
   return (
-    <li className="grid gap-x-6 gap-y-1 border-b border-rule py-5 sm:grid-cols-[6rem_1fr]">
+    <li className="grid gap-x-6 gap-y-1 border-b border-rule py-5 sm:grid-cols-[6rem_1fr]" data-cursor="Read">
       <time
         dateTime={post.date}
         className="text-sm text-ink-3 [font-variation-settings:'wdth'_90] sm:pt-[0.15rem] sm:text-[0.9375rem]"

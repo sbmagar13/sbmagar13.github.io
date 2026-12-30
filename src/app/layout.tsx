@@ -16,6 +16,7 @@ import Pull from "@/components/Me/Pull";
 import DrillWatch from "@/components/Drill/DrillWatch";
 import Magnet from "@/components/Site/Magnet";
 import Cascade from "@/components/Site/Cascade";
+import Trail from "@/components/Site/Trail";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -197,6 +198,7 @@ export default function RootLayout({
           <DrillWatch />
           <Magnet />
           <Cascade />
+          <Trail />
         </ViewTransitions>
         <div className="grain" aria-hidden="true" />
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).

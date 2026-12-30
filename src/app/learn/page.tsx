@@ -56,7 +56,7 @@ export default function LearnHub() {
 
       <ul className={styles.grid}>
         {LEARN.map((p, i) => (
-          <li key={p.slug} className={styles.card} data-spot="" style={{ '--i': i } as CSSProperties}>
+          <li key={p.slug} className={styles.card} data-spot="" data-cursor="Read" style={{ '--i': i } as CSSProperties}>
             <Link href={`/learn/${p.slug}`} className={styles.cardLink}>
               <span className={styles.cardKicker}>
                 <span className={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</span> {p.kind}

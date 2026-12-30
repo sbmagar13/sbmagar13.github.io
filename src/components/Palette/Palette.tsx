@@ -88,6 +88,7 @@ export default function Palette() {
   const [status, setStatus] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const hint = useHint(open, query);
   const listRef = useRef<HTMLUListElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
 
@@ -417,7 +418,7 @@ export default function Palette() {
             autoCapitalize="off"
             spellCheck={false}
             enterKeyHint="go"
-            placeholder="A page, a game, a term, a port number"
+            placeholder={hint}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
@@ -526,4 +527,46 @@ function Highlight({ text, tokens }: { text: string; tokens: string[] }) {
   });
   if (last < text.length) parts.push(text.slice(last));
   return <>{parts}</>;
+}
+
+// The empty search box types its own suggestions, one after another, the
+// way someone might: a few examples of what the index knows. Still text
+// under reduced motion, and the plain placeholder once the visitor types.
+const HINTS = ['A page, a game, a term, a port number', 'Try teapot', 'Try 137', 'Try thundering herd', 'Try /play/bisect', 'Try 6379'];
+function useHint(open: boolean, query: string): string {
+  const [hint, setHint] = useState(HINTS[0]);
+  useEffect(() => {
+    if (!open || query) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setHint(HINTS[0]);
+      return;
+    }
+    let alive = true;
+    let timer = 0;
+    let which = 0;
+    const type = (text: string, i: number, after: () => void) => {
+      if (!alive) return;
+      setHint(text.slice(0, i));
+      if (i < text.length) timer = window.setTimeout(() => type(text, i + 1, after), 38);
+      else timer = window.setTimeout(after, 1500);
+    };
+    const erase = (text: string, i: number, after: () => void) => {
+      if (!alive) return;
+      setHint(text.slice(0, i));
+      if (i > 0) timer = window.setTimeout(() => erase(text, i - 1, after), 18);
+      else timer = window.setTimeout(after, 240);
+    };
+    const next = () => {
+      which = (which + 1) % HINTS.length;
+      type(HINTS[which], 0, () => erase(HINTS[which], HINTS[which].length, next));
+    };
+    // The first line is already there; hold it, then start typing the rest.
+    timer = window.setTimeout(() => erase(HINTS[0], HINTS[0].length, next), 2200);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+      setHint(HINTS[0]);
+    };
+  }, [open, query]);
+  return hint;
 }

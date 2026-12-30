@@ -61,6 +61,29 @@
   color: var(--signal);
 }
 
+/* The name is set a letter at a time; under the pointer the letters lift
+   one after another, left to right. */
+.brandLetter {
+  display: inline-block;
+}
+
+.brand:hover .brandLetter {
+  animation: letterLift 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+
+@keyframes letterLift {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
 .links {
   display: flex;
   flex: 1;
@@ -383,6 +406,28 @@
   transition: color 0.24s ease;
 }
 
+/* A short rule draws itself in front of the kicker as the page arrives. */
+.kicker::before {
+  content: '';
+  display: inline-block;
+  width: 1.25rem;
+  height: 1px;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+  background: var(--signal);
+  transform-origin: left center;
+  animation: kickerRule 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+
+@keyframes kickerRule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .pageTitle {
   margin: 0;
   max-width: 20ch;
@@ -409,6 +454,27 @@
   font-weight: 600;
   font-variation-settings: 'wdth' 106;
   letter-spacing: -0.012em;
+}
+
+/* Section titles wipe in from the left once they are on screen, as if
+   inked in one stroke; the reveal rules in globals.css handle the rest. */
+.sectionTitle[data-in] {
+  animation: titleWipe 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes titleWipe {
+  from {
+    clip-path: inset(0 100% 0 -4px);
+  }
+  to {
+    clip-path: inset(0 -4px 0 -4px);
+  }
+}
+
+@media print {
+  .sectionTitle[data-in] {
+    animation: none;
+  }
 }
 
 /* Pages meant for paper (the cheat sheet) print without the chrome. */

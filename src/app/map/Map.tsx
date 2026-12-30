@@ -104,6 +104,7 @@ export default function Map({ wings }: { wings: Wing[] }) {
                     <Link
                       href={r.path}
                       className={styles.room}
+                      data-cursor={current ? 'Here' : seen ? 'Again' : 'Enter'}
                       data-visited={seen ? '' : undefined}
                       data-here={current ? '' : undefined}
                       aria-current={current ? 'page' : undefined}

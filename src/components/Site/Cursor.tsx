@@ -13,6 +13,11 @@ export default function Cursor() {
     const ring = document.createElement('div');
     ring.className = 'cursor-ring';
     ring.setAttribute('aria-hidden', 'true');
+    // A word beside the ring over anything that says what it does
+    // (data-cursor="Play" on a game card, and so on).
+    const label = document.createElement('span');
+    label.className = 'cursor-label';
+    ring.appendChild(label);
     document.body.appendChild(ring);
 
     let x = -100;
@@ -47,6 +52,14 @@ export default function Cursor() {
       else delete ring.dataset.text;
       if (press) ring.dataset.hover = '';
       else delete ring.dataset.hover;
+      const named = t?.closest<HTMLElement>('[data-cursor]');
+      const word = named?.dataset.cursor ?? '';
+      if (word) {
+        if (label.textContent !== word) label.textContent = word;
+        ring.dataset.label = '';
+      } else {
+        delete ring.dataset.label;
+      }
       if (!raf) raf = requestAnimationFrame(step);
     };
     const onDown = () => {

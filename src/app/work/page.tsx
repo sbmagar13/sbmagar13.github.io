@@ -142,7 +142,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="selected-work">
         <SectionTitle id="selected-work">Selected work</SectionTitle>
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-cascade="">
           {projects.map((p) => (
             <Row key={p.id} k={p.status}>
               <h3 className={styles.title}>{p.label}</h3>
@@ -171,7 +171,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="side-projects">
         <SectionTitle id="side-projects">Side projects</SectionTitle>
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-cascade="">
           <Row k="Live">
             <h3 className={styles.title}>Recipe Jar</h3>
             <p className={styles.sub}>Local-first recipe keeper</p>
@@ -219,7 +219,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="war-stories">
         <SectionTitle id="war-stories">War stories</SectionTitle>
-        <ul className={`${styles.rows} ${styles.rowsWide}`}>
+        <ul className={`${styles.rows} ${styles.rowsWide}`} data-cascade="">
           {stories.map((s) => (
             <Row key={s.id} k={plain(s.when)}>
               <h3 className={styles.title}>{s.title}</h3>
@@ -232,7 +232,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="journey">
         <SectionTitle id="journey">Journey</SectionTitle>
-        <ol className={styles.rows}>
+        <ol className={styles.rows} data-cascade="">
           {MILESTONES.map((m) => (
             <Row key={m.year} k={m.year}>
               <h3 className={styles.title}>{m.title}</h3>
@@ -244,7 +244,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="skills">
         <SectionTitle id="skills">Skills</SectionTitle>
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-cascade="">
           {(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => {
             const skills = groups[cat];
             if (!skills.length) return null;
@@ -267,7 +267,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="education">
         <SectionTitle id="education">Education</SectionTitle>
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-cascade="">
           {EDUCATION.map((edu) => (
             <Row key={edu.degree} k={span(edu.period)} tight>
               <h3 className={styles.title}>{edu.degree}</h3>
@@ -281,7 +281,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="certifications">
         <SectionTitle id="certifications">Certifications and recognition</SectionTitle>
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-cascade="">
           {CERTIFICATIONS.map((cert) => (
             <Row key={cert.title} k={cert.year} tight>
               <h3 className={styles.title}>{cert.title}</h3>
@@ -293,7 +293,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="contact">
         <SectionTitle id="contact">Contact</SectionTitle>
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-cascade="">
           <Row k="Email" tight>
             <a href={`mailto:${IDENTITY.email}`} className={`${styles.link} ${styles.contactValue}`}>
               {IDENTITY.email}

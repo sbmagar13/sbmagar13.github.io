@@ -335,6 +335,14 @@ test.describe('learn', () => {
   }
 });
 
+test('lists cascade in as they come into view', async ({ page }) => {
+  await page.goto('/work/');
+  const list = page.locator('[data-cascade][data-in]').first();
+  await expect(list).toBeVisible();
+  await expect(list.locator('> *').first()).toHaveAttribute('style', /--i/);
+  await expect(list.locator('> *').first()).toHaveCSS('opacity', '1');
+});
+
 test('the postmortem carries a reading line along the top edge', async ({ page }) => {
   await page.goto('/writing/redis-keys-outage/');
   await expect(page.locator('[data-progress]')).toHaveCount(1);

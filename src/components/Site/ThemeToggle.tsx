@@ -49,27 +49,26 @@ export function ThemeToggle() {
       aria-label={next === 'night' ? 'Switch to night' : 'Switch to day'}
       title={next === 'night' ? 'Switch to night' : 'Switch to day'}
     >
-      {next === 'night' ? (
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-          <path
-            d="M10.5 2.3A6 6 0 1 0 13.7 10a4.8 4.8 0 0 1-3.2-7.7Z"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : (
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-          <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.4" />
-          <path
-            d="M8 1.2v1.8M8 13v1.8M1.2 8H3M13 8h1.8M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </svg>
-      )}
+      {/* Both icons stay in the button; the one for the other theme turns
+          and shrinks away, so the switch reads as a turn, not a swap. */}
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className={styles.toggleIcon} data-off={next === 'night' ? undefined : ''}>
+        <path
+          d="M10.5 2.3A6 6 0 1 0 13.7 10a4.8 4.8 0 0 1-3.2-7.7Z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className={styles.toggleIcon} data-off={next === 'night' ? '' : undefined}>
+        <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path
+          d="M8 1.2v1.8M8 13v1.8M1.2 8H3M13 8h1.8M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
     </button>
   );
 }

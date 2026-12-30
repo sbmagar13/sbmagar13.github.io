@@ -155,7 +155,7 @@ export default function ColophonPage() {
           Every page answers to vim keys, and <A href="/vim">/vim</A> is a trainer: ten levels of
           real Vim in the browser, with a translator that narrates each keystroke.
         </p>
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-cascade="">
           <li className={styles.row}>
             <span className={styles.key}>
               <kbd>j</kbd> <kbd>k</kbd>
@@ -292,7 +292,7 @@ export default function ColophonPage() {
           What changed and when, from the commit log, newest first. The small fixes between these
           rounds are in the history.
         </p>
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-cascade="">
           <li className={styles.row}>
             <span className={styles.key}>
               <time dateTime="2026-12-30">30 Dec 2026</time>

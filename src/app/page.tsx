@@ -178,7 +178,7 @@ export default function HomePage() {
             <h2 className={styles.h2} id="notes-h">
               Field notes
             </h2>
-            <ol className={styles.notes}>
+            <ol className={styles.notes} data-cascade="">
               {NOTES.map((n) => (
                 <li key={n.title} className={styles.note}>
                   <span className={styles.noteYear}>{n.year}</span>
@@ -221,7 +221,7 @@ export default function HomePage() {
               Lab
             </h2>
             <p className={styles.sectionLede}>Things I built because the idea would not leave. Most of them are for you, not about me.</p>
-            <ul className={styles.lab}>
+            <ul className={styles.lab} data-cascade="">
               {LAB.map((l) => (
                 <li key={l.title} className={styles.labItem}>
                   <Link href={l.href} className={styles.labTitle}>
@@ -237,7 +237,7 @@ export default function HomePage() {
             <h2 className={styles.h2} id="writing-h">
               Writing
             </h2>
-            <ul className={styles.posts}>
+            <ul className={styles.posts} data-cascade="">
               {posts.map((p) => (
                 <li key={p.slug} className={styles.post}>
                   <span className={styles.postDate}>{DATE.format(new Date(p.date))}</span>

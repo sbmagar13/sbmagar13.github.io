@@ -79,7 +79,7 @@ export default function LearnHub() {
 
       <SectionTitle>Decoders</SectionTitle>
       <p className={styles.lede}>Small reference tools on the Tools page that explain as they go.</p>
-      <ul className={styles.more}>
+      <ul className={styles.more} data-cascade="">
         {DECODERS.map((m) => (
           <li key={m.href} className={styles.moreItem}>
             <Link href={m.href} className={styles.moreTitle}>
@@ -91,7 +91,7 @@ export default function LearnHub() {
       </ul>
 
       <SectionTitle>Learning disguised as something else</SectionTitle>
-      <ul className={styles.more}>
+      <ul className={styles.more} data-cascade="">
         {ELSEWHERE.map((m) => (
           <li key={m.href} className={styles.moreItem}>
             <Link href={m.href} className={styles.moreTitle}>

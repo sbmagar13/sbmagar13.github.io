@@ -95,7 +95,7 @@ export default function Map({ wings }: { wings: Wing[] }) {
             <h2 id={`wing-${slug(w.name)}`} className={styles.wingName}>
               {w.name}
             </h2>
-            <ul className={styles.rooms}>
+            <ul className={styles.rooms} data-cascade="">
               {w.rooms.map((r) => {
                 const seen = ready && visited.includes(r.path);
                 const current = r.path === here;

@@ -130,7 +130,7 @@ export default function Drill() {
         )}
       </div>
 
-      <ol className={styles.steps} aria-label="Steps">
+      <ol className={styles.steps} aria-label="Steps" data-cascade="">
         {DRILL_STEPS.map((s, i) => {
           const at = state.done[s.id];
           const done = at !== undefined && state.startedAt !== null;

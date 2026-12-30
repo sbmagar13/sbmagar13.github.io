@@ -71,7 +71,7 @@ export function PostList({
   ...rest
 }: { posts: BlogPost[]; compact?: boolean } & ComponentProps<'ul'>) {
   return (
-    <ul className={`m-0 max-w-[780px] list-none border-t border-rule p-0 ${className}`} {...rest}>
+    <ul className={`m-0 max-w-[780px] list-none border-t border-rule p-0 ${className}`} data-cascade="" {...rest}>
       {posts.map((post) => (
         <PostRow key={post.slug} post={post} compact={compact} />
       ))}

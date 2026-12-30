@@ -97,7 +97,7 @@ export default function ToolsPage() {
       />
 
       <nav aria-label="On this page">
-        <ol className={styles.contents}>
+        <ol className={styles.contents} data-cascade="">
           {TOOLS.map((t) => (
             <li key={t.id} className={styles.contentsItem}>
               <a href={`#${t.id}`} className={styles.contentsLink}>
@@ -125,7 +125,7 @@ export default function ToolsPage() {
       ))}
 
       <SectionTitle>Also on this site</SectionTitle>
-      <ul className={styles.contents}>
+      <ul className={styles.contents} data-cascade="">
         {MORE.map((m) => (
           <li key={m.href} className={styles.contentsItem}>
             <Link href={m.href} className={styles.contentsLink}>

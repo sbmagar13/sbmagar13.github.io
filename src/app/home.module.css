@@ -31,6 +31,24 @@
   padding-top: clamp(2rem, 5vw, 3.25rem);
 }
 
+/* The hero drifts up a little slower than the page and fades as it goes,
+   driven by the scroll position itself; browsers without scroll timelines
+   leave it where it is. */
+@supports (animation-timeline: scroll()) {
+  .hero {
+    animation: heroDrift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 520px;
+  }
+}
+
+@keyframes heroDrift {
+  to {
+    transform: translateY(-36px);
+    opacity: 0.45;
+  }
+}
+
 .h1 {
   margin: 0;
   max-width: 16ch;

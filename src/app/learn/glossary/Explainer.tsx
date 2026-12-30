@@ -136,7 +136,7 @@ export default function Explainer() {
         </div>
 
         <nav aria-label="A to Z">
-          <ul className={styles.index}>
+          <ul className={styles.index} data-cascade="">
             {LETTERS.map((l) =>
               present.has(l) ? (
                 <li key={l}>

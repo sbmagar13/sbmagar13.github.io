@@ -732,3 +732,33 @@ html[data-flicker] body {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------------------------------------------------------------------------
+   Cascades (Site/Cascade.tsx). A list marked data-cascade lands one row
+   after another as it scrolls into view. Nothing is held back beforehand:
+   the observer fires just before the list enters, and the animation itself
+   starts each row a third faded and a few pixels low. So the page is
+   complete without JavaScript, the largest paint still counts, and nothing
+   sits dimmed at rest. The delay is capped so a long list does not wait on
+   its tail. */
+[data-cascade][data-in] > * {
+  animation: cascadeIn 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 14) * 26ms);
+}
+
+@keyframes cascadeIn {
+  from {
+    opacity: 0.35;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  [data-cascade][data-in] > * {
+    animation: none;
+  }
+}

@@ -102,7 +102,7 @@ export default function Numbers() {
     <section className={styles.numbers} aria-labelledby="numbers-title">
       <SectionTitle id="numbers-title">Your numbers</SectionTitle>
       <p className={styles.numbersLede}>From this browser only. Nothing was sent anywhere, and the map has a button that forgets it all.</p>
-      <dl className={styles.numbersList}>
+      <dl className={styles.numbersList} data-cascade="">
         {dailies > 0 ? (
           <div className={styles.numbersRow}>
             <dt className={styles.numbersTerm}>Dailies</dt>

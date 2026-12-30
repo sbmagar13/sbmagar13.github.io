@@ -193,6 +193,7 @@ export default function WorkPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block"
+              aria-label="Recipe Jar on Product Hunt"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

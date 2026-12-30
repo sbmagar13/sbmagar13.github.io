@@ -68,7 +68,9 @@ test('mobile: terminal runs a command from the native input bar', async ({ page 
   await input.waitFor({ state: 'visible', timeout: 15000 }); // after the boot screen
   await input.fill('help');
   await page.getByRole('button', { name: 'Run command' }).click();
-  await expect(page.locator('.xterm')).toContainText(/AVAILABLE COMMANDS/i, { timeout: 8000 });
+  // xterm only keeps the visible rows in the DOM, so match the tail of the
+  // help text, which is on screen once the output has finished scrolling.
+  await expect(page.locator('.xterm')).toContainText(/Tab completes/, { timeout: 8000 });
 });
 
 test.describe('play', () => {
@@ -438,5 +440,76 @@ test.describe('tools', () => {
     const res = await request.get('/sitemap.xml');
     expect(res.status()).toBe(200);
     expect(await res.text()).toContain('https://sagarbudhathoki.com/tools/backoff/');
+  });
+});
+
+test.describe('the image', () => {
+  const ALL = ['base', 'degree', 'ai-ml', 'cloudyfox', 'eventlogic', 'incident', 'dr', 'watch', 'python', 'pipelines', 'agents', 'cmd'];
+
+  test('/me/ draws the pull log and the base layer arrives on its own', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/me/');
+    await expect(page.getByRole('heading', { level: 1, name: 'sagar:latest' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Layers' }).getByRole('listitem')).toHaveCount(12);
+    await expect(page.getByRole('img', { name: /halftone portrait/ })).toBeVisible();
+    // The base layer comes a few seconds after the first page, announced
+    // by the toast and marked in the log.
+    await expect(page.getByText('Pulling from sagar/budhathoki', { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('Eleven more are in the rooms.')).toBeVisible({ timeout: 10_000 });
+    // One layer, one piece of the photograph developed over the halftone.
+    await expect(page.locator('[data-tile][data-on]')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('/work/ pulls the Cloudyfox layer after a moment on the page', async ({ page }) => {
+    await page.goto('/work/');
+    await expect(page.getByText(/COPY --from=cloudyfox/).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/first DevOps role, at Cloudyfox/).first()).toBeVisible();
+  });
+
+  test('a complete image runs and shows the photograph', async ({ page }) => {
+    await page.addInitScript((ids) => {
+      localStorage.setItem('site:image', JSON.stringify(ids));
+    }, ALL);
+    await page.goto('/me/');
+    await expect(page.getByText('Downloaded newer image for sagar:latest')).toBeVisible();
+    await expect(page.locator('[data-tile][data-on]')).toHaveCount(12);
+    await page.getByRole('button', { name: 'docker run sagar:latest' }).click();
+    await expect(page.getByText(/\[status\] open to remote senior/)).toBeVisible();
+    await expect(page.locator('[data-running]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'docker stop sagar' }).click();
+    await expect(page.locator('[data-running]')).toHaveCount(0);
+  });
+
+  test('the home page peeks at the image and the index knows it', async ({ page, request }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 2, name: 'The image' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /See the pull log|Run the image/ })).toBeVisible();
+    const index = await request.get('/search.json');
+    expect(index.ok()).toBeTruthy();
+    const body = (await index.json()) as { items: { href: string }[] };
+    expect(body.items.some((i) => i.href === '/me')).toBeTruthy();
+    const sitemap = await request.get('/sitemap.xml');
+    expect(await sitemap.text()).toContain('https://sagarbudhathoki.com/me/');
+  });
+
+  test('the terminal pulls its own layer', async ({ page }) => {
+    const vp = page.viewportSize();
+    await page.goto('/terminal/');
+    if (vp && vp.width < 768) {
+      const input = page.getByLabel('Terminal command input');
+      await input.waitFor({ state: 'visible', timeout: 15000 });
+      await input.fill('docker pull sagar:latest');
+      await page.getByRole('button', { name: 'Run command' }).click();
+    } else {
+      const xterm = page.locator('.xterm');
+      await xterm.waitFor({ state: 'visible', timeout: 15000 });
+      await xterm.click();
+      await page.keyboard.type('docker pull sagar:latest');
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('.xterm')).toContainText(/Pull complete/, { timeout: 10_000 });
+    await expect(page.locator('.xterm')).toContainText(/of 12 layers/, { timeout: 10_000 });
   });
 });

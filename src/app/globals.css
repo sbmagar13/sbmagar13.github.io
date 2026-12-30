@@ -1,30 +1,33 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens: two themes, three surface tiers, one accent. Two themes, day and night, switched by data-theme on <html>.
-   Day is chart paper, not cream; night is a deep slate, not a tinted black.
-   One accent, the magenta of aeronautical charts, is reserved for the live
-   layer: the visitor, the arcs, the measured numbers.
+   Design tokens: two themes, three surface tiers, one accent. Day is warm
+   bone paper with a near-black ink; night is the same ink turned into paper,
+   a warm charcoal, with the paper turned into ink. One accent, a vermilion
+   like a seal stamp, is reserved for the live layer: the visitor, the arcs,
+   the measured numbers, the one thing to do next. A second, quieter tone,
+   --mark, is the highlighter pen; nothing else uses it.
    ------------------------------------------------------------------------- */
 
 :root,
 :root[data-theme="day"] {
-  --paper: #eceeea;
-  --ink: #15191d;
-  --ink-2: #4f5a55;
-  --ink-3: #626c67;
-  --rule: #cbd0c8;
-  --land: #d8dcd4;
-  --land-stroke: #bcc3ba;
-  --grid: #dfe3dc;
-  --night: rgba(21, 25, 29, 0.09);
-  --signal: #b5276e;
-  --signal-soft: rgba(181, 39, 110, 0.12);
-  --scrim: rgba(236, 238, 234, 0.78);
-  --glow: rgba(181, 39, 110, 0.2);
+  --paper: #f4f2ed;
+  --ink: #1b1a17;
+  --ink-2: #5a5750;
+  --ink-3: #66615a;
+  --rule: #d8d3ca;
+  --land: #e6e2da;
+  --land-stroke: #cdc7bb;
+  --grid: #e4e0d8;
+  --night: rgba(27, 26, 23, 0.09);
+  --signal: #bd4111;
+  --signal-soft: rgba(189, 65, 17, 0.1);
+  --scrim: rgba(244, 242, 237, 0.8);
+  --glow: rgba(189, 65, 17, 0.18);
+  --mark: rgba(240, 180, 41, 0.36);
   /* Surfaces: a raised sheet for cards and boards, a recessed one for fields. */
-  --paper-2: #f3f4f1;
-  --paper-3: #e3e6e1;
+  --paper-2: #faf9f6;
+  --paper-3: #ebe8e1;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -32,21 +35,22 @@
 }
 
 :root[data-theme="night"] {
-  --paper: #121a21;
-  --ink: #e6e8e2;
-  --ink-2: #a4ada6;
-  --ink-3: #808c86;
-  --rule: #2b3741;
-  --land: #1d2932;
-  --land-stroke: #2f3c47;
-  --grid: #1a252e;
+  --paper: #1b1a18;
+  --ink: #ece8e1;
+  --ink-2: #aaa49a;
+  --ink-3: #948f88;
+  --rule: #34322e;
+  --land: #26241f;
+  --land-stroke: #3b3832;
+  --grid: #2a2824;
   --night: rgba(0, 0, 0, 0.3);
-  --signal: #f08bc1;
-  --signal-soft: rgba(240, 139, 193, 0.14);
-  --scrim: rgba(18, 26, 33, 0.78);
-  --glow: rgba(240, 139, 193, 0.22);
-  --paper-2: #172028;
-  --paper-3: #0e151b;
+  --signal: #f08a55;
+  --signal-soft: rgba(240, 138, 85, 0.14);
+  --scrim: rgba(27, 26, 24, 0.8);
+  --glow: rgba(240, 138, 85, 0.22);
+  --mark: rgba(246, 190, 70, 0.26);
+  --paper-2: #222120;
+  --paper-3: #131210;
   color-scheme: dark;
 }
 
@@ -538,5 +542,40 @@ html.palette-vt::view-transition-new(palette) {
 @keyframes vt-out-quick {
   to {
     opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Marker-pen highlight (Site/Highlight.tsx). The ink sweeps in from the left
+   once the sentence is on screen, then stays. Clone keeps the band on every
+   wrapped line. The band is the --mark token, the highlighter pen. */
+.hl {
+  color: inherit;
+  padding: 0.05em 0.2em;
+  margin: 0 -0.2em;
+  border-radius: 3px;
+  background-color: transparent;
+  background-image: linear-gradient(var(--mark), var(--mark));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  background-position: 0 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.hl[data-on] {
+  animation-name: hlSweep;
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation-delay: var(--hl-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+@keyframes hlSweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
   }
 }

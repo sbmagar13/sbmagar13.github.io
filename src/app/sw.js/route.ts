@@ -22,6 +22,7 @@ const SHELL = [
   ...LEARN.map((p) => `/learn/${p.slug}/`),
   '/cheatsheet/',
   '/map/',
+  '/me/',
   '/offline/',
   '/manifest.webmanifest',
   '/search.json',

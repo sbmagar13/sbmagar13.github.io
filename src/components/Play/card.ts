@@ -35,21 +35,21 @@ export interface CardOpts {
 }
 
 const DAY: Omit<CardTheme, 'sans' | 'mono'> = {
-  paper: '#eceeea',
-  ink: '#15191d',
-  ink2: '#4f5a55',
-  ink3: '#626c67',
-  rule: '#cbd0c8',
-  signal: '#b5276e',
+  paper: '#f4f2ed',
+  ink: '#1b1a17',
+  ink2: '#5a5750',
+  ink3: '#66615a',
+  rule: '#d8d3ca',
+  signal: '#bd4111',
 };
 
 const NIGHT: Omit<CardTheme, 'sans' | 'mono'> = {
-  paper: '#121a21',
-  ink: '#e6e8e2',
-  ink2: '#a4ada6',
-  ink3: '#808c86',
-  rule: '#2b3741',
-  signal: '#f08bc1',
+  paper: '#1b1a18',
+  ink: '#ece8e1',
+  ink2: '#aaa49a',
+  ink3: '#948f88',
+  rule: '#34322e',
+  signal: '#f08a55',
 };
 
 const SANS_FALLBACK = 'Archivo, system-ui, sans-serif';

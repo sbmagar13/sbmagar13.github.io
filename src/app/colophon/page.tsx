@@ -219,7 +219,7 @@ export default function ColophonPage() {
           other way to ask.
         </p>
         <p>
-          There are stamps to collect across the site, twenty-eight at the last count, listed at the
+          There are stamps to collect across the site, twenty-nine at the last count, listed at the
           bottom of <A href="/play#stamps">/play</A>. Some are for playing well, some for doing
           something you were not supposed to. The terminal calls them achievements; it is the same
           list. They live in your browser&rsquo;s local storage and nowhere else, so I will never
@@ -293,6 +293,19 @@ export default function ColophonPage() {
           rounds are in the history.
         </p>
         <ul className={styles.rows}>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-30">30 Dec 2026</time>
+            </span>
+            <div>
+              The image: me as a container, <A href="/me">sagar:latest</A>, twelve true layers
+              pulled one at a time from the rooms of this site, a halftone portrait that fills in
+              as they land, each layer developing one tile of the photograph, and a docker run at
+              the end. A warmer palette: bone paper, a vermilion accent, charcoal at night. The terminal pulls its own layer. Also the
+              search palette grows out of its button, buttons ripple from the press, game boards
+              draw in and ring on a win.
+            </div>
+          </li>
           <li className={styles.row}>
             <span className={styles.key}>
               <time dateTime="2026-12-30">30 Dec 2026</time>

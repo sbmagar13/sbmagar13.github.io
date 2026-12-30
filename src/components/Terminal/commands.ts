@@ -7,6 +7,16 @@ import {
   discoveryProgress,
   unlockDiscovery,
 } from '@/lib/discoveries';
+import {
+  IMAGE_NAME,
+  IMAGE_REPO,
+  imageComplete,
+  imageDigest,
+  imageProgress,
+  nextLayer,
+  pullLayer,
+  pullRows,
+} from '@/lib/image';
 // The pure libraries behind /tools, reused read-only so the shell and
 // the page can never disagree about what a record or a digest means.
 import {
@@ -262,6 +272,103 @@ function generateBar(percentage: number): string {
   return '#'.repeat(filledChars) + '-'.repeat(width - filledChars);
 }
 
+// Wrap plain text at a shell-friendly width.
+function wrap(text: string, width = 74, indent = '  '): string {
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let line = '';
+  for (const w of words) {
+    if (`${line} ${w}`.trim().length > width) {
+      lines.push(line.trim());
+      line = w;
+    } else {
+      line = `${line} ${w}`;
+    }
+  }
+  if (line.trim()) lines.push(line.trim());
+  return lines.map((l) => `${indent}${l}`).join('\n');
+}
+
+// The layer this terminal holds. Every other room pulls its own.
+const TERMINAL_LAYER = 'agents';
+
+function dockerPull(): string {
+  const before = pullRows();
+  const fresh = pullLayer(TERMINAL_LAYER);
+  const rows = before
+    .filter((r) => r.layer.id !== TERMINAL_LAYER)
+    .map((r) =>
+      r.pulled
+        ? `\x1b[90m${r.digest}: Already exists\x1b[0m`
+        : `\x1b[90m${r.digest}: Waiting   ${r.layer.where}\x1b[0m`
+    )
+    .join('\n');
+  const me = before.find((r) => r.layer.id === TERMINAL_LAYER);
+  if (!me) return errorLine('docker: the image is missing its own layer');
+  const head = `
+\x1b[90mlatest: Pulling from ${IMAGE_REPO}\x1b[0m
+${rows}
+\x1b[1;36m${me.digest}: ${fresh ? 'Pulling fs layer' : 'Already exists'}\x1b[0m
+`;
+  const finish = () => {
+    const { pulled, total } = imageProgress();
+    const tail = imageComplete()
+      ? `\x1b[90mDigest: ${imageDigest()}\x1b[0m\n\x1b[1;32mStatus: Downloaded newer image for ${IMAGE_NAME}\x1b[0m\n\x1b[90mType 'docker run ${IMAGE_NAME}'.\x1b[0m`
+      : `\x1b[1;33m${pulled} of ${total} layers.\x1b[0m \x1b[90mNext one is in ${nextLayer()?.room ?? 'a room'}; 'docker history sagar' lists the rest. The picture is at /me.\x1b[0m`;
+    return `\x1b[1;32m${me.digest}: Pull complete\x1b[0m
+\x1b[1;36m  ${me.layer.instruction}\x1b[0m
+${wrap(me.layer.fact)}
+
+${tail}
+`;
+  };
+  if (fresh) {
+    later(new Promise<string>((resolve) => setTimeout(() => resolve(finish()), 1100)));
+    return head;
+  }
+  return `${head}${finish()}`;
+}
+
+function dockerHistory(): string {
+  const rows = pullRows()
+    .map((r) => {
+      if (r.pulled) {
+        return `\x1b[1;32m${r.digest}\x1b[0m  \x1b[1;36m${r.layer.instruction.replace(/\n/g, '\n              ')}\x1b[0m\n${wrap(r.layer.fact, 70, '              ')}`;
+      }
+      return `\x1b[90m${r.digest}  <missing>  ${r.layer.where}\x1b[0m`;
+    })
+    .join('\n');
+  const { pulled, total } = imageProgress();
+  return `
+\x1b[1;32m=== ${IMAGE_NAME} ===\x1b[0m
+\x1b[90mIMAGE         CREATED BY\x1b[0m
+${rows}
+
+\x1b[1;33m${pulled} of ${total} layers pulled.\x1b[0m \x1b[90mEach one is a true thing from a different room of this site.\x1b[0m
+`;
+}
+
+function dockerRun(): string {
+  if (!imageComplete()) {
+    const { pulled, total } = imageProgress();
+    return `
+\x1b[1;31mUnable to find image '${IMAGE_NAME}' locally\x1b[0m
+\x1b[90m${pulled} of ${total} layers pulled. 'docker pull ${IMAGE_NAME}' here, then the rooms. 'docker history sagar' lists them.\x1b[0m
+`;
+  }
+  unlockDiscovery('image');
+  return `
+\x1b[90m$ docker run --rm -it ${IMAGE_NAME}\x1b[0m
+<<SEQUENTIAL_START>>
+\x1b[1;36m[kathmandu]\x1b[0m   UTC+05:45, up
+\x1b[1;36m[entrypoint]\x1b[0m  on-call, keeping a European SaaS up from Nepal
+\x1b[1;36m[status]\x1b[0m      open to remote senior DevOps / SRE roles
+\x1b[1;36m[contact]\x1b[0m     sagar@sagarbudhathoki.com
+<<SEQUENTIAL_END>>
+\x1b[90mThe photograph is at /me. Type 'contact' for the rest.\x1b[0m
+`;
+}
+
 // Available commands
 const commands: Record<string, (args: string[]) => string> = {
   '404': () => {
@@ -318,7 +425,7 @@ const commands: Record<string, (args: string[]) => string> = {
 
 \x1b[1;33mDevOps Commands:\x1b[0m
   \x1b[1;36mdeploy\x1b[0m               This site's actual deploy pipeline
-  \x1b[1;36mdocker [command]\x1b[0m     Docker container operations (animation)
+  \x1b[1;36mdocker pull sagar\x1b[0m    Me, as a container image (history and run too)
   \x1b[1;36mmonitor\x1b[0m              Honest monitoring: this tab is the infra
   \x1b[1;36mincident\x1b[0m             The real 19-minute outage postmortem
   \x1b[1;36mchaos\x1b[0m                Release a chaos monkey on a static site
@@ -1059,7 +1166,20 @@ Static export, no hops worth instrumenting.
   
   docker: (args: string[]) => {
     const command = args[0] || 'run';
-    
+    const target = (args[1] || '').toLowerCase();
+    const mine = target === '' || target === 'sagar' || target.startsWith('sagar:') || target.startsWith('sagar/');
+
+    // The image: me, as a container. 'docker pull sagar:latest' pulls the
+    // layer this terminal holds and lists the rest; 'docker history' is
+    // the Dockerfile with the lines still to come; 'docker run' needs the
+    // whole image, the way it would anywhere else.
+    if (command === 'pull' && mine) return dockerPull();
+    if ((command === 'history' || command === 'images' || command === 'inspect') && mine) return dockerHistory();
+    if (command === 'run' && target !== '' && mine) return dockerRun();
+    if (command === 'stop' && mine && target !== '') {
+      return `\n\x1b[90msagar\x1b[0m\n\x1b[90mStopped. The image is still here; 'docker run ${IMAGE_NAME}' starts it again.\x1b[0m\n`;
+    }
+
     // Trigger the Docker container animation
     console.log('Executing docker command:', command);
     triggerDockerAnimation();

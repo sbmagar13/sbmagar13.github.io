@@ -32,6 +32,7 @@ export function buildWings(posts: PostRef[]): Wing[] {
         { path: '/', title: 'Go on. Break it.', note: 'the home page, a platform you can take down' },
         { path: '/work', title: 'Work' },
         { path: '/resume', title: 'Resume' },
+        { path: '/me', title: 'The image', note: 'me as a container image, twelve layers' },
         { path: '/colophon', title: 'Colophon' },
         { path: '/map', title: 'Map', note: 'you are standing in it' },
       ],

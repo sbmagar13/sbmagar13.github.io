@@ -24,12 +24,12 @@ const cards = await page.evaluate(() =>
 );
 
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
-const PAPER = '#eceeea';
-const INK = '#15191d';
-const INK2 = '#4f5a55';
-const INK3 = '#626c67';
-const RULE = '#cbd0c8';
-const SIGNAL = '#b5276e';
+const PAPER = '#f4f2ed';
+const INK = '#1b1a17';
+const INK2 = '#5a5750';
+const INK3 = '#66615a';
+const RULE = '#d8d3ca';
+const SIGNAL = '#bd4111';
 
 const head = `<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>

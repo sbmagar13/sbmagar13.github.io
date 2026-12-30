@@ -12,6 +12,7 @@ import Anchor from "@/components/Site/Anchor";
 import Vitals from "@/components/Site/Vitals";
 import Press from "@/components/Site/Press";
 import Offline from "@/components/Site/Offline";
+import Pull from "@/components/Me/Pull";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -153,8 +154,8 @@ export const viewport: Viewport = {
   // safe-area insets.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ECEEEA" },
-    { media: "(prefers-color-scheme: dark)", color: "#121A21" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F2ED" },
+    { media: "(prefers-color-scheme: dark)", color: "#1B1A18" },
   ],
 };
 
@@ -189,6 +190,7 @@ export default function RootLayout({
           <Offline />
           <Vitals />
           <Press />
+          <Pull />
         </ViewTransitions>
         <div className="grain" aria-hidden="true" />
         {/* Privacy-light page counter (GoatCounter: no cookies, no PII).

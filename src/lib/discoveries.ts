@@ -198,6 +198,12 @@ export const DISCOVERIES: Record<string, Discovery> = {
     detail: 'Every room on the map, inked. The cleaning staff would like a word.',
     hint: 'There is a map. Fill it in.',
   },
+  image: {
+    id: 'image',
+    title: 'Pulled It',
+    detail: 'Every layer of sagar:latest, then docker run. You know more about me than the hiring form asks, and you got it by wandering around.',
+    hint: 'There is an image of me. Pull every layer, then run it.',
+  },
 };
 
 export const DISCOVERY_LIST: Discovery[] = Object.values(DISCOVERIES);

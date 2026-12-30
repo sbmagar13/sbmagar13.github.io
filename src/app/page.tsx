@@ -6,6 +6,7 @@ import { getAllBlogPosts } from '@/lib/blog';
 import Atlas from '@/components/Atlas/Atlas';
 import System from '@/components/System/System';
 import Outage from '@/components/System/Outage';
+import Peek from '@/components/Me/Peek';
 import SiteNav from '@/components/Site/SiteNav';
 import SiteFooter from '@/components/Site/SiteFooter';
 import styles from './home.module.css';
@@ -157,6 +158,13 @@ export default function HomePage() {
                 MCP agents that do real operations tasks. I&rsquo;m open to remote senior roles.
               </p>
             </div>
+          </section>
+
+          <section className={`${styles.section} ${styles.below}`} data-reveal="" id="image" aria-labelledby="image-h">
+            <h2 className={styles.h2} id="image-h">
+              The image
+            </h2>
+            <Peek />
           </section>
 
           <section className={`${styles.section} ${styles.below}`} data-reveal="" id="notes" aria-labelledby="notes-h">

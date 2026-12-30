@@ -28,7 +28,7 @@ export function hasOverride(): boolean {
 
 // The paper colour of each theme, for the browser chrome (address bar,
 // overscroll) so it matches the page instead of the OS preference.
-const PAPER: Record<Theme, string> = { day: '#eceeea', night: '#121a21' };
+const PAPER: Record<Theme, string> = { day: '#f4f2ed', night: '#1b1a18' };
 
 export function syncThemeColor(theme: Theme = getTheme()): void {
   if (typeof document === 'undefined') return;

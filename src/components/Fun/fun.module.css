@@ -1,11 +1,12 @@
 /* The small sitewide toys: the stamp toast, the barrel roll, the stamps
    panel on /play. Everything reads the page tokens. */
 
+/* Sits above the Vim badge in the corner, which is 56px tall. */
 .toastHost {
   position: fixed;
   left: 16px;
   right: 16px;
-  bottom: 16px;
+  bottom: 76px;
   z-index: 40;
   display: flex;
   justify-content: flex-start;
@@ -16,7 +17,7 @@
   .toastHost {
     left: 24px;
     right: auto;
-    bottom: 24px;
+    bottom: 84px;
   }
 }
 
@@ -343,4 +344,107 @@
   .toastHost {
     display: none;
   }
+}
+
+/* ---- a layer of the image, pulled ---------------------------------------- */
+
+.toast[data-kind='layer'] {
+  max-width: min(26rem, calc(100vw - 32px));
+}
+
+.pullLine {
+  grid-column: 1;
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+.pullDigest {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.pullStatus {
+  color: var(--ink-3);
+  transition: color 0.2s ease;
+}
+
+.pullStatus[data-done] {
+  color: var(--signal);
+  animation: stampIn 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* The bar fills while the status walks from Downloading to Pull complete;
+   --fill is set inline from the card. Longhands, same reason as .toast::after. */
+.pullBar {
+  grid-column: 1;
+  position: relative;
+  display: block;
+  height: 3px;
+  margin: 0.3rem 0 0.15rem;
+  background: var(--land);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pullBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform-origin: left;
+  animation-name: pullFill;
+  animation-duration: var(--fill, 0.9s);
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes pullFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.pullInstr {
+  grid-column: 1;
+  margin-top: 0.1rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  min-height: 1.5em;
+}
+
+.pullInstr[data-shown] {
+  opacity: 1;
+  animation: rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.toast[data-kind='layer'] .toastBody {
+  opacity: 0;
+}
+
+.toast[data-kind='layer'] .toastBody[data-shown] {
+  opacity: 1;
+  animation: rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both;
+}
+
+.pullFoot {
+  grid-column: 1;
+  margin-top: 0.35rem;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+
+.pullFoot .toastLink {
+  display: inline;
+  margin: 0;
 }

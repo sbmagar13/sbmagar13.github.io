@@ -19,9 +19,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.60 cannot install
-    # Chromium dependencies on. Lift the pin when Playwright catches up.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4

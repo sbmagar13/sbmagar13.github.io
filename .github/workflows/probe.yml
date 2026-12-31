@@ -4,9 +4,12 @@ name: Probe the site
 # GitHub-hosted runner and append the answer to probes.json on the `status`
 # branch (one commit, rewritten each time, so the branch never grows). The
 # site reads that file back in the visitor's browser on /status and on the
-# home page. GitHub runs cron late at busy hours; the gaps are part of the
-# record. Scheduled workflows are switched off after sixty days without a
-# push to the repository, which would show up on /status as silence.
+# home page. GitHub runs cron late at busy hours and drops some runs
+# outright, worst at the top of the hour, so the schedule sits seven
+# minutes off it; the gaps that remain are part of the record. A probe also
+# runs after every deploy. Scheduled workflows are switched off after sixty
+# days without a push to the repository, which would show up on /status as
+# silence.
 #
 # When a check fails, the probe opens an issue labelled `incident` with
 # what it saw; the next passing probe closes it with the duration. The
@@ -14,7 +17,10 @@ name: Probe the site
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
+  workflow_run:
+    workflows: ['Deploy to GitHub Pages']
+    types: [completed]
   workflow_dispatch:
 
 permissions:

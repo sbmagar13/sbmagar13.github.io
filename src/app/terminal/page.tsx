@@ -379,7 +379,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div 
+    <main
       className={`relative flex flex-col items-center justify-center min-h-screen ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-100'} p-2 sm:p-4 overflow-hidden transition-colors duration-300`}
       onMouseMove={handleMouseMove}
     >
@@ -416,8 +416,8 @@ export default function Home() {
           <motion.div 
             key="loading"
             className="relative z-10 w-full max-w-4xl text-green-500 font-mono"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={{ y: 8 }}
+            animate={{ y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
           >
@@ -441,15 +441,16 @@ export default function Home() {
                 <motion.div
                   key={i}
                   className="mb-2"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ x: -20 }}
+                  animate={{ x: 0 }}
                   transition={{ duration: 0.4 }}
                 >
                   <span className="text-green-300">[{entry.t.toFixed(1)}s] </span>
                   <motion.span
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                    initial={{ clipPath: 'inset(0 100% 0 0)' }}
+                    animate={{ clipPath: 'inset(0 0% 0 0)' }}
                     transition={{ duration: 0.3, delay: 0.1 }}
+                    style={{ display: 'inline-block' }}
                     className={i === bootMessages.length - 1 ? "text-green-400 font-bold" : ""}
                   >
                     {entry.text}
@@ -457,8 +458,8 @@ export default function Home() {
                   {i === bootMessages.length - 1 && i === TOTAL_BOOT_MESSAGES - 1 && (
                     <motion.span
                       className="ml-2 text-green-400"
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={{ opacity: 1, scale: 1 }}
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
                       transition={{ duration: 0.3, delay: 0.3 }}
                     >
                       ✓
@@ -489,7 +490,7 @@ export default function Home() {
               </div>
 
               {/* Skip hint */}
-              <div className="mt-3 text-center text-xs text-gray-400 animate-pulse">
+              <div className="mt-3 text-center text-xs text-gray-300">
                 press any key or click to skip
               </div>
             </motion.div>
@@ -843,6 +844,6 @@ export default function Home() {
         </>
       )}
       </AnimatePresence>
-    </div>
+    </main>
   );
 }

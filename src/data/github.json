@@ -11,8 +11,19 @@
     "date": "2026-07-27",
     "url": "https://blog.budhathokisagar.com.np/vim-for-devops"
   },
-  "generatedAt": "2026-12-31T05:32:51.624Z",
+  "generatedAt": "2026-12-31T07:01:59.058Z",
   "deploys": [
+    {
+      "id": 52918207225,
+      "n": 58,
+      "ok": true,
+      "started": "2026-12-31T06:45:53Z",
+      "done": "2026-12-31T06:50:35Z",
+      "commit": "2026-12-31T06:45:46Z",
+      "sha": "e5b75bc0e1f0964214d56c215b7e25f7e9284515",
+      "msg": "The site grades itself: Lighthouse and axe after every deploy, GitHub's own status, a runbook with live checks, and everything a machine can read",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52918207225"
+    },
     {
       "id": 52903762240,
       "n": 57,
@@ -611,16 +622,196 @@
   "incidents": [],
   "probe": {
     "interval": 900,
-    "at": 1798686083,
+    "at": 1798700110,
     "code": 200,
-    "ttfb": 173,
-    "total": 178,
-    "probes": 3,
-    "ok": 3
+    "ttfb": 167,
+    "total": 173,
+    "probes": 4,
+    "ok": 4
   },
-  "quality": null,
+  "quality": {
+    "sha": "e5b75bc0e1f0964214d56c215b7e25f7e9284515",
+    "at": "2026-12-31T06:51:28.822Z",
+    "lighthouse": {
+      "/": {
+        "perf": 93,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1790,
+        "lcp": 2919,
+        "tbt": 100,
+        "cls": 0.004
+      },
+      "/work/": {
+        "perf": 91,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1679,
+        "lcp": 3008,
+        "tbt": 164,
+        "cls": 0
+      },
+      "/play/": {
+        "perf": 94,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1757,
+        "lcp": 2828,
+        "tbt": 121,
+        "cls": 0
+      },
+      "/learn/": {
+        "perf": 98,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1056,
+        "lcp": 2481,
+        "tbt": 63,
+        "cls": 0
+      },
+      "/status/": {
+        "perf": 91,
+        "a11y": 100,
+        "bp": 96,
+        "seo": 100,
+        "fcp": 1726,
+        "lcp": 3040,
+        "tbt": 154,
+        "cls": 0
+      },
+      "/trace/": {
+        "perf": 94,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1729,
+        "lcp": 2934,
+        "tbt": 78,
+        "cls": 0.002
+      }
+    },
+    "axe": {
+      "pages": 68,
+      "failed": 1,
+      "violations": {
+        "critical": 0,
+        "serious": 1,
+        "moderate": 16,
+        "minor": 0
+      },
+      "items": [
+        {
+          "path": "/terminal/",
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/vim/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/devops/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/linux/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/productivity/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/browser/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/editors/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/mail/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/self-hosted/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/shell/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/sre/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/tmux/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/tooling/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/vimium/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/blog/tags/vscode/",
+          "id": "heading-order",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/terminal/",
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "nodes": 1
+        },
+        {
+          "path": "/terminal/",
+          "id": "region",
+          "impact": "moderate",
+          "nodes": 1
+        }
+      ]
+    },
+    "runs": 1
+  },
   "build": {
-    "sha": "966c2b168bca37e54368af0f77656a814423978e",
-    "at": "2026-12-31T05:32:51.624Z"
+    "sha": "e5b75bc0e1f0964214d56c215b7e25f7e9284515",
+    "at": "2026-12-31T07:01:59.058Z"
   }
 }

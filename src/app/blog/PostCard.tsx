@@ -33,9 +33,13 @@ export function postMeta(post: BlogPost): string {
 export default function PostRow({
   post,
   compact = false,
+  headingLevel: Heading = 'h3',
 }: {
   post: BlogPost;
   compact?: boolean;
+  // h3 under a section heading (the blog index), h2 when the list follows
+  // the page title directly (a tag page), so the outline never skips a level.
+  headingLevel?: 'h2' | 'h3';
 }) {
   return (
     <li className="grid gap-x-6 gap-y-1 border-b border-rule py-5 sm:grid-cols-[6rem_1fr]" data-cursor="Read">
@@ -46,11 +50,11 @@ export default function PostRow({
         {formatDate(post.date)}
       </time>
       <div className="min-w-0">
-        <h3 className="text-[1.125rem] font-semibold leading-snug tracking-tight">
+        <Heading className="text-[1.125rem] font-semibold leading-snug tracking-tight">
           <Link href={`/blog/${post.slug}/`} className={linkClass}>
             <span style={{ viewTransitionName: `post-${post.slug}` }}>{post.title}</span>
           </Link>
-        </h3>
+        </Heading>
         {compact ? null : (
           <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] leading-normal text-ink-2">
             {post.excerpt}
@@ -67,13 +71,14 @@ export default function PostRow({
 export function PostList({
   posts,
   compact = false,
+  headingLevel = 'h3',
   className = '',
   ...rest
-}: { posts: BlogPost[]; compact?: boolean } & ComponentProps<'ul'>) {
+}: { posts: BlogPost[]; compact?: boolean; headingLevel?: 'h2' | 'h3' } & ComponentProps<'ul'>) {
   return (
     <ul className={`m-0 max-w-[780px] list-none border-t border-rule p-0 ${className}`} data-cascade="" {...rest}>
       {posts.map((post) => (
-        <PostRow key={post.slug} post={post} compact={compact} />
+        <PostRow key={post.slug} post={post} compact={compact} headingLevel={headingLevel} />
       ))}
     </ul>
   );

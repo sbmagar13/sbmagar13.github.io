@@ -166,8 +166,10 @@ async function axeAll(paths) {
       if (!p) return;
       const page = await ctx.newPage();
       try {
-        await page.goto(`${SITE}${p}`, { waitUntil: 'networkidle', timeout: 45_000 });
-        await page.waitForTimeout(800);
+        // 'load', not 'networkidle': the 3D scene and the pages that measure
+        // round trips keep the network busy and would never count as idle.
+        await page.goto(`${SITE}${p}`, { waitUntil: 'load', timeout: 45_000 });
+        await page.waitForTimeout(1500);
         await page.addScriptTag({ content: axeSource });
         const v = await page.evaluate(async (tags) => {
           const r = await window.axe.run(document, { runOnly: tags });

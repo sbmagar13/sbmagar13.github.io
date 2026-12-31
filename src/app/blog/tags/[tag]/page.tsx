@@ -53,7 +53,7 @@ export default async function TagPage({
 
       <PageHeader kicker="Posts tagged" title={decoded} lede={`${count} about ${decoded}.`} />
 
-      <PostList posts={posts} aria-label="Posts" />
+      <PostList posts={posts} headingLevel="h2" aria-label="Posts" />
 
       <p className="mt-10 text-[0.9375rem] text-ink-2">
         <Link href="/blog" className={linkClass}>

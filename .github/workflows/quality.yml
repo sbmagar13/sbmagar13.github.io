@@ -16,6 +16,8 @@ on:
 
 permissions:
   contents: write
+  # A bad grade opens an issue labelled quality; a clean run closes it.
+  issues: write
 
 concurrency:
   group: 'quality'

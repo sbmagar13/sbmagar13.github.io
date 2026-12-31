@@ -758,7 +758,7 @@ test.describe('status', () => {
     v: 1,
     runs: [
       { sha: '1111111aaaaaaa1111111aaaaaaa1111111aaaaa', at: iso(86_400), lighthouse: { '/': lh(90), '/status/': lh(92) }, axe: { pages: 67, failed: 0, violations: { critical: 0, serious: 0, moderate: 0, minor: 0 }, items: [] } },
-      { sha: '24305a58208fe599c2c724b404829a2c73cee011', at: iso(600), lighthouse: { '/': lh(93), '/status/': lh(94), '/work/': lh(89, 98) }, axe: { pages: 67, failed: 1, violations: { critical: 0, serious: 1, moderate: 0, minor: 0 }, items: [{ path: '/play/', id: 'color-contrast', impact: 'serious', nodes: 2 }] } },
+      { sha: '24305a58208fe599c2c724b404829a2c73cee011', at: iso(600), lighthouse: { '/': lh(93), '/status/': lh(94), '/work/': lh(89, 98) }, axe: { pages: 67, failed: 1, violations: { critical: 0, serious: 1, moderate: 0, minor: 0 }, items: [{ path: '/play/', id: 'color-contrast', impact: 'serious', nodes: 2 }] }, issue: { n: 12, url: 'https://github.com/sbmagar13/sbmagar13.github.io/issues/12' } },
     ],
   });
   const raw = (r: import('@playwright/test').Route) =>
@@ -777,6 +777,7 @@ test.describe('status', () => {
     await expect(page.getByTestId('quality-axe-items')).toContainText('color-contrast on /play/');
     await expect(page.getByTestId('quality-source')).toContainText('24305a5');
     await expect(page.getByRole('img', { name: /Home page performance over the last 2 deploys/ })).toBeVisible();
+    await expect(page.getByTestId('quality-issue')).toHaveText('#12');
     const up = page.getByTestId('status-upstream');
     await expect(up).toHaveAttribute('data-state', 'none');
     await expect(up).toContainText('all systems operational');

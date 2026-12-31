@@ -49,6 +49,21 @@ jobs:
       - name: Ensure CNAME 📌
         run: echo "sagarbudhathoki.com" > out/CNAME
 
+      # The manifest: one SHA-256 per file the site serves, written into the
+      # export, attested like the image, with the Sigstore bundle copied next
+      # to it so /verify can hash what a browser received and compare.
+      - name: Write the integrity manifest 🧾
+        run: node scripts/integrity.mjs out
+
+      - name: Attest the manifest 📜
+        id: attest-site
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: out/integrity.json
+
+      - name: Keep the bundle next to the manifest 📎
+        run: cp "${{ steps.attest-site.outputs.bundle-path }}" out/integrity.sigstore.json
+
       - name: Deploy 🚀
         uses: JamesIves/github-pages-deploy-action@v4
         with:

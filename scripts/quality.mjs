@@ -14,7 +14,9 @@
 //        REPO (owner/name, default sbmagar13/sbmagar13.github.io),
 //        CHROME_PATH (a Chrome or Chromium binary for Lighthouse; when unset,
 //          Playwright's Chromium is used for both Lighthouse and axe),
-//        LH_PAGES (comma list of paths, default below), AXE_LIMIT (max pages).
+//        LH_PAGES (comma list of paths, default below), AXE_LIMIT (max pages),
+//        DRY_RUN=1 (print the issue calls instead of making them),
+//        QUALITY_FORCE_BAD=<reason> (pretend a line was crossed, for testing).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -154,7 +156,9 @@ async function sitemapPaths() {
 async function axeAll(paths) {
   const axeSource = fs.readFileSync(path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: UA, serviceWorkers: 'block' });
+  // Reduced motion, so entrance fades are never graded half way through:
+  // what axe sees is the page at rest, which is what it is grading.
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: UA, serviceWorkers: 'block', reducedMotion: 'reduce' });
   const totals = { critical: 0, serious: 0, moderate: 0, minor: 0 };
   const items = [];
   let checked = 0;
@@ -169,7 +173,7 @@ async function axeAll(paths) {
         // 'load', not 'networkidle': the 3D scene and the pages that measure
         // round trips keep the network busy and would never count as idle.
         await page.goto(`${SITE}${p}`, { waitUntil: 'load', timeout: 45_000 });
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(2000);
         await page.addScriptTag({ content: axeSource });
         const v = await page.evaluate(async (tags) => {
           const r = await window.axe.run(document, { runOnly: tags });
@@ -193,6 +197,120 @@ async function axeAll(paths) {
   const order = { critical: 0, serious: 1, moderate: 2, minor: 3 };
   items.sort((a, b) => (order[a.impact] ?? 9) - (order[b.impact] ?? 9) || b.nodes - a.nodes);
   return { pages: checked, failed, violations: totals, items: items.slice(0, 40) };
+}
+
+// ---- the issue ------------------------------------------------------------------------------
+
+// A bad grade is a bug, and bugs are filed: one issue labelled `quality`,
+// opened when a run crosses a line (an accessibility score under 100, a
+// critical or serious axe finding, a performance score under 70 on any of
+// the pages), left open while it stays bad, closed by the first clean run.
+const ISSUE_LABEL = 'quality';
+const DRY = process.env.DRY_RUN === '1';
+
+function grade(run) {
+  const reasons = [];
+  // For testing the issue path against a scratch repository.
+  if (process.env.QUALITY_FORCE_BAD) reasons.push(`forced by QUALITY_FORCE_BAD (${process.env.QUALITY_FORCE_BAD})`);
+  for (const [p, r] of Object.entries(run.lighthouse)) {
+    if (r.a11y !== null && r.a11y < 100) reasons.push(`${p} accessibility ${r.a11y}`);
+    if (r.perf !== null && r.perf < 70) reasons.push(`${p} performance ${r.perf}`);
+  }
+  if (run.axe) {
+    const v = run.axe.violations;
+    if (v.critical) reasons.push(`${v.critical} critical axe ${v.critical === 1 ? 'finding' : 'findings'}`);
+    if (v.serious) reasons.push(`${v.serious} serious axe ${v.serious === 1 ? 'finding' : 'findings'}`);
+  }
+  return reasons;
+}
+
+async function api(method, path, body) {
+  if (DRY && method !== 'GET') {
+    log(`dry run: ${method} ${path} ${body ? JSON.stringify(body).slice(0, 300) : ''}`);
+    return { status: 200, json: { number: 0, html_url: `https://github.com/${REPO}/issues/0` } };
+  }
+  const headers = { 'User-Agent': UA, Accept: 'application/vnd.github+json' };
+  if (TOKEN) headers.Authorization = `Bearer ${TOKEN}`;
+  if (body) headers['Content-Type'] = 'application/json';
+  const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  return { status: res.status, json };
+}
+
+async function openQualityIssue() {
+  const { status, json } = await api('GET', `/issues?labels=${ISSUE_LABEL}&state=open&per_page=5`);
+  if (status !== 200 || !Array.isArray(json)) return null;
+  const i = json.find((x) => !x.pull_request);
+  return i ? { n: i.number, url: i.html_url } : null;
+}
+
+function issueBody(run, reasons) {
+  const lh = Object.entries(run.lighthouse).map(([p, r]) => `| \`${p}\` | ${r.perf} | ${r.a11y} | ${r.bp} | ${r.seo} |`);
+  const axeLines = run.axe
+    ? run.axe.items.slice(0, 15).map((i) => `- ${i.impact}: \`${i.id}\` on \`${i.path}\`, ${i.nodes} ${i.nodes === 1 ? 'element' : 'elements'}`)
+    : ['- the axe pass did not run'];
+  return [
+    '## Opened by the quality workflow',
+    '',
+    `**Measured** ${run.at} against the live site at \`${run.sha ? run.sha.slice(0, 7) : 'unknown'}\`, by [the quality workflow](https://github.com/${REPO}/actions/workflows/quality.yml) after the deploy.`,
+    '',
+    '**What crossed the line**',
+    '',
+    ...reasons.map((r) => `- ${r}`),
+    '',
+    '**Lighthouse (mobile profile)**',
+    '',
+    '| page | perf | a11y | best | seo |',
+    '|---|---|---|---|---|',
+    ...lh,
+    '',
+    '**axe**',
+    '',
+    ...axeLines,
+    '',
+    `The numbers live on [the status page](${SITE}/status/). The lines are: accessibility under 100 on any measured page, a critical or serious axe finding anywhere in the sitemap, performance under 70 on any measured page.`,
+    '',
+    '---',
+    '',
+    'Opened automatically by `scripts/quality.mjs`. The first clean run after a deploy closes it. The fix is the human part.',
+  ].join('\n');
+}
+
+async function fileOrClose(run) {
+  if (!TOKEN && !DRY) return null;
+  const reasons = grade(run);
+  const open = await openQualityIssue();
+  if (reasons.length) {
+    if (open) {
+      log(`quality issue #${open.n} is already open (${reasons.join('; ')})`);
+      return open;
+    }
+    await api('POST', '/labels', { name: ISSUE_LABEL, color: '5a5750', description: 'Opened by the quality workflow when a measurement crosses a line; closed by the first clean run' });
+    const { status, json } = await api('POST', '/issues', {
+      title: `Quality: ${reasons[0]}${reasons.length > 1 ? ` and ${reasons.length - 1} more` : ''} (${run.sha ? run.sha.slice(0, 7) : 'live'})`,
+      body: issueBody(run, reasons),
+      labels: [ISSUE_LABEL],
+    });
+    if (status === 201 || (DRY && status === 200)) {
+      log(`opened quality issue #${json.number}: ${json.html_url}`);
+      return { n: json.number, url: json.html_url };
+    }
+    console.warn(`[quality] could not open the issue: HTTP ${status}`);
+    return null;
+  }
+  if (open) {
+    await api('POST', `/issues/${open.n}/comments`, {
+      body: `**Clean** at ${run.at}, against the live site at \`${run.sha ? run.sha.slice(0, 7) : 'unknown'}\`: every measured page at 100 for accessibility, no critical or serious axe findings, performance above the line. Closed automatically by the quality workflow.`,
+    });
+    const p = await api('PATCH', `/issues/${open.n}`, { state: 'closed', state_reason: 'completed' });
+    log(p.status === 200 ? `closed quality issue #${open.n}` : `could not close #${open.n}: HTTP ${p.status}`);
+  }
+  return null;
 }
 
 // ---- main ---------------------------------------------------------------------------------
@@ -219,7 +337,13 @@ try {
   console.warn(`[quality] axe: ${e.message}`);
 }
 
-file.runs.push({ sha, at, lighthouse: lighthouseResults, axe });
+const run = { sha, at, lighthouse: lighthouseResults, axe, issue: null };
+try {
+  run.issue = await fileOrClose(run);
+} catch (e) {
+  console.warn(`[quality] issue handling: ${e.message}`);
+}
+file.runs.push(run);
 file.runs = file.runs.slice(-KEEP);
 fs.writeFileSync(OUT, `${JSON.stringify(file)}\n`);
 log(`wrote ${OUT} with ${file.runs.length} runs`);

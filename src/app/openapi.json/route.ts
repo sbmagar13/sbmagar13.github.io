@@ -72,6 +72,39 @@ export async function GET() {
           responses: ok('The version', 'application/json', { $ref: '#/components/schemas/Version' }),
         },
       },
+      '/integrity.json': {
+        get: {
+          operationId: 'getIntegrity',
+          summary: 'The integrity manifest',
+          description:
+            'A SHA-256 and a size for every file the export serves, written right before the deploy and attested by the deploy workflow; /verify compares what a browser received against it.',
+          responses: ok('The manifest', 'application/json', {
+            type: 'object',
+            properties: {
+              v: { type: 'integer' },
+              sha: { type: ['string', 'null'], description: 'The commit the export is of' },
+              ref: { type: ['string', 'null'] },
+              builtAt: { type: 'string', format: 'date-time' },
+              count: { type: 'integer' },
+              bytes: { type: 'integer' },
+              files: {
+                type: 'object',
+                description: 'Path to [sha256 hex, bytes]',
+                additionalProperties: { type: 'array', prefixItems: [{ type: 'string' }, { type: 'integer' }], minItems: 2, maxItems: 2 },
+              },
+            },
+          }),
+        },
+      },
+      '/integrity.sigstore.json': {
+        get: {
+          operationId: 'getIntegrityBundle',
+          summary: 'The attestation of the manifest',
+          description:
+            'The Sigstore bundle actions/attest-build-provenance produced for integrity.json: a DSSE envelope with an in-toto SLSA provenance statement, the signing certificate and the Rekor transparency log entry. Verify with gh attestation verify.',
+          responses: ok('The bundle', 'application/json', { type: 'object' }),
+        },
+      },
       '/openapi.json': {
         get: {
           operationId: 'getOpenApi',

@@ -30,6 +30,8 @@ const SHELL = [
   '/run/',
   '/runbook/',
   '/machines/',
+  '/system/',
+  '/verify/',
   '/offline/',
   '/manifest.webmanifest',
   '/search.json',

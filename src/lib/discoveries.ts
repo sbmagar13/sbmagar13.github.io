@@ -234,6 +234,18 @@ export const DISCOVERIES: Record<string, Discovery> = {
     detail: 'You ran every check in the runbook. DNS, the edge, the deploy, the probe, GitHub: that is the whole page, and now you know how it fails.',
     hint: 'There is a runbook. Run all of it.',
   },
+  verified: {
+    id: 'verified',
+    title: 'Chain of Custody',
+    detail: 'You hashed the pages you received and matched them to the manifest GitHub attested. Trust, but verify; you verified.',
+    hint: 'Ask the site to prove it is the real site.',
+  },
+  system: {
+    id: 'system',
+    title: 'The Whole Picture',
+    detail: 'You saw the whole system with its lights on: the edge, the deploys, the probe, the grader, the image, all live.',
+    hint: 'There is a diagram where every light is real.',
+  },
   run: {
     id: 'run',
     title: 'Shipped',

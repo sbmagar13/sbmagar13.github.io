@@ -63,6 +63,7 @@ export interface QualitySummary {
   at: string;
   lighthouse: Record<string, Partial<LighthouseScore>>;
   axe: QualityRun['axe'];
+  issue?: QualityRun['issue'];
   runs: number;
 }
 
@@ -432,7 +433,7 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
   // The newest measurement: the live log once it is here, else the build snapshot.
   const live = latestQuality(quality);
   const qsnap = snapshot.quality;
-  const qRun: { sha: string | null; at: string; lighthouse: Record<string, Partial<LighthouseScore>>; axe: QualityRun['axe'] } | null = live ?? qsnap;
+  const qRun: { sha: string | null; at: string; lighthouse: Record<string, Partial<LighthouseScore>>; axe: QualityRun['axe']; issue?: QualityRun['issue'] } | null = live ?? qsnap;
   const qPages = qRun ? Object.keys(qRun.lighthouse).filter((p) => p in PAGE_NAME) : [];
   const lowest = (k: 'a11y' | 'bp' | 'seo') => {
     const xs = qPages.map((p) => qRun?.lighthouse[p]?.[k] ?? null).filter((x): x is number => x !== null);
@@ -800,8 +801,20 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
           <a href={QUALITY_BRANCH_URL} className={styles.link} target="_blank" rel="noopener noreferrer">
             a branch of the repository
           </a>
-          . Lighthouse scores here are its mobile profile with throttling, which is why they sit under a desktop run.
-          A bad score stays on this page like a bad probe does.
+          . Lighthouse scores here are its mobile profile with throttling, which is why they sit under a desktop run;
+          axe runs with reduced motion, so it grades the pages at rest rather than half way through a fade.
+          A bad score stays on this page like a bad probe does, and files itself: accessibility under 100, a critical
+          or serious axe finding, or performance under 70 opens an issue labelled quality, and the first clean run
+          closes it.{' '}
+          {qRun?.issue ? (
+            <>
+              One is open now:{' '}
+              <a href={qRun.issue.url} className={styles.link} target="_blank" rel="noopener noreferrer" data-testid="quality-issue">
+                #{qRun.issue.n}
+              </a>
+              .
+            </>
+          ) : null}
         </p>
       </section>
 

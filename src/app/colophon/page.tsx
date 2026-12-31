@@ -301,6 +301,18 @@ export default function ColophonPage() {
               <time dateTime="2026-12-31">31 Dec 2026</time>
             </span>
             <div>
+              The site proves itself. The export now carries a manifest of every file&apos;s hash, the
+              deploy workflow attests it the way it attests the image, and <A href="/verify">verify</A>{' '}
+              hashes what your browser received and compares, in your browser, down to the entry in the
+              public transparency log. <A href="/system">System</A> is the whole thing as one diagram with
+              every light live. A bad quality grade now files its own issue, and there is a security.txt.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-31">31 Dec 2026</time>
+            </span>
+            <div>
               The site grades itself. After every deploy a second workflow runs Lighthouse and axe
               against the live site and keeps the scores, which <A href="/status">status</A> shows
               with the trend across deploys, next to what GitHub says about itself. <A href="/runbook">The

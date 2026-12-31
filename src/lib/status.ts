@@ -460,6 +460,8 @@ export interface QualityRun {
   at: string;
   lighthouse: Record<string, LighthouseScore>;
   axe: AxeSummary | null;
+  // The issue the workflow opened for this grade, while it is open.
+  issue: { n: number; url: string } | null;
 }
 
 export interface QualityLog {
@@ -512,7 +514,9 @@ export function parseQuality(json: unknown): QualityLog | null {
               : [],
           }
         : null;
-    runs.push({ sha: typeof r.sha === 'string' ? r.sha : null, at: r.at, lighthouse, axe });
+    const iss = r.issue as { n?: unknown; url?: unknown } | null | undefined;
+    const issue = iss && typeof iss.n === 'number' && typeof iss.url === 'string' ? { n: iss.n, url: iss.url } : null;
+    runs.push({ sha: typeof r.sha === 'string' ? r.sha : null, at: r.at, lighthouse, axe, issue });
   }
   return { v: num(q.v) ?? 1, runs: runs.sort((x, y) => Date.parse(x.at) - Date.parse(y.at)) };
 }

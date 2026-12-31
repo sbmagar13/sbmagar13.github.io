@@ -71,6 +71,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/run/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/runbook/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/machines/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/system/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/verify/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.6 },
     ...blogEntries,
     ...tagEntries,
     { url: `${SITE_URL}/writing/redis-keys-outage/`, lastModified, changeFrequency: "yearly", priority: 0.8 },

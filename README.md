@@ -53,6 +53,18 @@ A third workflow, `.github/workflows/quality.yml`, runs after every successful d
 
 The probe also writes `badge.svg` next to its log, which is the badge at the top of this file. `/runbook` is the runbook for all of it, with the checks runnable from a browser, and `/machines` lists every machine-readable surface with a `curl` for each (also as `/openapi.json`).
 
+A bad grade files itself: accessibility under 100 on a measured page, a critical or serious axe finding anywhere in the sitemap, or performance under 70 opens an issue labelled `quality`, and the first clean run closes it (`issues: write` on the workflow; `DRY_RUN=1` prints the calls).
+
+## Integrity
+
+Right before the deploy, `scripts/integrity.mjs out` writes `out/integrity.json`, a SHA-256 and a size for every file the export serves (dotfiles, `CNAME` and the manifest itself left out). The workflow attests that file with `actions/attest-build-provenance` and copies the Sigstore bundle next to it as `out/integrity.sigstore.json`. `/verify` fetches both in the browser, hashes the page you are on and what it loaded, compares them with the manifest, checks the manifest's digest against the attested subject, and looks the entry up in the public Rekor log; the full signature check is one command:
+
+```
+curl -sO https://sagarbudhathoki.com/integrity.json && gh attestation verify integrity.json --owner sbmagar13
+```
+
+`/system` draws the whole of the above as one diagram with every node's live state. `/.well-known/security.txt` says where to report a security issue.
+
 ## The image
 
 Every deploy also builds the export into a container image, `ghcr.io/sbmagar13/sagarbudhathoki.com`, from the `Dockerfile` at the root (unprivileged nginx on Alpine, `nginx.conf` as the server block, `out/` as the document root, port 8080), for `linux/amd64` and `linux/arm64`, tagged with the short commit sha and `latest`, with build provenance attested through `actions/attest-build-provenance` so `gh attestation verify oci://ghcr.io/sbmagar13/sagarbudhathoki.com:latest --owner sbmagar13` ties an image to the run that built it. `public/k8s.yaml` is a Deployment and a Service for it, served by the site itself. `/run` has the commands. To build it by hand: `npm run build && docker build -t site .` then `docker run --rm -p 8080:8080 site`.

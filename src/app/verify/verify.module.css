@@ -1,0 +1,471 @@
+/* /verify: four rows that fill in as the proof runs, a button that hashes
+   everything, and the prose that says where the proof stops. Paper tokens;
+   mono for digests, paths and the command. Heights are fixed where a result
+   arrives later, so nothing shifts as the rows land. */
+
+.verify {
+  max-width: 72rem;
+}
+
+.section {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.section:first-child {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 106;
+  letter-spacing: -0.012em;
+}
+
+/* ---- the line at the top ---------------------------------------------------- */
+
+.line {
+  min-height: 3rem;
+  margin: 0 0 1rem;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.line[data-state='pending'] {
+  color: var(--ink-2);
+}
+
+.line[data-state='mismatch'] {
+  font-weight: 600;
+}
+
+/* ---- the rows ----------------------------------------------------------------- */
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  padding: 1rem 0 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rowHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+
+.rowTitle {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 104;
+  letter-spacing: -0.008em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.body {
+  min-height: 4.5rem;
+  margin-top: 0.6rem;
+}
+
+/* The manifest row fills with the count, the size, the commit and a digest
+   that wraps on a phone. */
+.row[data-testid='verify-manifest'] .body {
+  min-height: 8.5rem;
+}
+
+@media (max-width: 639px) {
+  .row[data-testid='verify-manifest'] .body {
+    min-height: 11rem;
+  }
+}
+
+/* The attestation row fills with the provenance (builder, workflow,
+   repository, commit, run, log entry); reserve that height from the start
+   so the rows under it do not move when it lands. */
+.row[data-testid='verify-attestation'] .body {
+  min-height: 13rem;
+}
+
+@media (max-width: 639px) {
+  .row[data-testid='verify-attestation'] .body {
+    min-height: 19rem;
+  }
+}
+
+.summary {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.summary + .summary {
+  margin-top: 0.6rem;
+}
+
+.row[data-state='pending'] .summary,
+.row[data-state='running'] .summary {
+  color: var(--ink-3);
+}
+
+/* ---- the pill -------------------------------------------------------------------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 6.5rem;
+  justify-content: center;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-3);
+  background: transparent;
+}
+
+.pill[data-state='ok'],
+.pill[data-state='same'],
+.pill[data-state='done'] {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.pill[data-state='mismatch'],
+.pill[data-state='differs'] {
+  color: var(--paper);
+  border-color: var(--signal);
+  background: var(--signal);
+}
+
+.pill[data-state='missing'],
+.pill[data-state='error'] {
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
+.pill[data-state='skip'],
+.pill[data-state='none'] {
+  border-style: dashed;
+}
+
+.pillDot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.pill[data-state='running'] .pillDot {
+  animation: beat 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.6;
+  }
+}
+
+/* ---- the facts under a row ---------------------------------------------------------- */
+
+.facts {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.fact {
+  display: contents;
+}
+
+.factKey {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.9;
+  color: var(--ink-3);
+}
+
+.factValue {
+  margin: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .factKey {
+    margin-top: 0.45rem;
+  }
+  .fact:first-child .factKey {
+    margin-top: 0;
+  }
+}
+
+/* ---- the files ------------------------------------------------------------------------- */
+
+.files {
+  min-height: 14rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem 9.5rem;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  min-height: 2.1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.filePath {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.fileSize {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-3);
+}
+
+.fileMatch {
+  text-align: right;
+  color: var(--ink-3);
+}
+
+.file[data-match='yes'] .fileMatch {
+  color: var(--ink);
+}
+
+/* A mismatch reads in the signal colour and in a heavier weight, so the
+   word carries it as well as the colour. */
+.file[data-match='no'] .fileMatch,
+.file[data-match='error'] .fileMatch {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.file[data-match='absent'] {
+  color: var(--ink-3);
+}
+
+.file[data-match='absent'] .filePath {
+  color: var(--ink-3);
+}
+
+@media (max-width: 560px) {
+  .file {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'path match'
+      'size size';
+    gap: 0.15rem 0.75rem;
+  }
+  .filePath {
+    grid-area: path;
+  }
+  .fileMatch {
+    grid-area: match;
+  }
+  .fileSize {
+    grid-area: size;
+    text-align: left;
+  }
+}
+
+/* ---- every file -------------------------------------------------------------------------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.top .h2 {
+  margin-bottom: 0;
+}
+
+.button {
+  flex: none;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.button:hover {
+  border-color: var(--ink-3);
+}
+
+.button:focus-visible,
+.pre:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  color: var(--ink-3);
+  border-color: var(--rule);
+  cursor: default;
+}
+
+.progress {
+  min-height: 1.5rem;
+  margin: 0.75rem 0 0;
+  max-width: 68ch;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.progress[data-state='idle'] {
+  color: var(--ink-3);
+}
+
+/* ---- words --------------------------------------------------------------------------------- */
+
+.foot {
+  margin: 0.75rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.prose {
+  max-width: 68ch;
+}
+
+.prose p {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+/* The block scrolls sideways rather than wrapping the command mid-flag,
+   and rather than pushing the page wider than a phone. */
+.pre {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--ink);
+  tab-size: 2;
+}
+
+.code {
+  font: inherit;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  white-space: pre;
+}
+
+/* ---- small screens -------------------------------------------------------------------------- */
+
+@media (max-width: 560px) {
+  .body {
+    min-height: 4.5rem;
+  }
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill[data-state='running'] .pillDot {
+    animation: none;
+  }
+  .button {
+    transition: none;
+  }
+}

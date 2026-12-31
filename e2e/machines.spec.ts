@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
 // mirror is routed to a fixture so the rendering is what is tested, not
 // GitHub. The terminal's curl goes through the same allow list.
 
-const ROWS = 18;
+const ROWS = 20;
 
 const PROBE_LOG = {
   v: 1,
@@ -77,7 +77,7 @@ test.describe('machines', () => {
     expect(doc.paths['/search.json'].get).toBeTruthy();
     expect(doc.paths['/resume.json'].get).toBeTruthy();
     expect(doc.paths['/status/probes.json'].get).toBeTruthy();
-    expect(Object.keys(doc.paths)).toHaveLength(16);
+    expect(Object.keys(doc.paths)).toHaveLength(18);
   });
 
   test('the terminal has curl: headers, a body, and an allow list', async ({ page }) => {

@@ -39,6 +39,8 @@ export function buildWings(posts: PostRef[]): Wing[] {
         { path: '/run', title: 'Run it', note: 'the site as a container image' },
         { path: '/runbook', title: 'Runbook', note: 'if this site is down' },
         { path: '/machines', title: 'For machines', note: 'everything here a program can read' },
+        { path: '/system', title: 'System', note: 'how this site runs, every light live' },
+        { path: '/verify', title: 'Verify', note: 'is this the real site' },
         { path: '/colophon', title: 'Colophon' },
         { path: '/map', title: 'Map', note: 'you are standing in it' },
       ],

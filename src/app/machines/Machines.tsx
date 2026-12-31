@@ -166,6 +166,37 @@ const SAME_ORIGIN: Surface[] = [
     fetchUrl: '/sw.js',
     href: '/sw.js',
   },
+  {
+    n: 19,
+    name: '/integrity.json',
+    type: 'application/json',
+    what: (
+      <>
+        The manifest behind the verify page: a SHA-256 and a size for every file the export serves, written right before
+        the deploy. <Link href="/verify">Verify</Link> hashes what your browser received against it.
+      </>
+    ),
+    command: `curl ${SITE}/integrity.json`,
+    fetchUrl: '/integrity.json',
+    href: '/integrity.json',
+    note: 'New this round: it may answer 404 until the next deploy.',
+  },
+  {
+    n: 20,
+    name: '/integrity.sigstore.json',
+    type: 'application/json',
+    what: (
+      <>
+        The Sigstore bundle GitHub produced when it attested the manifest: the signed statement naming the workflow, the
+        repository and the commit, and the entry in the public transparency log. Check it with{' '}
+        <code>gh attestation verify integrity.json --owner sbmagar13</code>.
+      </>
+    ),
+    command: `curl ${SITE}/integrity.sigstore.json`,
+    fetchUrl: '/integrity.sigstore.json',
+    href: '/integrity.sigstore.json',
+    note: 'New this round: it may answer 404 until the next deploy.',
+  },
 ];
 
 const ELSEWHERE: Surface[] = [

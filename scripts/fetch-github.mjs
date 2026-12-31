@@ -259,7 +259,7 @@ async function fetchQualitySummary() {
     );
     if (!Array.isArray(log.runs) || !log.runs.length) return null;
     const r = log.runs[log.runs.length - 1];
-    return { sha: r.sha ?? null, at: r.at, lighthouse: r.lighthouse ?? {}, axe: r.axe ?? null, runs: log.runs.length };
+    return { sha: r.sha ?? null, at: r.at, lighthouse: r.lighthouse ?? {}, axe: r.axe ?? null, issue: r.issue ?? null, runs: log.runs.length };
   } catch (error) {
     warn(`could not fetch the quality log: ${error.message}`);
     return null;

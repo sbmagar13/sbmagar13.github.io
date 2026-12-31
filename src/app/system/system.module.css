@@ -1,0 +1,376 @@
+/* /system: one diagram with the lights on, and the same twelve parts as a
+   list. Paper tokens; mono for the state words and the notes; 1px strokes
+   and 3px radii, as on /status. The only motion is a dash moving along a
+   live edge and a dot breathing on a busy node, both on stroke-dashoffset
+   or opacity, and reduced motion stops both. */
+
+.system {
+  max-width: 72rem;
+}
+
+/* ---- the line at the top ------------------------------------------------- */
+
+.summary {
+  min-height: 1.6rem;
+  margin: 0 0 1.25rem;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.summary[data-state='pending'] {
+  color: var(--ink-2);
+}
+
+.summary[data-state='down'] {
+  font-weight: 600;
+}
+
+/* ---- the diagram ------------------------------------------------------------ */
+
+/* Phones get the list alone; the drawing needs the width. */
+.figure {
+  display: none;
+  margin: 0 0 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .figure {
+    display: block;
+  }
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+
+.band {
+  fill: var(--land);
+  stroke: var(--rule);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.band[data-state='down'] {
+  stroke: var(--signal);
+}
+
+.laneLabel {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--ink-3);
+}
+
+.nRect {
+  fill: var(--paper-2);
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.gNode[data-state='busy'] .nRect {
+  stroke: var(--signal);
+}
+
+.gNode[data-state='down'] .nRect {
+  stroke: var(--signal);
+  fill: var(--signal-soft);
+}
+
+.gNode[data-state='unknown'] .nRect {
+  stroke-dasharray: 3 3;
+}
+
+.nTitle {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  fill: var(--ink);
+}
+
+.nState {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--ink-3);
+}
+
+.gNode[data-state='ok'] .nState {
+  fill: var(--ink);
+}
+
+.gNode[data-state='busy'] .nState,
+.gNode[data-state='warn'] .nState,
+.gNode[data-state='down'] .nState {
+  fill: var(--signal);
+}
+
+.nNote {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+/* Below this width the notes would be too small to read; the list has them. */
+@media (max-width: 899px) {
+  .nNote {
+    display: none;
+  }
+}
+
+.nDot {
+  fill: var(--ink-3);
+}
+
+.gNode[data-state='pending'] .nDot,
+.gNode[data-state='unknown'] .nDot {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.gNode[data-state='busy'] .nDot,
+.gNode[data-state='warn'] .nDot,
+.gNode[data-state='down'] .nDot {
+  fill: var(--signal);
+}
+
+.gNode[data-state='busy'] .nDot {
+  animation: breathe 1.2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.edge {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.edge[data-flow='request'] {
+  stroke: var(--ink-2);
+}
+
+.edge[data-live] {
+  stroke-dasharray: 4 6;
+  animation: flow 1.6s linear infinite;
+}
+
+.edge[data-flow='deploy'][data-live] {
+  stroke: var(--signal);
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+.arrow {
+  fill: var(--ink-3);
+}
+
+.eLabel {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  fill: var(--ink-3);
+}
+
+/* ---- the list ----------------------------------------------------------------- */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane + .lane {
+  margin-top: 1.25rem;
+}
+
+.laneTitle {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.laneNodes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .laneNodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .laneNodes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .lane[data-lane='ground'] .node {
+    grid-column: 1 / -1;
+  }
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  /* Room for the title, the pill, a two-line note and the link, so a node
+     keeps its height while its state lands. */
+  min-height: 9.25rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+}
+
+.node[data-state='busy'] {
+  border-color: var(--signal);
+}
+
+.node[data-state='down'] {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+
+.node[data-state='unknown'] {
+  border-style: dashed;
+}
+
+.nodeHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nodeTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  color: var(--ink);
+}
+
+/* ---- the pill: a word, with a colour behind it --------------------------------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-3);
+  background: transparent;
+}
+
+.pill[data-state='ok'] {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.pill[data-state='busy'],
+.pill[data-state='warn'] {
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
+.pill[data-state='down'] {
+  color: var(--paper);
+  border-color: var(--signal);
+  background: var(--signal);
+}
+
+.pill[data-state='unknown'] {
+  border-style: dashed;
+}
+
+.pillDot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--signal);
+  animation: breathe 1.2s ease-in-out infinite;
+}
+
+.note {
+  min-height: 2.45rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---- words ------------------------------------------------------------------------ */
+
+.link {
+  align-self: flex-start;
+  font-size: 0.875rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.foot {
+  margin: 1.25rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.foot .link {
+  font-size: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge[data-live] {
+    animation: none;
+  }
+  .gNode[data-state='busy'] .nDot,
+  .pillDot {
+    animation: none;
+  }
+}

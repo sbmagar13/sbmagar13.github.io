@@ -1,0 +1,7 @@
+# Security contact for sagarbudhathoki.com (RFC 9116).
+# The site is a static export on GitHub Pages; the repository is public.
+Contact: mailto:sagar@sagarbudhathoki.com
+Contact: https://github.com/sbmagar13/sbmagar13.github.io/issues
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://sagarbudhathoki.com/.well-known/security.txt

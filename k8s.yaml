@@ -1,0 +1,79 @@
+# sagarbudhathoki.com in a cluster: two replicas of the site's image behind
+# a ClusterIP Service. This manifest is served by the site itself, so the
+# URL is the install:
+#
+#   kubectl apply -f https://sagarbudhathoki.com/k8s.yaml
+#   kubectl port-forward svc/sagarbudhathoki-com 8080:80
+#
+# then open http://localhost:8080. The image is nginx-unprivileged with the
+# static export copied in. It runs as uid 101 and writes only under /tmp,
+# which is why the root filesystem can be read-only with one emptyDir.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sagarbudhathoki-com
+  labels:
+    app: sagarbudhathoki-com
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sagarbudhathoki-com
+  template:
+    metadata:
+      labels:
+        app: sagarbudhathoki-com
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: site
+          image: ghcr.io/sbmagar13/sagarbudhathoki.com:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sagarbudhathoki-com
+  labels:
+    app: sagarbudhathoki-com
+spec:
+  type: ClusterIP
+  selector:
+    app: sagarbudhathoki-com
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -26,6 +26,8 @@ const SHELL = [
   '/drill/',
   '/ask/',
   '/status/',
+  '/trace/',
+  '/run/',
   '/offline/',
   '/manifest.webmanifest',
   '/search.json',

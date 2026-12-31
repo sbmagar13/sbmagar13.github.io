@@ -306,3 +306,124 @@ export function percent(ratio: number): string {
 }
 
 export const BAND_WORD: Record<Band, string> = { elite: 'Elite', high: 'High', medium: 'Medium', low: 'Low' };
+
+// ---- incidents ---------------------------------------------------------------
+
+// The probe opens an issue labelled `incident` when a check fails and closes
+// it when the next check passes (scripts/probe.mjs). The page reads the
+// list back from the Issues API; pull requests share that API and are
+// dropped.
+export const ISSUES_URL = `https://api.github.com/repos/${REPO}/issues?labels=incident&state=all&per_page=20`;
+export const INCIDENTS_URL = `https://github.com/${REPO}/issues?q=label%3Aincident+sort%3Acreated-desc`;
+
+export interface Incident {
+  n: number;
+  title: string;
+  // ISO timestamps; closed is null while the incident is open.
+  opened: string;
+  closed: string | null;
+  url: string;
+}
+
+interface ApiIssue {
+  number: number;
+  title: string;
+  created_at: string;
+  closed_at: string | null;
+  html_url: string;
+  pull_request?: unknown;
+  labels?: { name?: string }[];
+}
+
+export function parseIncidents(json: unknown): Incident[] {
+  if (!Array.isArray(json)) return [];
+  return (json as ApiIssue[])
+    .filter((i) => i && typeof i.number === 'number' && !i.pull_request && (i.labels ?? []).some((l) => l.name === 'incident'))
+    .map((i) => ({ n: i.number, title: i.title, opened: i.created_at, closed: i.closed_at, url: i.html_url }))
+    .sort((a, b) => Date.parse(b.opened) - Date.parse(a.opened));
+}
+
+/** How long an incident lasted, or has lasted so far, in ms. */
+export function incidentMs(i: Incident, now: number): number {
+  return Math.max(0, (i.closed ? Date.parse(i.closed) : now) - Date.parse(i.opened));
+}
+
+// ---- a deploy in progress ------------------------------------------------------
+
+export interface ActiveRun {
+  id: number;
+  n: number;
+  sha: string;
+  msg: string;
+  started: string;
+  url: string;
+  status: string;
+}
+
+/** The newest run that has not finished, or null. */
+export function parseActive(json: unknown): ActiveRun | null {
+  const runs = (json as { workflow_runs?: ApiRun[] } | null)?.workflow_runs;
+  if (!Array.isArray(runs)) return null;
+  const live = runs
+    .filter((r) => r.status !== 'completed')
+    .sort((a, b) => Date.parse(b.run_started_at ?? b.created_at) - Date.parse(a.run_started_at ?? a.created_at));
+  const r = live[0];
+  if (!r) return null;
+  return {
+    id: r.id,
+    n: r.run_number,
+    sha: r.head_sha,
+    msg: (r.head_commit?.message ?? '').split('\n')[0].trim(),
+    started: r.run_started_at ?? r.created_at,
+    url: r.html_url,
+    status: r.status,
+  };
+}
+
+export const jobsUrl = (runId: number) => `https://api.github.com/repos/${REPO}/actions/runs/${runId}/jobs?per_page=20`;
+
+export type StepState = 'done' | 'running' | 'queued' | 'failed' | 'skipped';
+
+export interface Step {
+  job: string;
+  name: string;
+  state: StepState;
+  // ISO timestamps when the API has them.
+  started: string | null;
+  done: string | null;
+}
+
+interface ApiJob {
+  name: string;
+  status: string;
+  conclusion: string | null;
+  steps?: { name: string; status: string; conclusion: string | null; started_at?: string | null; completed_at?: string | null }[];
+}
+
+function stepState(status: string, conclusion: string | null): StepState {
+  if (status === 'in_progress') return 'running';
+  if (status !== 'completed') return 'queued';
+  if (conclusion === 'success') return 'done';
+  if (conclusion === 'skipped') return 'skipped';
+  return 'failed';
+}
+
+/** Every step of every job of a run, in order, plus whether the run's jobs
+ *  have all finished (the run itself flips to completed a moment later). */
+export function parseJobs(json: unknown): { steps: Step[]; finished: boolean } {
+  const jobs = (json as { jobs?: ApiJob[] } | null)?.jobs;
+  if (!Array.isArray(jobs) || !jobs.length) return { steps: [], finished: false };
+  const steps: Step[] = [];
+  for (const j of jobs) {
+    for (const s of j.steps ?? []) {
+      steps.push({
+        job: j.name,
+        name: s.name,
+        state: stepState(s.status, s.conclusion),
+        started: s.started_at ?? null,
+        done: s.completed_at ?? null,
+      });
+    }
+  }
+  return { steps, finished: jobs.every((j) => j.status === 'completed') };
+}

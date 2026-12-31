@@ -11,6 +11,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -218,6 +219,51 @@ async function fetchProbeSummary() {
   }
 }
 
+// Incidents: the issues the probe opens when a check fails and closes when
+// it passes again (scripts/probe.mjs). Pull requests share the API and are
+// dropped. The page refreshes this live; the snapshot is what the server
+// renders.
+async function fetchIncidents() {
+  try {
+    const headers = process.env.GITHUB_TOKEN
+      ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+      : {};
+    const data = await fetchJson(
+      `https://api.github.com/repos/${SITE_REPO}/issues?labels=incident&state=all&per_page=20`,
+      headers
+    );
+    if (!Array.isArray(data)) return null;
+    return data
+      .filter((i) => i && typeof i.number === 'number' && !i.pull_request)
+      .map((i) => ({
+        n: i.number,
+        title: i.title,
+        opened: i.created_at,
+        closed: i.closed_at,
+        url: i.html_url,
+      }));
+  } catch (error) {
+    warn(`could not fetch the incident list: ${error.message}`);
+    return null;
+  }
+}
+
+// The commit this build is of: the sha the deploy workflow is building (and
+// the tag the container image gets), or HEAD when building by hand.
+function buildInfo() {
+  let sha = process.env.GITHUB_SHA || '';
+  if (!sha) {
+    try {
+      sha = execSync('git rev-parse HEAD', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim();
+    } catch {
+      sha = '';
+    }
+  }
+  return sha ? { sha, at: new Date().toISOString() } : null;
+}
+
 async function main() {
   const existing = readExisting();
 
@@ -228,14 +274,17 @@ async function main() {
     latestPost: existing.latestPost ?? { title: '', url: '', date: '' },
     generatedAt: existing.generatedAt ?? '1970-01-01T00:00:00.000Z',
     deploys: Array.isArray(existing.deploys) ? existing.deploys : [],
+    incidents: Array.isArray(existing.incidents) ? existing.incidents : [],
     probe: existing.probe ?? null,
+    build: existing.build ?? null,
   };
 
-  const [repos, commit, post, deploys, probe] = await Promise.all([
+  const [repos, commit, post, deploys, incidents, probe] = await Promise.all([
     fetchPublicRepos(),
     fetchLatestCommit(),
     Promise.resolve(findLatestPost()),
     fetchDeploys(),
+    fetchIncidents(),
     fetchProbeSummary(),
   ]);
 
@@ -243,7 +292,10 @@ async function main() {
   if (commit) result.latestCommit = commit;
   if (post) result.latestPost = post;
   if (deploys) result.deploys = deploys;
+  if (incidents) result.incidents = incidents;
   if (probe) result.probe = probe;
+  const build = buildInfo();
+  if (build) result.build = build;
 
   // Only stamp generatedAt when we actually wrote something fresh, so a fully
   // failed run leaves the previous timestamp honest.
@@ -256,9 +308,9 @@ async function main() {
     console.log(
       `[fetch-github] wrote github.json (repos=${result.publicRepos}, commit=${
         result.latestCommit.message ? 'yes' : 'no'
-      }, post=${result.latestPost.title ? 'yes' : 'no'}, deploys=${result.deploys.length}, probe=${
+      }, post=${result.latestPost.title ? 'yes' : 'no'}, deploys=${result.deploys.length}, incidents=${result.incidents.length}, probe=${
         result.probe ? 'yes' : 'no'
-      })`
+      }, build=${result.build ? result.build.sha.slice(0, 7) : 'none'})`
     );
   } catch (error) {
     warn(`could not write ${OUT_PATH}: ${error.message} (keeping existing file)`);

@@ -4,11 +4,14 @@
 // over thirty days, the error budget left, and the way to /status. The
 // server renders it from the build-time snapshot; after the page has
 // settled, the probe log is fetched (small, from the repository's status
-// branch) and the line is corrected. Nothing here blocks the first paint.
+// branch) and the line is corrected. When the log says down, the incident
+// list is read too, so the line can name the issue that is already open.
+// Nothing here blocks the first paint.
 
 import { useEffect, useState } from 'react';
 import Link from '@/components/Site/Link';
-import { BUDGET_MIN, PROBES_URL, availability, duration, durationMs, parseProbes, percent, type Deploy } from '@/lib/status';
+import { BUDGET_MIN, availability, duration, durationMs, percent, type Deploy, type Incident } from '@/lib/status';
+import { loadIncidents, loadProbes } from '@/lib/statusLive';
 import styles from '@/app/home.module.css';
 
 export interface StatusLineProps {
@@ -20,6 +23,7 @@ interface Line {
   up: boolean;
   ratio: number;
   leftMin: number;
+  incident: Incident | null;
 }
 
 function fromSnapshot(p: StatusLineProps['probe']): Line | null {
@@ -28,6 +32,7 @@ function fromSnapshot(p: StatusLineProps['probe']): Line | null {
     up: p.code === 200,
     ratio: p.ok / p.probes,
     leftMin: Math.max(0, BUDGET_MIN - ((p.probes - p.ok) * p.interval) / 60),
+    incident: null,
   };
 }
 
@@ -37,15 +42,17 @@ export default function StatusLine({ probe, lastDeploy }: StatusLineProps) {
   useEffect(() => {
     let on = true;
     const go = async () => {
-      try {
-        const res = await fetch(PROBES_URL, { cache: 'no-store' });
-        if (!res.ok) return;
-        const log = parseProbes(await res.json());
-        const a = availability(log, Date.now());
-        if (on && a.probes) setLine({ up: a.up, ratio: a.ratio, leftMin: a.leftMin });
-      } catch {
-        // the snapshot stands
+      const log = await loadProbes();
+      if (!on || !log || log === 'missing') return;
+      const a = availability(log, Date.now());
+      if (!a.probes) return;
+      let incident: Incident | null = null;
+      if (!a.up) {
+        const list = await loadIncidents();
+        if (!on) return;
+        incident = list?.find((i) => !i.closed) ?? null;
       }
+      setLine({ up: a.up, ratio: a.ratio, leftMin: a.leftMin, incident });
     };
     // After the page has settled, with a ceiling: WebKit never reports idle
     // while the model keeps animating, so the callback must fire anyway.
@@ -64,8 +71,21 @@ export default function StatusLine({ probe, lastDeploy }: StatusLineProps) {
       {line ? (
         <>
           <span className={styles.statusDot} data-up={line.up ? '' : undefined} aria-hidden />
-          {line.up ? 'Up.' : 'Down.'} {percent(line.ratio)}% over thirty days,{' '}
-          {line.leftMin >= BUDGET_MIN ? 'error budget untouched' : `${line.leftMin.toFixed(1)} of ${BUDGET_MIN.toFixed(1)} min of error budget left`}.
+          {line.up ? 'Up.' : 'Down.'}{' '}
+          {!line.up && line.incident ? (
+            <>
+              Incident{' '}
+              <a href={line.incident.url} className={styles.inlineLink} target="_blank" rel="noopener noreferrer">
+                #{line.incident.n}
+              </a>{' '}
+              is open, {duration(Date.now() - Date.parse(line.incident.opened))} so far.
+            </>
+          ) : (
+            <>
+              {percent(line.ratio)}% over thirty days,{' '}
+              {line.leftMin >= BUDGET_MIN ? 'error budget untouched' : `${line.leftMin.toFixed(1)} of ${BUDGET_MIN.toFixed(1)} min of error budget left`}.
+            </>
+          )}
         </>
       ) : dur !== null ? (
         <>The last deploy took {duration(dur)}, commit to live.</>

@@ -358,3 +358,106 @@
 .run[data-ok] .runResult {
   color: var(--ink-3);
 }
+
+/* ---- a deploy in flight ---------------------------------------------------- */
+
+.deploying {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1.1rem 0.6rem;
+  border: 1px solid var(--signal);
+  border-radius: 3px;
+  background: var(--signal-soft);
+}
+
+.deployingHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.deployingHead .state {
+  font-weight: 600;
+}
+
+.steps {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0 0.3rem 1.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.72rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  border: 1px solid var(--ink-3);
+  background: transparent;
+}
+
+.step[data-state='done']::before,
+.step[data-state='skipped']::before {
+  background: var(--ink-3);
+}
+
+.step[data-state='skipped'] {
+  color: var(--ink-3);
+}
+
+.step[data-state='running']::before {
+  border-color: var(--signal);
+  background: var(--signal);
+  animation: beat 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+.step[data-state='running'] .stepName {
+  font-weight: 600;
+}
+
+.step[data-state='failed']::before {
+  border-color: var(--signal);
+  background: transparent;
+}
+
+.step[data-state='failed'] .stepNote {
+  color: var(--signal);
+}
+
+.stepName {
+  color: var(--ink);
+}
+
+.stepNote {
+  flex: none;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+/* An open incident reads in the signal colour, like a failed deploy. */
+.run[data-open] .runMsg {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state[data-up] .dot,
+  .step[data-state='running']::before {
+    animation: none;
+  }
+}

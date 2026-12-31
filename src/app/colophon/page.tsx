@@ -298,6 +298,20 @@ export default function ColophonPage() {
               <time dateTime="2026-12-31">31 Dec 2026</time>
             </span>
             <div>
+              The site ships itself. Every deploy also builds a container image of the export, for two
+              architectures, with signed provenance; <A href="/run">run it</A> and the whole site comes up on
+              your machine, or in a cluster from the manifest the site serves. The probe now files its own
+              incidents: a failed check opens an issue with what it saw, the next passing check closes it
+              with the duration, and the list is on <A href="/status">status</A>, which also shows a deploy
+              step by step while it runs. <A href="/trace">The trace</A> follows your own request to the cache
+              node that served it, on a map, from the headers in your browser.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-31">31 Dec 2026</time>
+            </span>
+            <div>
               This site has an SLO: <A href="/status">status</A> shows availability over thirty days,
               the error budget, and the four DORA measures, from a probe that runs on GitHub Actions
               every fifteen minutes and the deploy log, live. <A href="/ask">Ask</A> answers any

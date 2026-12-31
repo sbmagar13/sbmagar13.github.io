@@ -317,7 +317,8 @@ ${rows}
     const { pulled, total } = imageProgress();
     const tail = imageComplete()
       ? `\x1b[90mDigest: ${imageDigest()}\x1b[0m\n\x1b[1;32mStatus: Downloaded newer image for ${IMAGE_NAME}\x1b[0m\n\x1b[90mType 'docker run ${IMAGE_NAME}'.\x1b[0m`
-      : `\x1b[1;33m${pulled} of ${total} layers.\x1b[0m \x1b[90mNext one is in ${nextLayer()?.room ?? 'a room'}; 'docker history sagar' lists the rest. The picture is at /me.\x1b[0m`;
+      : `\x1b[1;33m${pulled} of ${total} layers.\x1b[0m \x1b[90mNext one is in ${nextLayer()?.room ?? 'a room'}; 'docker history sagar' lists the rest. The picture is at /me.\x1b[0m
+\x1b[90mThe real image is ghcr.io/sbmagar13/sagarbudhathoki.com: this whole site, built on every deploy. /run has the command.\x1b[0m`;
     return `\x1b[1;32m${me.digest}: Pull complete\x1b[0m
 \x1b[1;36m  ${me.layer.instruction}\x1b[0m
 ${wrap(me.layer.fact)}

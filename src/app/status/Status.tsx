@@ -1,11 +1,12 @@
 'use client';
 
-// /status: the numbers, live. The deploy log comes from the GitHub Actions
-// API in the visitor's browser (a public repository, no token, cached for
-// five minutes in sessionStorage so a reload does not spend the rate
-// limit); the probe log comes from the status branch. Until either
-// arrives, the snapshot taken at build time is what shows, and the page
-// says which it is.
+// /status: the numbers, live. The deploy log and the incident list come
+// from the GitHub API in the visitor's browser (a public repository, no
+// token, cached for five minutes in sessionStorage so a reload does not
+// spend the rate limit); the probe log comes from the status branch. Until
+// either arrives, the snapshot taken at build time is what shows, and the
+// page says which it is. While a deploy is running, its steps are read
+// every twenty seconds and drawn as they complete.
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from '@/components/Site/Link';
@@ -14,8 +15,7 @@ import { unlockDiscovery } from '@/lib/discoveries';
 import {
   BAND_WORD,
   BUDGET_MIN,
-  PROBES_URL,
-  RUNS_URL,
+  INCIDENTS_URL,
   SLO,
   STATUS_BRANCH_URL,
   WINDOW_DAYS,
@@ -25,14 +25,17 @@ import {
   dora,
   duration,
   durationMs,
+  incidentMs,
   leadMs,
-  parseProbes,
-  parseRuns,
+  type ActiveRun,
   type Availability,
   type Deploy,
   type Dora,
+  type Incident,
   type ProbeLog,
+  type Step,
 } from '@/lib/status';
+import { loadIncidents, loadJobs, loadProbes, loadRuns } from '@/lib/statusLive';
 import styles from './status.module.css';
 
 export interface ProbeSummary {
@@ -47,13 +50,16 @@ export interface ProbeSummary {
 
 export interface Snapshot {
   deploys: Deploy[];
+  incidents: Incident[];
   probe: ProbeSummary | null;
   generatedAt: string;
 }
 
-const RUNS_KEY = 'site:status-runs';
-const RUNS_TTL = 5 * 60 * 1000;
 const SHOWN = 12;
+const STEP_POLL_MS = 20_000;
+const STEP_RETRY_MS = 60_000;
+// The run flips to completed a few seconds after its last job does.
+const SETTLE_MS = 4_000;
 
 const UTC = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -64,43 +70,6 @@ const UTC = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 const DAY_UTC = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-
-async function loadRuns(): Promise<Deploy[] | null> {
-  try {
-    const cached = window.sessionStorage.getItem(RUNS_KEY);
-    if (cached) {
-      const { at, runs } = JSON.parse(cached) as { at: number; runs: Deploy[] };
-      if (Date.now() - at < RUNS_TTL && Array.isArray(runs)) return runs;
-    }
-  } catch {
-    // storage is optional
-  }
-  try {
-    const res = await fetch(RUNS_URL, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) return null;
-    const runs = parseRuns(await res.json());
-    if (!runs.length) return null;
-    try {
-      window.sessionStorage.setItem(RUNS_KEY, JSON.stringify({ at: Date.now(), runs }));
-    } catch {
-      // storage is optional
-    }
-    return runs;
-  } catch {
-    return null;
-  }
-}
-
-async function loadProbes(): Promise<ProbeLog | null | 'missing'> {
-  try {
-    const res = await fetch(PROBES_URL, { cache: 'no-store' });
-    if (res.status === 404) return 'missing';
-    if (!res.ok) return null;
-    return parseProbes(await res.json());
-  } catch {
-    return null;
-  }
-}
 
 function Tile({
   k,
@@ -195,12 +164,79 @@ function Spark({ a }: { a: Availability }) {
   );
 }
 
+const STEP_WORD: Record<Step['state'], string> = {
+  done: 'done',
+  running: 'running',
+  queued: 'waiting',
+  failed: 'failed',
+  skipped: 'skipped',
+};
+
+function Deploying({
+  run,
+  steps,
+  watch,
+  now,
+}: {
+  run: ActiveRun;
+  steps: Step[];
+  watch: 'watching' | 'blocked' | null;
+  now: number;
+}) {
+  const done = steps.filter((s) => s.state === 'done' || s.state === 'skipped').length;
+  return (
+    <div className={styles.deploying} data-testid="status-deploying" aria-live="polite">
+      <p className={styles.deployingHead}>
+        <span className={styles.state} data-up="">
+          <span className={styles.dot} aria-hidden />
+          Deploying now
+        </span>
+        <a href={run.url} className={styles.runSha} target="_blank" rel="noopener noreferrer">
+          {run.sha.slice(0, 7)}
+        </a>
+        <span className={styles.runMsg}>{run.msg || 'no message'}</span>
+        <span className={styles.runDur}>
+          {run.status === 'queued' ? 'queued' : `started ${ago(Date.parse(run.started), now)}`}
+          {steps.length ? `, step ${Math.min(steps.length, done + 1)} of ${steps.length}` : ''}
+        </span>
+      </p>
+      {steps.length ? (
+        <ol className={styles.steps} data-testid="status-steps">
+          {steps.map((s, i) => {
+            const ms = s.started && s.done ? Date.parse(s.done) - Date.parse(s.started) : null;
+            return (
+              <li key={`${s.job}-${i}`} className={styles.step} data-state={s.state}>
+                <span className={styles.stepName}>{s.name}</span>
+                <span className={styles.stepNote}>
+                  {s.state === 'done' && ms !== null && ms >= 1000 ? duration(ms) : STEP_WORD[s.state]}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+      <p className={styles.foot}>
+        {watch === 'blocked'
+          ? 'The steps could not be read just now (the API rate limit, most likely); the deploy is still running.'
+          : watch === 'watching'
+            ? 'The steps are read from the Actions API every twenty seconds, until the run finishes.'
+            : 'Reading the steps from the Actions API.'}
+      </p>
+    </div>
+  );
+}
+
 export default function Status({ snapshot }: { snapshot: Snapshot }) {
   // The same clock on the server and on the first client render, so the
   // markup agrees; the real clock after mount, and every half minute.
   const [now, setNow] = useState(() => Date.parse(snapshot.generatedAt));
   const [runs, setRuns] = useState<Deploy[]>(snapshot.deploys);
   const [runsLive, setRunsLive] = useState<boolean | null>(null);
+  const [active, setActive] = useState<ActiveRun | null>(null);
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [watch, setWatch] = useState<'watching' | 'blocked' | null>(null);
+  const [incidents, setIncidents] = useState<Incident[]>(snapshot.incidents);
+  const [incidentsLive, setIncidentsLive] = useState<boolean | null>(null);
   const [log, setLog] = useState<ProbeLog | null>(null);
   const [probeState, setProbeState] = useState<'snapshot' | 'live' | 'missing' | 'failed'>('snapshot');
 
@@ -212,10 +248,18 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
 
   useEffect(() => {
     let on = true;
-    void loadRuns().then((r) => {
+    void loadRuns().then((view) => {
       if (!on) return;
-      if (r) setRuns(r);
-      setRunsLive(Boolean(r));
+      if (view) {
+        if (view.runs.length) setRuns(view.runs);
+        setActive(view.active);
+      }
+      setRunsLive(Boolean(view));
+    });
+    void loadIncidents().then((list) => {
+      if (!on) return;
+      if (list) setIncidents(list);
+      setIncidentsLive(Boolean(list));
     });
     void loadProbes().then((p) => {
       if (!on) return;
@@ -232,9 +276,59 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
     };
   }, []);
 
+  // A deploy in flight: read its steps until the run finishes, then read
+  // the log again so the new row appears and the tiles move.
+  useEffect(() => {
+    if (!active) return;
+    const run = active;
+    let on = true;
+    let timer = 0;
+    const tick = async () => {
+      const r = await loadJobs(run.id);
+      if (!on) return;
+      if (!r) {
+        setWatch('blocked');
+        timer = window.setTimeout(tick, STEP_RETRY_MS);
+        return;
+      }
+      setWatch('watching');
+      setSteps(r.steps);
+      if (r.finished) {
+        timer = window.setTimeout(async () => {
+          const view = await loadRuns(true);
+          if (!on) return;
+          if (view) {
+            if (view.runs.length) setRuns(view.runs);
+            setActive(view.active);
+            if (!view.active) setSteps([]);
+          } else {
+            setActive(null);
+            setSteps([]);
+          }
+          void loadIncidents(true).then((list) => {
+            if (on && list) setIncidents(list);
+          });
+        }, SETTLE_MS);
+        return;
+      }
+      timer = window.setTimeout(tick, STEP_POLL_MS);
+    };
+    void tick();
+    return () => {
+      on = false;
+      window.clearTimeout(timer);
+    };
+  }, [active]);
+
   const a = useMemo(() => availability(log, now), [log, now]);
   const d: Dora = useMemo(() => dora(runs, now), [runs, now]);
   const shown = runs.slice(0, SHOWN);
+  const openIncident = incidents.find((i) => !i.closed) ?? null;
+
+  // Being here while it is down is its own stamp.
+  useEffect(() => {
+    if (log && !a.up) unlockDiscovery('witness');
+  }, [log, a.up]);
 
   // Before the log arrives, the snapshot's last row stands in for it.
   const probe = snapshot.probe;
@@ -268,11 +362,22 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
               )
             }
             note={
-              haveProbes && lastAt
-                ? mounted
-                  ? `checked ${ago(lastAt, now)}`
-                  : `checked ${UTC.format(lastAt)} UTC`
-                : 'the first probe runs within fifteen minutes of the deploy'
+              haveProbes && lastAt ? (
+                <>
+                  {mounted ? `checked ${ago(lastAt, now)}` : `checked ${UTC.format(lastAt)} UTC`}
+                  {!up && openIncident ? (
+                    <>
+                      ,{' '}
+                      <a href={openIncident.url} className={styles.link} target="_blank" rel="noopener noreferrer">
+                        incident #{openIncident.n}
+                      </a>{' '}
+                      open
+                    </>
+                  ) : null}
+                </>
+              ) : (
+                'the first probe runs within fifteen minutes of the deploy'
+              )
             }
           />
           <Tile
@@ -341,6 +446,51 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
         </p>
       </section>
 
+      <section className={styles.section} aria-labelledby="incidents-h">
+        <h2 id="incidents-h" className={styles.h2}>
+          Incidents
+        </h2>
+        {incidents.length ? (
+          <ol className={styles.runs} data-cascade="" data-testid="status-incidents">
+            {incidents.map((i) => {
+              const ms = incidentMs(i, now);
+              return (
+                <li key={i.n} className={styles.run} data-ok={i.closed ? '' : undefined} data-open={i.closed ? undefined : ''}>
+                  <span className={styles.runWhen}>
+                    <time dateTime={i.opened}>{UTC.format(Date.parse(i.opened))} UTC</time>
+                    {mounted ? <span className={styles.runAgo}>{ago(Date.parse(i.opened), now)}</span> : null}
+                  </span>
+                  <a href={i.url} className={styles.runSha} target="_blank" rel="noopener noreferrer">
+                    #{i.n}
+                  </a>
+                  <span className={styles.runMsg}>{i.title}</span>
+                  <span className={styles.runDur}>{i.closed ? duration(ms) : mounted ? `${duration(ms)} so far` : 'still open'}</span>
+                  <span className={styles.runResult}>{i.closed ? 'closed' : 'open'}</span>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className={styles.foot} data-testid="status-incidents" data-empty="">
+            None on record. The list is empty until a probe fails, and it fills itself in when one does.
+          </p>
+        )}
+        <p className={styles.foot}>
+          When a probe fails, the workflow opens an issue with the time, the codes, the deploy that preceded it and
+          the budget it cost, and the next passing probe closes it with the duration. What happened and why is
+          written by hand afterwards, in the same issue.{' '}
+          {incidentsLive === false
+            ? 'The list could not be fetched just now; this is the snapshot from the last build.'
+            : incidentsLive
+              ? 'Live from the issue tracker.'
+              : null}{' '}
+          <a href={INCIDENTS_URL} className={styles.link} target="_blank" rel="noopener noreferrer">
+            The list on GitHub
+          </a>
+          .
+        </p>
+      </section>
+
       <section className={styles.section} aria-labelledby="dora-h">
         <h2 id="dora-h" className={styles.h2}>
           Delivery
@@ -388,6 +538,7 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
         <h2 id="deploys-h" className={styles.h2}>
           Deploys
         </h2>
+        {active ? <Deploying run={active} steps={steps} watch={watch} now={now} /> : null}
         <ol className={styles.runs} data-cascade="" data-testid="status-runs">
           {shown.map((r) => {
             const dur = durationMs(r);
@@ -411,6 +562,13 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
           })}
         </ol>
         {shown.length === 0 ? <p className={styles.foot}>No deploys in the log.</p> : null}
+        <p className={styles.foot}>
+          Every deploy also builds a container image tagged with the same commit sha;{' '}
+          <Link href="/run" className={styles.link}>
+            run it
+          </Link>{' '}
+          and the whole site comes up on your machine.
+        </p>
       </section>
 
       <section className={styles.section} aria-labelledby="how-h">
@@ -430,7 +588,12 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
             <Link href="/" className={styles.link}>
               home page
             </Link>{' '}
-            are the view from yours. The arithmetic behind the nines is on{' '}
+            are the view from yours, and{' '}
+            <Link href="/trace" className={styles.link}>
+              the trace
+            </Link>{' '}
+            shows which cache node served you and whether the origin was asked. The arithmetic behind the nines is
+            on{' '}
             <Link href="/learn/nines" className={styles.link}>
               the nines
             </Link>

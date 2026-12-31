@@ -672,7 +672,9 @@ test.describe('status', () => {
     await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 403, body: '{}' }));
     await page.goto('/status/');
     await expect(page.getByTestId('status-source')).toContainText('has not written its first log yet', { timeout: 10_000 });
-    await expect(page.getByTestId('status-now')).toContainText('No probe yet');
+    // With no log the tile shows the build snapshot when there is one, else
+    // says there is nothing yet; both are true.
+    await expect(page.getByTestId('status-now')).toContainText(/No probe yet|Up|Down/);
     await page.goto('/');
     await expect(page.getByTestId('status-line')).toContainText(/last deploy took|has an SLO|over thirty days/);
     await expect(page.getByTestId('status-line').getByRole('link', { name: 'Status' })).toBeVisible();
@@ -680,8 +682,99 @@ test.describe('status', () => {
 
   test('the home line corrects itself from the probe log', async ({ page }) => {
     await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: probeLog }));
+    await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 403, body: '{}' }));
     await page.goto('/');
     await expect(page.getByTestId('status-line')).toContainText('Up. 99.50% over thirty days', { timeout: 10_000 });
     await expect(page.getByTestId('status-line')).toContainText('28.2 of 43.2 min');
+  });
+
+  // The GitHub API, as the page sees it: a deploy in flight on top of two
+  // finished ones, its job steps half way through, and one closed incident.
+  const iso = (secondsAgo: number) => new Date((now - secondsAgo) * 1000).toISOString();
+  const run = (id: number, status: string, conclusion: string | null, startedAgo: number, msg: string, sha: string) => ({
+    id,
+    run_number: id,
+    status,
+    conclusion,
+    run_started_at: iso(startedAgo),
+    created_at: iso(startedAgo + 5),
+    updated_at: status === 'completed' ? iso(startedAgo - 270) : iso(0),
+    head_sha: sha,
+    html_url: `https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/${id}`,
+    head_commit: { message: msg, timestamp: iso(startedAgo + 40) },
+  });
+  const runsJson = JSON.stringify({
+    workflow_runs: [
+      run(999, 'in_progress', null, 120, 'Ship the image', 'abc1234def5678abc1234def5678abc1234def56'),
+      run(998, 'completed', 'success', 86_400, 'Yesterday', '1111111aaaaaaa1111111aaaaaaa1111111aaaaa'),
+      run(997, 'completed', 'failure', 172_800, 'The day before', '2222222bbbbbbb2222222bbbbbbb2222222bbbbb'),
+    ],
+  });
+  const jobsJson = JSON.stringify({
+    jobs: [
+      {
+        name: 'build-and-deploy',
+        status: 'in_progress',
+        conclusion: null,
+        steps: [
+          { name: 'Checkout', status: 'completed', conclusion: 'success', started_at: iso(118), completed_at: iso(112) },
+          { name: 'Setup Node.js', status: 'completed', conclusion: 'success', started_at: iso(112), completed_at: iso(100) },
+          { name: 'Install dependencies', status: 'completed', conclusion: 'success', started_at: iso(100), completed_at: iso(40) },
+          { name: 'Build', status: 'in_progress', conclusion: null, started_at: iso(40), completed_at: null },
+          { name: 'Smoke tests against the build', status: 'queued', conclusion: null },
+          { name: 'Deploy', status: 'queued', conclusion: null },
+        ],
+      },
+    ],
+  });
+  const incident = (n: number, openedAgo: number, closedAgo: number | null) => ({
+    number: n,
+    title: `Probe failed: /play/ 503 (${iso(openedAgo).slice(11, 16)} UTC)`,
+    created_at: iso(openedAgo),
+    closed_at: closedAgo === null ? null : iso(closedAgo),
+    html_url: `https://github.com/sbmagar13/sbmagar13.github.io/issues/${n}`,
+    labels: [{ name: 'incident' }],
+  });
+  const api = (issues: unknown[]) => (r: import('@playwright/test').Route) => {
+    const u = r.request().url();
+    const body = u.includes('/actions/runs/999/jobs') ? jobsJson : u.includes('/workflows/deploy.yml/runs') ? runsJson : u.includes('/issues') ? JSON.stringify(issues) : '{}';
+    return r.fulfill({ status: 200, contentType: 'application/json', body });
+  };
+
+  test('a deploy in flight shows its steps, and a closed incident shows its duration', async ({ page }) => {
+    await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: probeLog }));
+    await page.route('https://api.github.com/**', api([incident(7, 3 * 86_400, 3 * 86_400 - 1800)]));
+    await page.goto('/status/');
+    const deploying = page.getByTestId('status-deploying');
+    await expect(deploying).toContainText('Deploying now', { timeout: 10_000 });
+    await expect(deploying).toContainText('Ship the image');
+    await expect(deploying).toContainText('abc1234');
+    const steps = page.getByTestId('status-steps');
+    await expect(steps.locator('li')).toHaveCount(6);
+    await expect(steps.locator('li[data-state="running"]')).toContainText('Build');
+    await expect(steps.locator('li[data-state="done"]')).toHaveCount(3);
+    await expect(deploying).toContainText('step 4 of 6');
+    const incidents = page.getByTestId('status-incidents');
+    await expect(incidents.locator('li')).toHaveCount(1);
+    await expect(incidents).toContainText('#7');
+    await expect(incidents).toContainText('30 min 0 s');
+    await expect(incidents).toContainText('closed');
+    await expect(page.getByText('Live from the issue tracker.')).toBeVisible();
+  });
+
+  test('when the probe says down, the status page and the home line name the open incident', async ({ page }) => {
+    const downPoints = [...points.slice(0, -1), [now, 503, 0, 0]];
+    const downLog = JSON.stringify({ ...log, points: downPoints });
+    await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: downLog }));
+    await page.route('https://api.github.com/**', api([incident(9, 2400, null), incident(7, 3 * 86_400, 3 * 86_400 - 1800)]));
+    await page.goto('/status/');
+    await expect(page.getByTestId('status-now')).toContainText('Down', { timeout: 10_000 });
+    await expect(page.getByTestId('status-now')).toContainText('incident #9');
+    const incidents = page.getByTestId('status-incidents');
+    await expect(incidents.locator('li[data-open]')).toContainText('#9');
+    await expect(incidents.locator('li[data-open]')).toContainText(/4\d min \d+ s so far/);
+    await page.goto('/');
+    await expect(page.getByTestId('status-line')).toContainText('Down. Incident #9 is open', { timeout: 10_000 });
+    await expect(page.getByTestId('status-line')).toContainText('so far');
   });
 });

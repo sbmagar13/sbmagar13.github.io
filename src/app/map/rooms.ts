@@ -35,6 +35,8 @@ export function buildWings(posts: PostRef[]): Wing[] {
         { path: '/me', title: 'The image', note: 'me as a container image, twelve layers' },
         { path: '/ask', title: 'Ask', note: 'any question, answered from the record' },
         { path: '/status', title: 'Status', note: 'this site has an SLO' },
+        { path: '/trace', title: 'Trace', note: 'your request, hop by hop' },
+        { path: '/run', title: 'Run it', note: 'the site as a container image' },
         { path: '/colophon', title: 'Colophon' },
         { path: '/map', title: 'Map', note: 'you are standing in it' },
       ],

@@ -43,7 +43,13 @@ Deploys run on every push to `main` via `.github/workflows/deploy.yml`. The work
 
 To deploy manually: `npm run deploy` (uses the `gh-pages` package).
 
-A second workflow, `.github/workflows/probe.yml`, runs `scripts/probe.mjs` every fifteen minutes: it asks the live site for three pages from a GitHub-hosted runner and rewrites `probes.json` on the orphan `status` branch (one commit, force-pushed each time, so the branch never grows). `/status` reads that file and the deploy log from the Actions API in the browser; `scripts/fetch-github.mjs` (the prebuild step) takes a snapshot of both into `src/data/github.json` for the server render. GitHub switches scheduled workflows off after sixty days without a push; re-enable it from the Actions tab if that happens.
+A second workflow, `.github/workflows/probe.yml`, runs `scripts/probe.mjs` every fifteen minutes: it asks the live site for three pages from a GitHub-hosted runner and rewrites `probes.json` on the orphan `status` branch (one commit, force-pushed each time, so the branch never grows). `/status` reads that file, the deploy log and the incident list from the GitHub API in the browser; `scripts/fetch-github.mjs` (the prebuild step) takes a snapshot of all three into `src/data/github.json` for the server render. GitHub switches scheduled workflows off after sixty days without a push; re-enable it from the Actions tab if that happens.
+
+When a probe fails after the site was up, the probe opens a GitHub issue labelled `incident` (the time, the codes, the deploy that was live, the budget it costs, and empty "What happened" and "Follow-ups" sections for a human); the next passing probe comments with the duration and closes it. The workflow needs `issues: write` for that. `DRY_RUN=1 FORCE_CODE=503 node scripts/probe.mjs /tmp/p.json` prints what it would file without filing it.
+
+## The image
+
+Every deploy also builds the export into a container image, `ghcr.io/sbmagar13/sagarbudhathoki.com`, from the `Dockerfile` at the root (unprivileged nginx on Alpine, `nginx.conf` as the server block, `out/` as the document root, port 8080), for `linux/amd64` and `linux/arm64`, tagged with the short commit sha and `latest`, with build provenance attested through `actions/attest-build-provenance` so `gh attestation verify oci://ghcr.io/sbmagar13/sagarbudhathoki.com:latest --owner sbmagar13` ties an image to the run that built it. `public/k8s.yaml` is a Deployment and a Service for it, served by the site itself. `/run` has the commands. To build it by hand: `npm run build && docker build -t site .` then `docker run --rm -p 8080:8080 site`.
 
 ## Project layout
 

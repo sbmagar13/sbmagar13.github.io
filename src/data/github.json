@@ -11,8 +11,19 @@
     "date": "2026-07-27",
     "url": "https://blog.budhathokisagar.com.np/vim-for-devops"
   },
-  "generatedAt": "2026-12-30T19:36:59.253Z",
+  "generatedAt": "2026-12-31T02:39:22.458Z",
   "deploys": [
+    {
+      "id": 52826246262,
+      "n": 54,
+      "ok": true,
+      "started": "2026-12-30T19:44:01Z",
+      "done": "2026-12-30T19:48:32Z",
+      "commit": "2026-12-30T19:43:55Z",
+      "sha": "0d316fba9c3d717388c097b58fbe1e7b6cf9c70a",
+      "msg": "This site has an SLO: a probe, an error budget, DORA from the deploy log; ask me anything",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52826246262"
+    },
     {
       "id": 52755642154,
       "n": 53,
@@ -564,5 +575,18 @@
       "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27138766386"
     }
   ],
-  "probe": null
+  "incidents": [],
+  "probe": {
+    "interval": 900,
+    "at": 1798677724,
+    "code": 200,
+    "ttfb": 228,
+    "total": 233,
+    "probes": 2,
+    "ok": 2
+  },
+  "build": {
+    "sha": "0d316fba9c3d717388c097b58fbe1e7b6cf9c70a",
+    "at": "2026-12-31T02:39:22.457Z"
+  }
 }

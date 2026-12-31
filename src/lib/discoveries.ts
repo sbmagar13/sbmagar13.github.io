@@ -216,6 +216,24 @@ export const DISCOVERIES: Record<string, Discovery> = {
     detail: 'You read the error budget. Most people only read it after it is gone.',
     hint: 'Find out whether this site keeps its SLO.',
   },
+  witness: {
+    id: 'witness',
+    title: 'You Saw It Down',
+    detail: 'You were on the status page while the probe said down. The incident is already filed; you are the eyewitness.',
+    hint: 'Be there when the numbers are bad.',
+  },
+  trace: {
+    id: 'trace',
+    title: 'Traced',
+    detail: 'You followed your own request to the cache node that served it. Most people never find out where their pages come from.',
+    hint: 'Find out which edge served you this page.',
+  },
+  run: {
+    id: 'run',
+    title: 'Shipped',
+    detail: 'You copied the command that runs this whole site as a container. It works on a plane, in a cluster, and in the dark.',
+    hint: 'This site is also an image. Take it with you.',
+  },
 };
 
 export const DISCOVERY_LIST: Discovery[] = Object.values(DISCOVERIES);

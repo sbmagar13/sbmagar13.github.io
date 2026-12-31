@@ -67,6 +67,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/drill/`, lastModified: toolsDate, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/ask/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/status/`, lastModified: statusDate, changeFrequency: "daily", priority: 0.6 },
+    { url: `${SITE_URL}/trace/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/run/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.6 },
     ...blogEntries,
     ...tagEntries,
     { url: `${SITE_URL}/writing/redis-keys-outage/`, lastModified, changeFrequency: "yearly", priority: 0.8 },

@@ -8,6 +8,10 @@ on:
 
 permissions:
   contents: write
+  # The image: pushed to GitHub's registry with signed build provenance.
+  packages: write
+  id-token: write
+  attestations: write
 
 concurrency:
   group: "pages-deploy"
@@ -52,3 +56,48 @@ jobs:
         with:
           folder: out
           branch: gh-pages
+
+      # The same export as a container image (Dockerfile at the root: nginx,
+      # unprivileged, the out/ directory), for amd64 and arm64, tagged with
+      # the short commit sha and latest, with build provenance attested so
+      # `gh attestation verify` can tie the image to this run. /run explains.
+      - name: Log in to the registry 🔑
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up QEMU 🧰
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx 🧰
+        uses: docker/setup-buildx-action@v3
+
+      - name: Image metadata 🏷️
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/sbmagar13/sagarbudhathoki.com
+          tags: |
+            type=sha,prefix=,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push the image 📦
+        id: image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: false
+          sbom: false
+
+      - name: Attest the image 📜
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/sbmagar13/sagarbudhathoki.com
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true

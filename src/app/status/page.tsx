@@ -37,6 +37,7 @@ const CRUMBS = breadcrumb([
 // server renders, and what the page shows until the live numbers arrive.
 const SNAPSHOT: Snapshot = {
   deploys: github.deploys,
+  incidents: (github as { incidents?: Snapshot['incidents'] }).incidents ?? [],
   probe: github.probe,
   generatedAt: github.generatedAt,
 };
@@ -52,7 +53,7 @@ export default function StatusPage() {
           <>
             Availability of 99.9 percent over a rolling thirty days, measured every fifteen minutes by a
             probe that runs on GitHub Actions and keeps its log in the repository. The delivery numbers
-            come from the deploy log, live.{' '}
+            come from the deploy log, live, and when a probe fails the incident writes itself up.{' '}
             <Highlight delay={300}>When the numbers are bad, they stay on this page.</Highlight>
           </>
         }

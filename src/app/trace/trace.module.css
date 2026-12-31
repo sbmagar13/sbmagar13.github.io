@@ -1,0 +1,530 @@
+/* /trace: hops as rows of a waterfall on one axis, a small map, the headers
+   as a definition list. Paper tokens; mono for the keys, codes and numbers.
+   Heights are fixed wherever a value arrives later, so nothing shifts. */
+
+.trace {
+  max-width: 72rem;
+}
+
+.section {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.section:first-child {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.h2 {
+  margin: 0 0 1rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 106;
+  letter-spacing: -0.012em;
+}
+
+/* ---- the hops ------------------------------------------------------------ */
+
+.hops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.hop {
+  padding: 0.8rem 0 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hopHead,
+.axisRow {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  gap: 0 1rem;
+}
+
+.hopLabel {
+  display: flex;
+  flex-direction: column;
+  min-height: 2.4rem;
+  justify-content: center;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  font-variation-settings: 'wdth' 94;
+}
+
+.hopSub {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--land);
+  overflow: hidden;
+}
+
+.trackWord {
+  position: absolute;
+  inset: 0;
+  padding: 0 0.5rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bars keep their place and size in layout; only the scale animates. */
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  border-radius: 3px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bar[data-on] {
+  transform: scaleX(1);
+}
+
+.barSolid {
+  top: 7px;
+  background: var(--ink);
+}
+
+.barOutline {
+  bottom: 8px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+}
+
+.barEdge {
+  background: var(--signal);
+}
+
+.hopValue {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  text-align: right;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Three lines at this measure, which the longest sentence fits in. */
+.hopNote {
+  margin: 0.45rem 0 0;
+  min-height: 3.8rem;
+  max-width: 72ch;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+@media (max-width: 760px) {
+  .hopHead,
+  .axisRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label value'
+      'track track';
+    row-gap: 0.45rem;
+  }
+  .hopLabel {
+    grid-area: label;
+    min-height: 0;
+  }
+  .hopValue {
+    grid-area: value;
+    align-self: start;
+    padding-top: 0.15rem;
+  }
+  .track {
+    grid-area: track;
+  }
+  .axisRow > span:first-child,
+  .axisRow > span:last-child {
+    display: none;
+  }
+  .axis {
+    grid-column: 1 / -1;
+  }
+  .hopNote {
+    min-height: 5.1rem;
+  }
+  .state {
+    min-height: 4.6rem;
+  }
+}
+
+/* The axis under the tracks, aligned to the track column. */
+.axisRow {
+  margin-top: 0.45rem;
+}
+
+.axis {
+  position: relative;
+  display: block;
+  height: 1.2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.axisTick {
+  position: absolute;
+  top: 0.2rem;
+  transform: translateX(-50%);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.axisTick[data-edge='start'] {
+  transform: none;
+}
+
+.axisTick[data-edge='end'] {
+  transform: translateX(-100%);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.25rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 1.1rem;
+  height: 7px;
+  border-radius: 3px;
+}
+
+.swatchSolid {
+  background: var(--ink);
+}
+
+.swatchOutline {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+}
+
+.swatchEdge {
+  background: var(--signal);
+}
+
+/* The state line and the button, one line tall from the first paint. */
+.state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 1rem 0 0;
+  min-height: 3.1rem;
+  max-width: 72ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.again {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.again:hover {
+  border-color: var(--ink-3);
+}
+
+.again:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* ---- the map --------------------------------------------------------------- */
+
+.map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.2 / 1;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+}
+
+@media (max-width: 639px) {
+  .map {
+    aspect-ratio: 1.25 / 1;
+  }
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.land {
+  fill: var(--land);
+  stroke: var(--land-stroke);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  animation: fade 0.6s ease both;
+}
+
+.arcOrigin {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.25px;
+  stroke-linecap: round;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+  animation: fade 0.6s ease 0.2s both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px var(--paper-2);
+}
+
+.dotYou {
+  background: var(--signal);
+}
+
+.dotEdge {
+  background: var(--ink);
+}
+
+.dotOrigin {
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+}
+
+.label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink);
+  font-variation-settings: 'wdth' 90;
+  text-shadow:
+    0 0 2px var(--paper-2),
+    0 0 6px var(--paper-2);
+}
+
+.labelSub {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.labelRight {
+  left: 10px;
+  top: 0;
+  transform: translateY(-50%);
+}
+
+.labelLeft {
+  right: 10px;
+  top: 0;
+  transform: translateY(-50%);
+  text-align: right;
+}
+
+.labelAbove {
+  left: 0;
+  bottom: 9px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.labelBelow {
+  left: 0;
+  top: 10px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.mapFoot {
+  margin: 0.6rem 0 0;
+  min-height: 2.45rem;
+  max-width: 72ch;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* ---- the facts --------------------------------------------------------------- */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 5.25rem;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+}
+
+.factKey {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.factValue {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- words ------------------------------------------------------------------- */
+
+.foot {
+  margin: 1rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.prose {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .again {
+    transition: none;
+  }
+  .arc,
+  .arcOrigin {
+    animation: none;
+  }
+}

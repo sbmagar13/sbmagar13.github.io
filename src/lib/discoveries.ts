@@ -228,6 +228,12 @@ export const DISCOVERIES: Record<string, Discovery> = {
     detail: 'You followed your own request to the cache node that served it. Most people never find out where their pages come from.',
     hint: 'Find out which edge served you this page.',
   },
+  runbook: {
+    id: 'runbook',
+    title: 'On Call',
+    detail: 'You ran every check in the runbook. DNS, the edge, the deploy, the probe, GitHub: that is the whole page, and now you know how it fails.',
+    hint: 'There is a runbook. Run all of it.',
+  },
   run: {
     id: 'run',
     title: 'Shipped',

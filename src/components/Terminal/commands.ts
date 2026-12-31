@@ -236,6 +236,102 @@ function isoTime(ms: number | null): string {
   return ms === null ? 'unreadable' : new Date(ms).toISOString();
 }
 
+// ---- curl --------------------------------------------------------------------
+// A real request from the browser, with the cache off. Where it may go is
+// an allow list: this site, and the two GitHub hosts /status reads from
+// (the raw files on the repository's branches, and the Actions and issues
+// API). Anything else is refused before any request leaves.
+
+const CURL_TIMEOUT_MS = 10_000;
+const CURL_MAX_LINES = 20;
+const CURL_MAX_CHARS = 2000;
+const CURL_MIRRORS = [
+  'https://raw.githubusercontent.com/sbmagar13/sbmagar13.github.io/',
+  'https://api.github.com/repos/sbmagar13/sbmagar13.github.io',
+];
+const CURL_ALLOW_MSG = 'curl: this shell only reaches this site and its two GitHub mirrors';
+
+type CurlMode = 'head' | 'include' | 'body';
+
+// What was typed, as something fetch can take, or null when it is outside
+// the allow list. The site's own URLs become relative paths, so a copy of
+// the site served from a container or a local checkout asks itself, not
+// the live one.
+function curlTarget(word: string): string | null {
+  let w = word.trim();
+  if (!w) return null;
+  if (w.startsWith('/')) return w;
+  // A bare host, the way curl itself takes one, is read as https.
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(w)) w = `https://${w}`;
+  const site = w.match(/^https?:\/\/(?:www\.)?sagarbudhathoki\.com(\/.*)?$/i);
+  if (site) return site[1] || '/';
+  if (CURL_MIRRORS.some((m) => w.startsWith(m))) return w;
+  return null;
+}
+
+function curlStatusLine(status: number): string {
+  const colour = status >= 400 ? '1;31' : status >= 300 ? '1;33' : '1;32';
+  return `\x1b[${colour}mHTTP/2 ${status}\x1b[0m`;
+}
+
+// The response headers one per line, in grey, as the browser exposes them
+// (on a cross-origin answer, only the ones the server lets a page read).
+function curlHeaderLines(res: Response): string[] {
+  const lines: string[] = [];
+  res.headers.forEach((value, name) => {
+    lines.push(`\x1b[90m${printable(`${name}: ${value}`)}\x1b[0m`);
+  });
+  return lines;
+}
+
+// The first lines of the body as text, never rendered. Every line carries
+// a reset code so the shell writes it as is, with no typing effect and no
+// highlighting of what might look like a flag or a path.
+function curlBodyLines(text: string): string[] {
+  const clean = text.replace(/\r/g, '');
+  let shown = clean.split('\n').slice(0, CURL_MAX_LINES).join('\n');
+  if (shown.length > CURL_MAX_CHARS) shown = shown.slice(0, CURL_MAX_CHARS);
+  const bytes = (s: string) => new TextEncoder().encode(s).length;
+  const more = bytes(clean) - bytes(shown);
+  const lines = shown === '' ? ['\x1b[90m(empty body)\x1b[0m'] : shown.split('\n').map((l) => `\x1b[0m${printable(l)}`);
+  if (more > 0) lines.push(`\x1b[90m... (${more} more bytes)\x1b[0m`);
+  return lines;
+}
+
+async function runCurl(target: string, mode: CurlMode): Promise<string> {
+  const ac = new AbortController();
+  const timer = window.setTimeout(() => ac.abort(), CURL_TIMEOUT_MS);
+  let res: Response;
+  let text = '';
+  try {
+    res = await fetch(target, { method: mode === 'head' ? 'HEAD' : 'GET', cache: 'no-store', signal: ac.signal });
+    if (mode !== 'head') text = await res.text();
+  } catch (e) {
+    if (ac.signal.aborted) return errorLine(`curl: (28) timed out after ${CURL_TIMEOUT_MS / 1000} s`);
+    const reason = e instanceof Error && e.message ? e.message : 'the request failed';
+    return errorLine(`curl: could not reach ${printable(target)} from this browser (${reason})`);
+  } finally {
+    window.clearTimeout(timer);
+  }
+
+  const lines: string[] = ['', curlStatusLine(res.status)];
+  if (mode === 'head' || mode === 'include') {
+    lines.push(...curlHeaderLines(res));
+  } else {
+    const type = res.headers.get('content-type');
+    const length = res.headers.get('content-length');
+    lines.push(`\x1b[90mcontent-type: ${type ? printable(type) : '(none sent)'}\x1b[0m`);
+    lines.push(
+      length
+        ? `\x1b[90mcontent-length: ${printable(length)}\x1b[0m`
+        : `\x1b[90msize: ${new TextEncoder().encode(text).length} bytes, measured here\x1b[0m`
+    );
+  }
+  if (mode !== 'head') lines.push('', ...curlBodyLines(text));
+  lines.push('');
+  return lines.join('\n');
+}
+
 // Vim gag state: once the user runs `vim`, they're trapped until a proper quit
 let vimActive = false;
 
@@ -437,6 +533,7 @@ const commands: Record<string, (args: string[]) => string> = {
 
 \x1b[1;33mReal Tools (these actually run):\x1b[0m
   \x1b[1;36mdig <name> [type]\x1b[0m    Real DNS over HTTPS, e.g. 'dig gmail.com MX' or 'dig -x 1.1.1.1'
+  \x1b[1;36mcurl -I /status/\x1b[0m     The site's own headers, from the edge
   \x1b[1;36msha256 <text>\x1b[0m        Hex digest of the text (sha1 and sha512 too)
   \x1b[1;36muuid [v7]\x1b[0m            A UUID v4, or a v7 with its embedded time
   \x1b[1;36mulid\x1b[0m                 A ULID, with the time it carries
@@ -726,6 +823,44 @@ Types: ${TYPES.join(', ')}. A bare IP address is reversed and asked as PTR.\x1b[
     return `
 \x1b[90m; <<>> sagar.sh ${digCommand(p)} <<>>\x1b[0m
 \x1b[90m; querying cloudflare-dns.com and dns.google ...\x1b[0m
+`;
+  },
+
+  curl: (args: string[]) => {
+    const words = args.filter(Boolean);
+    if (words.length === 0 || words[0] === '-h' || words[0] === '--help') {
+      return `
+usage: curl [-I | -i] <path or url>
+\x1b[90mA real request from this browser, with the cache off. Paths are relative to
+this site; the allow list is this site and the two GitHub hosts behind /status.
+-I asks for the headers only, -i prints headers and body, plain curl prints the
+status, the type, the size and the first ${CURL_MAX_LINES} lines of the body.
+Every surface worth asking for is listed at /machines.\x1b[0m
+`;
+    }
+
+    let mode: CurlMode = 'body';
+    let given = '';
+    for (const w of words) {
+      if (w === '-I' || w === '--head') {
+        mode = 'head';
+      } else if (w === '-i' || w === '--include') {
+        if (mode !== 'head') mode = 'include';
+      } else if (w.startsWith('-')) {
+        return errorLine(`curl: unknown option '${w}'. This shell knows -I, --head and -i.`);
+      } else if (given) {
+        return errorLine('curl: one URL at a time here.');
+      } else {
+        given = unquote(w);
+      }
+    }
+    if (!given) return errorLine('curl: no URL given. Try curl /version.json or curl -I /status/.');
+
+    const target = curlTarget(given);
+    if (target === null) return errorLine(CURL_ALLOW_MSG);
+    later(runCurl(target, mode));
+    return `
+\x1b[90m* ${mode === 'head' ? 'HEAD' : 'GET'} ${printable(target)}\x1b[0m
 `;
   },
 

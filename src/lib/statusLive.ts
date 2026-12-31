@@ -10,17 +10,20 @@
 import {
   ISSUES_URL,
   PROBES_URL,
+  QUALITY_URL,
   RUNS_URL,
   jobsUrl,
   parseActive,
   parseIncidents,
   parseJobs,
   parseProbes,
+  parseQuality,
   parseRuns,
   type ActiveRun,
   type Deploy,
   type Incident,
   type ProbeLog,
+  type QualityLog,
   type Step,
 } from './status';
 
@@ -107,6 +110,18 @@ export async function loadProbes(): Promise<ProbeLog | null | 'missing'> {
     if (res.status === 404) return 'missing';
     if (!res.ok) return null;
     return parseProbes(await res.json());
+  } catch {
+    return null;
+  }
+}
+
+/** The quality log, 'missing' before the first measurement has been kept. */
+export async function loadQuality(): Promise<QualityLog | null | 'missing'> {
+  try {
+    const res = await fetch(QUALITY_URL, { cache: 'no-store' });
+    if (res.status === 404) return 'missing';
+    if (!res.ok) return null;
+    return parseQuality(await res.json());
   } catch {
     return null;
   }

@@ -1,5 +1,7 @@
 # sagarbudhathoki.com
 
+[![site: up or down, availability over thirty days](https://raw.githubusercontent.com/sbmagar13/sbmagar13.github.io/status/badge.svg)](https://sagarbudhathoki.com/status/)
+
 Source for my personal site at https://sagarbudhathoki.com.
 
 The home page is a working model of the platform I run for a living: a production region, a standby region, and a watcher region that holds the pager. Visitors get controls that break it (kill a task, run `KEYS *` on Redis, lose a region) and watch it fail over, with an incident log in plain sentences. Round trips to the three AWS regions are measured from the visitor's browser; the page theme follows the sun at the visitor's location. If you take both regions down, the rest of the page goes 503 until service is restored.
@@ -46,6 +48,10 @@ To deploy manually: `npm run deploy` (uses the `gh-pages` package).
 A second workflow, `.github/workflows/probe.yml`, runs `scripts/probe.mjs` every fifteen minutes: it asks the live site for three pages from a GitHub-hosted runner and rewrites `probes.json` on the orphan `status` branch (one commit, force-pushed each time, so the branch never grows). `/status` reads that file, the deploy log and the incident list from the GitHub API in the browser; `scripts/fetch-github.mjs` (the prebuild step) takes a snapshot of all three into `src/data/github.json` for the server render. GitHub switches scheduled workflows off after sixty days without a push; re-enable it from the Actions tab if that happens.
 
 When a probe fails after the site was up, the probe opens a GitHub issue labelled `incident` (the time, the codes, the deploy that was live, the budget it costs, and empty "What happened" and "Follow-ups" sections for a human); the next passing probe comments with the duration and closes it. The workflow needs `issues: write` for that. `DRY_RUN=1 FORCE_CODE=503 node scripts/probe.mjs /tmp/p.json` prints what it would file without filing it.
+
+A third workflow, `.github/workflows/quality.yml`, runs after every successful deploy (and never inside it, so it cannot slow a release): `scripts/quality.mjs` waits until `/version.json` on the live site reports the deployed commit, runs Lighthouse on six pages and axe on every page in the sitemap against the live site, and rewrites `quality.json` on the orphan `quality` branch. The Quality section of `/status` reads it back, with the trend across deploys. `SITE=http://localhost:4173 LH_PAGES=/ AXE_LIMIT=5 node scripts/quality.mjs /tmp/q.json` runs it by hand against a local export (needs Playwright's Chromium).
+
+The probe also writes `badge.svg` next to its log, which is the badge at the top of this file. `/runbook` is the runbook for all of it, with the checks runnable from a browser, and `/machines` lists every machine-readable surface with a `curl` for each (also as `/openapi.json`).
 
 ## The image
 

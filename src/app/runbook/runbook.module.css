@@ -1,0 +1,336 @@
+/* /runbook: five check rows with a verdict pill and the evidence in mono,
+   then the prose and the commands. Paper tokens; heights are fixed where a
+   result arrives later, so nothing shifts as the checks land. */
+
+.runbook {
+  max-width: 72rem;
+}
+
+.section {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.section:first-child {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 106;
+  letter-spacing: -0.012em;
+}
+
+.h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 104;
+  letter-spacing: -0.008em;
+  color: var(--ink);
+}
+
+.h3:first-child {
+  margin-top: 0;
+}
+
+/* ---- the top line ---------------------------------------------------------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.line {
+  min-height: 3rem;
+  margin: 0 0 1rem;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.line[data-verdict='pending'] {
+  color: var(--ink-2);
+}
+
+.line[data-verdict='fail'] {
+  font-weight: 600;
+}
+
+/* ---- buttons ----------------------------------------------------------------- */
+
+.run,
+.runAll {
+  flex: none;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.runAll {
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.run:hover,
+.runAll:hover {
+  border-color: var(--ink-3);
+}
+
+.run:focus-visible,
+.runAll:focus-visible,
+.pre:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.run:disabled,
+.runAll:disabled {
+  color: var(--ink-3);
+  border-color: var(--rule);
+  cursor: default;
+}
+
+/* ---- the rows ------------------------------------------------------------------ */
+
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  padding: 1rem 0 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rowHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+
+.rowTitle {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 104;
+  letter-spacing: -0.008em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.question {
+  margin: 0.35rem 0 0;
+  max-width: 68ch;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.body {
+  min-height: 3.5rem;
+  margin-top: 0.75rem;
+}
+
+.summary {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.row[data-verdict='pending'] .summary,
+.row[data-verdict='running'] .summary {
+  color: var(--ink-3);
+}
+
+.evidence {
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.8rem;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---- the pill ------------------------------------------------------------------ */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 6.5rem;
+  justify-content: center;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-3);
+  background: transparent;
+}
+
+.pill[data-verdict='ok'] {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.pill[data-verdict='warn'] {
+  color: var(--signal);
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+
+.pill[data-verdict='fail'] {
+  color: var(--paper);
+  border-color: var(--signal);
+  background: var(--signal);
+}
+
+.pill[data-verdict='skip'] {
+  border-style: dashed;
+}
+
+.pillDot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--ink-3);
+  animation: beat 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.6;
+  }
+}
+
+/* ---- words ----------------------------------------------------------------------- */
+
+.foot {
+  margin: 1rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.prose {
+  max-width: 68ch;
+  margin-top: 1rem;
+}
+
+.prose p {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+/* ---- commands --------------------------------------------------------------------- */
+
+/* The block scrolls sideways rather than wrapping a command mid-flag, and
+   rather than pushing the page wider than a phone. */
+.pre {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--ink);
+  tab-size: 2;
+}
+
+.code {
+  font: inherit;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  white-space: pre;
+}
+
+/* ---- small screens ------------------------------------------------------------------ */
+
+@media (max-width: 560px) {
+  .rowHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title pill'
+      'run run';
+  }
+  .rowTitle {
+    grid-area: title;
+  }
+  .pill {
+    grid-area: pill;
+  }
+  .run {
+    grid-area: run;
+    justify-self: start;
+  }
+  .body {
+    min-height: 4.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillDot {
+    animation: none;
+  }
+  .run,
+  .runAll {
+    transition: none;
+  }
+}

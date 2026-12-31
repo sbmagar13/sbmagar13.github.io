@@ -248,6 +248,24 @@ async function fetchIncidents() {
   }
 }
 
+// The newest quality run (Lighthouse and axe against the live site after
+// the last deploy), so /status can show it before the browser fetches the
+// whole log. Absent until the first run has been kept.
+async function fetchQualitySummary() {
+  try {
+    const log = await fetchJson(
+      `https://raw.githubusercontent.com/${SITE_REPO}/quality/quality.json`,
+      { Accept: 'application/json' }
+    );
+    if (!Array.isArray(log.runs) || !log.runs.length) return null;
+    const r = log.runs[log.runs.length - 1];
+    return { sha: r.sha ?? null, at: r.at, lighthouse: r.lighthouse ?? {}, axe: r.axe ?? null, runs: log.runs.length };
+  } catch (error) {
+    warn(`could not fetch the quality log: ${error.message}`);
+    return null;
+  }
+}
+
 // The commit this build is of: the sha the deploy workflow is building (and
 // the tag the container image gets), or HEAD when building by hand.
 function buildInfo() {
@@ -276,16 +294,18 @@ async function main() {
     deploys: Array.isArray(existing.deploys) ? existing.deploys : [],
     incidents: Array.isArray(existing.incidents) ? existing.incidents : [],
     probe: existing.probe ?? null,
+    quality: existing.quality ?? null,
     build: existing.build ?? null,
   };
 
-  const [repos, commit, post, deploys, incidents, probe] = await Promise.all([
+  const [repos, commit, post, deploys, incidents, probe, quality] = await Promise.all([
     fetchPublicRepos(),
     fetchLatestCommit(),
     Promise.resolve(findLatestPost()),
     fetchDeploys(),
     fetchIncidents(),
     fetchProbeSummary(),
+    fetchQualitySummary(),
   ]);
 
   if (repos !== null) result.publicRepos = repos;
@@ -294,6 +314,7 @@ async function main() {
   if (deploys) result.deploys = deploys;
   if (incidents) result.incidents = incidents;
   if (probe) result.probe = probe;
+  if (quality) result.quality = quality;
   const build = buildInfo();
   if (build) result.build = build;
 
@@ -310,7 +331,7 @@ async function main() {
         result.latestCommit.message ? 'yes' : 'no'
       }, post=${result.latestPost.title ? 'yes' : 'no'}, deploys=${result.deploys.length}, incidents=${result.incidents.length}, probe=${
         result.probe ? 'yes' : 'no'
-      }, build=${result.build ? result.build.sha.slice(0, 7) : 'none'})`
+      }, quality=${result.quality ? 'yes' : 'no'}, build=${result.build ? result.build.sha.slice(0, 7) : 'none'})`
     );
   } catch (error) {
     warn(`could not write ${OUT_PATH}: ${error.message} (keeping existing file)`);

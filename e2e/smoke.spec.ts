@@ -647,6 +647,17 @@ test.describe('status', () => {
   // the worker process, where Playwright cannot route them; the worker passes
   // cross-origin requests straight through in production, so block it here.
   test.use({ serviceWorkers: 'block' });
+  // GitHub's status page, healthy, for every test here: the line on the page
+  // reads it, and the tests should never reach the real one.
+  test.beforeEach(async ({ page }) => {
+    await page.route('https://www.githubstatus.com/**', (r) => {
+      const u = r.request().url();
+      const body = u.includes('components')
+        ? JSON.stringify({ components: ['Pages', 'Actions', 'Packages', 'API Requests', 'Git Operations', 'Issues'].map((name) => ({ name, status: 'operational' })) })
+        : JSON.stringify({ page: { updated_at: new Date().toISOString() }, status: { indicator: 'none', description: 'All Systems Operational' } });
+      return r.fulfill({ status: 200, contentType: 'application/json', body });
+    });
+  });
   const now = Math.floor(Date.now() / 1000);
   const points = Array.from({ length: 200 }, (_, i) => [now - (199 - i) * 900, i === 50 ? 503 : 200, 100 + (i % 7) * 5, 240]);
   const log = { v: 1, interval: 900, from: 'a GitHub-hosted runner', paths: ['/', '/play/', '/search.json'], points, fails: [[now - 149 * 900, '/play/', 503]] };
@@ -741,8 +752,39 @@ test.describe('status', () => {
     return r.fulfill({ status: 200, contentType: 'application/json', body });
   };
 
+  // The quality log: two measurements, the newest a point better on home.
+  const lh = (perf: number, a11y = 100) => ({ perf, a11y, bp: 100, seo: 100, fcp: 1200, lcp: 2600, tbt: 110, cls: 0 });
+  const qualityLog = JSON.stringify({
+    v: 1,
+    runs: [
+      { sha: '1111111aaaaaaa1111111aaaaaaa1111111aaaaa', at: iso(86_400), lighthouse: { '/': lh(90), '/status/': lh(92) }, axe: { pages: 67, failed: 0, violations: { critical: 0, serious: 0, moderate: 0, minor: 0 }, items: [] } },
+      { sha: '24305a58208fe599c2c724b404829a2c73cee011', at: iso(600), lighthouse: { '/': lh(93), '/status/': lh(94), '/work/': lh(89, 98) }, axe: { pages: 67, failed: 1, violations: { critical: 0, serious: 1, moderate: 0, minor: 0 }, items: [{ path: '/play/', id: 'color-contrast', impact: 'serious', nodes: 2 }] } },
+    ],
+  });
+  const raw = (r: import('@playwright/test').Route) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: r.request().url().includes('quality') ? qualityLog : probeLog });
+
+  test('the quality section shows the newest measurement, the trend, and what GitHub says about itself', async ({ page }) => {
+    await page.route('https://raw.githubusercontent.com/**', raw);
+    await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 403, body: '{}' }));
+    await page.goto('/status/');
+    await expect(page.getByTestId('quality-source')).toContainText('live from the quality log', { timeout: 10_000 });
+    await expect(page.getByTestId('quality-perf')).toContainText('93');
+    await expect(page.getByTestId('quality-a11y')).toContainText('98');
+    await expect(page.getByTestId('quality-axe')).toContainText('1');
+    await expect(page.getByTestId('quality-axe')).toContainText('1 serious');
+    await expect(page.getByTestId('quality-table').locator('tbody tr')).toHaveCount(3);
+    await expect(page.getByTestId('quality-axe-items')).toContainText('color-contrast on /play/');
+    await expect(page.getByTestId('quality-source')).toContainText('24305a5');
+    await expect(page.getByRole('img', { name: /Home page performance over the last 2 deploys/ })).toBeVisible();
+    const up = page.getByTestId('status-upstream');
+    await expect(up).toHaveAttribute('data-state', 'none');
+    await expect(up).toContainText('all systems operational');
+    await expect(up).toContainText('Pages operational');
+  });
+
   test('a deploy in flight shows its steps, and a closed incident shows its duration', async ({ page }) => {
-    await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: probeLog }));
+    await page.route('https://raw.githubusercontent.com/**', raw);
     await page.route('https://api.github.com/**', api([incident(7, 3 * 86_400, 3 * 86_400 - 1800)]));
     await page.goto('/status/');
     const deploying = page.getByTestId('status-deploying');

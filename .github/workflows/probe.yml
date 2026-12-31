@@ -51,6 +51,7 @@ jobs:
           git checkout --quiet --orphan status
           git rm -rfq .
           cp "$RUNNER_TEMP/probes.json" probes.json
-          git add probes.json
+          cp "$RUNNER_TEMP/badge.svg" badge.svg
+          git add probes.json badge.svg
           git commit --quiet -m "probe $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push --force --quiet origin status

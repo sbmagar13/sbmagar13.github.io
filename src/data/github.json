@@ -11,8 +11,41 @@
     "date": "2026-07-27",
     "url": "https://blog.budhathokisagar.com.np/vim-for-devops"
   },
-  "generatedAt": "2026-12-31T02:39:22.458Z",
+  "generatedAt": "2026-12-31T05:32:51.624Z",
   "deploys": [
+    {
+      "id": 52903762240,
+      "n": 57,
+      "ok": true,
+      "started": "2026-12-31T04:47:04Z",
+      "done": "2026-12-31T04:51:24Z",
+      "commit": "2026-12-31T03:58:14Z",
+      "sha": "966c2b168bca37e54368af0f77656a814423978e",
+      "msg": "Delete the unused BlogNav component",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52903762240"
+    },
+    {
+      "id": 52893922482,
+      "n": 56,
+      "ok": true,
+      "started": "2026-12-31T03:27:12Z",
+      "done": "2026-12-31T03:32:51Z",
+      "commit": "2026-12-31T03:27:06Z",
+      "sha": "709222bec04c4eaa0f4788ef6bb1cdad9292ee0b",
+      "msg": "Lift the runner pin: Playwright 1.66 on ubuntu-latest, and a short delay before the manifest's probes",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52893922482"
+    },
+    {
+      "id": 52889995764,
+      "n": 55,
+      "ok": true,
+      "started": "2026-12-31T02:56:09Z",
+      "done": "2026-12-31T03:01:02Z",
+      "commit": "2026-12-31T02:56:02Z",
+      "sha": "24305a58208fe599c2c724b404829a2c73cee011",
+      "msg": "The site ships itself: a container image with provenance, incidents that file themselves, a trace of your own request",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52889995764"
+    },
     {
       "id": 52826246262,
       "n": 54,
@@ -578,15 +611,16 @@
   "incidents": [],
   "probe": {
     "interval": 900,
-    "at": 1798677724,
+    "at": 1798686083,
     "code": 200,
-    "ttfb": 228,
-    "total": 233,
-    "probes": 2,
-    "ok": 2
+    "ttfb": 173,
+    "total": 178,
+    "probes": 3,
+    "ok": 3
   },
+  "quality": null,
   "build": {
-    "sha": "0d316fba9c3d717388c097b58fbe1e7b6cf9c70a",
-    "at": "2026-12-31T02:39:22.457Z"
+    "sha": "966c2b168bca37e54368af0f77656a814423978e",
+    "at": "2026-12-31T05:32:51.624Z"
   }
 }

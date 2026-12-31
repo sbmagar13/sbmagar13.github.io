@@ -1,0 +1,350 @@
+/* /machines: eighteen rows, each a name, a line on what it is, the request
+   in a mono block with Copy and Try it, and a response area under it. Paper
+   tokens; mono for commands and responses; 1px rules; 3px radii. The
+   response area has a fixed height once it is in use, so a press, a reload
+   or an error never moves the rows below it. */
+
+.machines {
+  max-width: 68rem;
+}
+
+.section {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.section:first-child {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 106;
+  letter-spacing: -0.012em;
+}
+
+.sectionNote {
+  margin: 0 0 1rem;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* ---- the rows ------------------------------------------------------------ */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  min-width: 0;
+  padding: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.n {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.h3 {
+  margin: 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.nameLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.nameLink:hover {
+  text-decoration-color: var(--signal);
+}
+
+.nameLink:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.type {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.what {
+  margin: 0.45rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.what code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* A caveat that holds today reads in the signal colour, like a failed probe. */
+.note {
+  margin: 0.4rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--signal);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+.linkLine {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---- the command block ---------------------------------------------------- */
+
+.block {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tool {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.buttons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.btn {
+  flex: none;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.btn:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* Try it is the one that does something, so it reads in the ink. */
+.try {
+  composes: btn;
+  min-width: 5.5rem;
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.try[aria-busy='true'] {
+  color: var(--ink-3);
+  cursor: progress;
+}
+
+/* The block scrolls sideways rather than wrapping a URL mid-way, and rather
+   than pushing the page wider than the phone. */
+.pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--ink);
+  tab-size: 2;
+}
+
+.pre:focus-visible,
+.response:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.code {
+  font: inherit;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+
+.line {
+  display: block;
+  white-space: pre;
+}
+
+/* A prompt that is drawn, not typed, so it is never part of a copy. */
+.line::before {
+  content: '$ ';
+  color: var(--signal);
+  user-select: none;
+}
+
+/* ---- the response --------------------------------------------------------- */
+
+.response {
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-3);
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+/* Once a request has been made the area takes a fixed height and scrolls
+   inside itself, so a second press, an error or a longer body never moves
+   the rows below. */
+.response[data-state='loading'],
+.response[data-state='done'],
+.response[data-state='failed'] {
+  height: 14rem;
+}
+
+.response[data-state='done'] {
+  color: var(--ink);
+}
+
+.good {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.bad {
+  font-weight: 600;
+  color: var(--signal);
+}
+
+.meta {
+  color: var(--ink-2);
+}
+
+.more {
+  color: var(--ink-3);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .bar {
+    flex-wrap: wrap;
+    padding-bottom: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+@media print {
+  .btn,
+  .try {
+    display: none;
+  }
+}

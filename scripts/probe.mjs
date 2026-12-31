@@ -22,6 +22,7 @@
 //          the incident path against a scratch repository).
 
 import fs from 'node:fs';
+import path from 'node:path';
 
 const SITE = 'https://sagarbudhathoki.com';
 const PATHS = ['/', '/play/', '/search.json'];
@@ -216,6 +217,8 @@ function incidentBody({ t, results, bad, deploy, runUrl }) {
     '',
     `**Error budget**: a failed probe costs ${INTERVAL / 60} minutes of the ${BUDGET_MIN.toFixed(1)} the SLO allows per thirty days. The running total is on [the status page](${SITE}/status/).`,
     '',
+    `**Where to start**: [the runbook](${SITE}/runbook/) runs the five checks (DNS, the edge, the last deploy, the probe, GitHub) from a browser and says what to do for each way this can fail.`,
+    '',
     `The first failed check was \`${bad[0][0]}\`. GitHub Pages serves the last good build until a new one replaces it, so a failed deploy on its own does not cause this; a 404 after a deploy, a 5xx from the edge, or no answer at all does.`,
     '',
     '## What happened',
@@ -291,6 +294,36 @@ async function closeIncidents({ t, log }) {
   }
 }
 
+// ---- the badge -------------------------------------------------------------------
+
+// A small SVG next to the log, so the README (or anyone) can show the state
+// without running the arithmetic: "site | up, 99.98%" over the last thirty
+// days, or "site | down". Same paper and vermilion as the pages.
+function badge(log, now) {
+  const since = now - 30 * 24 * 3600;
+  const pts = log.points.filter((p) => p[0] >= since);
+  const ok = pts.filter((p) => p[1] === 200).length;
+  const up = pts.length ? pts[pts.length - 1][1] === 200 : true;
+  const ratio = pts.length ? ok / pts.length : 1;
+  const pct = ratio >= 1 ? '100%' : ratio >= 0.9995 ? `${(ratio * 100).toFixed(3)}%` : `${(ratio * 100).toFixed(2)}%`;
+  const right = up ? `up, ${pct}` : `down, ${pct}`;
+  const color = up ? '#5a5750' : '#bd4111';
+  const lw = 34;
+  const rw = 7 + right.length * 6.4 + 7;
+  const w = Math.round(lw + rw);
+  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="site: ${esc(right)}">
+<title>site: ${esc(right)}</title>
+<rect width="${lw}" height="20" fill="#1b1a17"/>
+<rect x="${lw}" width="${w - lw}" height="20" fill="${color}"/>
+<g fill="#f4f2ed" font-family="ui-monospace,Menlo,monospace" font-size="11">
+<text x="7" y="14">site</text>
+<text x="${lw + 7}" y="14">${esc(right)}</text>
+</g>
+</svg>
+`;
+}
+
 // ---- main ------------------------------------------------------------------------
 
 const prev = await previous();
@@ -320,6 +353,7 @@ const oldest = log.points.length ? log.points[0][0] : t;
 log.fails = log.fails.filter((f) => f[0] >= oldest).slice(-500);
 
 fs.writeFileSync(OUT, `${JSON.stringify(log)}\n`);
+fs.writeFileSync(path.join(path.dirname(OUT), 'badge.svg'), badge(log, t));
 console.log(
   `[probe] ${new Date(t * 1000).toISOString()} ${worst === 200 ? 'up' : `down (${bad.map(([p, r]) => `${p} ${r.code}`).join(', ')})`}; home first byte ${home.ttfb} ms, full ${home.total} ms; ${log.points.length} rows kept`,
 );

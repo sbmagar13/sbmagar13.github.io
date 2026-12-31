@@ -27,15 +27,24 @@ import {
   durationMs,
   incidentMs,
   leadMs,
+  QUALITY_BRANCH_URL,
+  QUALITY_WORKFLOW_URL,
+  axeTotal,
+  latestQuality,
+  scoreBand,
   type ActiveRun,
   type Availability,
   type Deploy,
   type Dora,
   type Incident,
+  type LighthouseScore,
   type ProbeLog,
+  type QualityLog,
+  type QualityRun,
   type Step,
 } from '@/lib/status';
-import { loadIncidents, loadJobs, loadProbes, loadRuns } from '@/lib/statusLive';
+import { loadIncidents, loadJobs, loadProbes, loadQuality, loadRuns } from '@/lib/statusLive';
+import { GITHUB_STATUS_PAGE, INDICATOR_WORD, componentWord, loadUpstream, type Upstream } from '@/lib/upstream';
 import styles from './status.module.css';
 
 export interface ProbeSummary {
@@ -48,11 +57,76 @@ export interface ProbeSummary {
   ok: number;
 }
 
+// The newest quality run as the build saw it (scripts/fetch-github.mjs).
+export interface QualitySummary {
+  sha: string | null;
+  at: string;
+  lighthouse: Record<string, Partial<LighthouseScore>>;
+  axe: QualityRun['axe'];
+  runs: number;
+}
+
 export interface Snapshot {
   deploys: Deploy[];
   incidents: Incident[];
   probe: ProbeSummary | null;
+  quality: QualitySummary | null;
   generatedAt: string;
+}
+
+const PAGE_NAME: Record<string, string> = {
+  '/': 'Home',
+  '/work/': 'Work',
+  '/play/': 'Play',
+  '/learn/': 'Learn',
+  '/status/': 'Status',
+  '/trace/': 'Trace',
+};
+
+const BAND_LABEL = { good: 'good', ok: 'needs work', poor: 'poor', none: 'no score' } as const;
+
+function Score({ v }: { v: number | null }) {
+  const band = scoreBand(v);
+  return (
+    <span className={styles.score} data-band={band}>
+      {v === null ? 'none' : v}
+    </span>
+  );
+}
+
+function fmtMs(ms: number | null): string {
+  if (ms === null) return 'none';
+  return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`;
+}
+
+// Home performance across the kept runs, oldest first.
+function Trend({ runs }: { runs: QualityRun[] }) {
+  const pts = runs.map((r) => r.lighthouse['/']?.perf ?? null).filter((x): x is number => x !== null);
+  if (pts.length < 2) return null;
+  const W = 600;
+  const H = 56;
+  const d = pts
+    .map((v, i) => `${i ? 'L' : 'M'}${((i / (pts.length - 1)) * W).toFixed(1)} ${(H - 4 - (Math.max(0, v - 50) / 50) * (H - 8)).toFixed(1)}`)
+    .join(' ');
+  return (
+    <figure className={styles.spark}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className={styles.sparkSvg}
+        role="img"
+        aria-label={`Home page performance over the last ${pts.length} deploys, from ${Math.min(...pts)} to ${Math.max(...pts)}`}
+      >
+        <path d={d} className={styles.sparkLine} />
+      </svg>
+      <figcaption className={styles.sparkCaption}>
+        <span>home performance, last {pts.length} deploys</span>
+        <span>
+          {Math.min(...pts)} to {Math.max(...pts)}
+        </span>
+      </figcaption>
+    </figure>
+  );
 }
 
 const SHOWN = 12;
@@ -239,6 +313,9 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
   const [incidentsLive, setIncidentsLive] = useState<boolean | null>(null);
   const [log, setLog] = useState<ProbeLog | null>(null);
   const [probeState, setProbeState] = useState<'snapshot' | 'live' | 'missing' | 'failed'>('snapshot');
+  const [quality, setQuality] = useState<QualityLog | null>(null);
+  const [qualityState, setQualityState] = useState<'snapshot' | 'live' | 'missing' | 'failed'>('snapshot');
+  const [upstream, setUpstream] = useState<Upstream | null | 'failed'>(null);
 
   useEffect(() => {
     setNow(Date.now());
@@ -268,6 +345,17 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
         setLog(p);
         setProbeState('live');
       } else setProbeState('failed');
+    });
+    void loadQuality().then((q) => {
+      if (!on) return;
+      if (q === 'missing') setQualityState('missing');
+      else if (q) {
+        setQuality(q);
+        setQualityState('live');
+      } else setQualityState('failed');
+    });
+    void loadUpstream().then((u) => {
+      if (on) setUpstream(u ?? 'failed');
     });
     const stamp = window.setTimeout(() => unlockDiscovery('slo'), 2500);
     return () => {
@@ -340,6 +428,17 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
   const lastTotal = log ? a.last?.[3] : probe?.total;
   const up = log ? a.up : probe ? probe.code === 200 : true;
   const mounted = runsLive !== null;
+
+  // The newest measurement: the live log once it is here, else the build snapshot.
+  const live = latestQuality(quality);
+  const qsnap = snapshot.quality;
+  const qRun: { sha: string | null; at: string; lighthouse: Record<string, Partial<LighthouseScore>>; axe: QualityRun['axe'] } | null = live ?? qsnap;
+  const qPages = qRun ? Object.keys(qRun.lighthouse).filter((p) => p in PAGE_NAME) : [];
+  const lowest = (k: 'a11y' | 'bp' | 'seo') => {
+    const xs = qPages.map((p) => qRun?.lighthouse[p]?.[k] ?? null).filter((x): x is number => x !== null);
+    return xs.length ? Math.min(...xs) : null;
+  };
+  const axeN = qRun ? axeTotal(qRun.axe) : null;
 
   return (
     <div className={styles.status}>
@@ -441,6 +540,24 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
           and writes to{' '}
           <a href={STATUS_BRANCH_URL} className={styles.link} target="_blank" rel="noopener noreferrer">
             a branch of the repository
+          </a>
+          .
+        </p>
+        <p className={styles.foot} data-testid="status-upstream" data-state={upstream === null ? 'pending' : upstream === 'failed' ? 'failed' : upstream.indicator}>
+          {upstream === null
+            ? 'Asking GitHub about itself.'
+            : upstream === 'failed'
+              ? 'GitHub\u2019s own status page could not be read just now.'
+              : upstream.indicator === 'none'
+                ? `GitHub, which this site stands on, reports ${INDICATOR_WORD.none}`
+                : `GitHub, which this site stands on, reports ${INDICATOR_WORD[upstream.indicator]}: ${upstream.description}`}
+          {upstream && upstream !== 'failed' && upstream.components.length
+            ? ` (${upstream.components.map((c) => `${c.name} ${componentWord(c.status)}`).join(', ')})`
+            : ''}
+          {upstream && upstream !== 'failed' ? '. ' : ' '}
+          Fastly, in front of Pages, publishes no machine-readable status, so a Fastly problem would show here as Pages.{' '}
+          <a href={GITHUB_STATUS_PAGE} className={styles.link} target="_blank" rel="noopener noreferrer">
+            githubstatus.com
           </a>
           .
         </p>
@@ -571,6 +688,123 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
         </p>
       </section>
 
+      <section className={styles.section} aria-labelledby="quality-h">
+        <h2 id="quality-h" className={styles.h2}>
+          Quality
+        </h2>
+        {qRun ? (
+          <>
+            <ul className={styles.tiles} data-cascade="" data-testid="status-quality">
+              <Tile
+                k="Performance, home"
+                testId="quality-perf"
+                value={<Score v={qRun.lighthouse['/']?.perf ?? null} />}
+                band={undefined}
+                note={`Lighthouse, mobile profile: ${BAND_LABEL[scoreBand(qRun.lighthouse['/']?.perf ?? null)]}`}
+              />
+              <Tile
+                k="Accessibility, lowest page"
+                testId="quality-a11y"
+                value={<Score v={lowest('a11y')} />}
+                note={`Lighthouse, across ${qPages.length} ${qPages.length === 1 ? 'page' : 'pages'}`}
+              />
+              <Tile
+                k="Best practices, lowest page"
+                testId="quality-bp"
+                value={<Score v={lowest('bp')} />}
+                note={`SEO lowest ${lowest('seo') ?? 'none'}`}
+              />
+              <Tile
+                k="axe violations"
+                testId="quality-axe"
+                value={axeN === null ? 'not run' : axeN}
+                note={
+                  qRun.axe
+                    ? `across ${qRun.axe.pages} ${qRun.axe.pages === 1 ? 'page' : 'pages'} of the sitemap${qRun.axe.failed ? `, ${qRun.axe.failed} could not be checked` : ''}${axeN ? `: ${qRun.axe.violations.critical} critical, ${qRun.axe.violations.serious} serious, ${qRun.axe.violations.moderate} moderate, ${qRun.axe.violations.minor} minor` : ''}`
+                    : 'the axe pass did not run'
+                }
+              />
+            </ul>
+            <table className={styles.scores} data-testid="quality-table">
+              <caption className={styles.srOnly}>Lighthouse scores per page from the last measurement</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Page</th>
+                  <th scope="col">Perf</th>
+                  <th scope="col">A11y</th>
+                  <th scope="col">Best</th>
+                  <th scope="col">SEO</th>
+                  <th scope="col">LCP</th>
+                  <th scope="col">CLS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {qPages.map((p) => {
+                  const r = qRun.lighthouse[p] ?? {};
+                  return (
+                    <tr key={p}>
+                      <th scope="row">
+                        <Link href={p === '/' ? '/' : p.replace(/\/$/, '')} className={styles.link}>
+                          {PAGE_NAME[p]}
+                        </Link>
+                      </th>
+                      <td>
+                        <Score v={r.perf ?? null} />
+                      </td>
+                      <td>
+                        <Score v={r.a11y ?? null} />
+                      </td>
+                      <td>
+                        <Score v={r.bp ?? null} />
+                      </td>
+                      <td>
+                        <Score v={r.seo ?? null} />
+                      </td>
+                      <td>{fmtMs(r.lcp ?? null)}</td>
+                      <td>{r.cls === null || r.cls === undefined ? 'none' : r.cls.toFixed(3)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {quality ? <Trend runs={quality.runs} /> : null}
+            {qRun.axe && qRun.axe.items.length ? (
+              <ul className={styles.axeList} data-testid="quality-axe-items">
+                {qRun.axe.items.slice(0, 8).map((i, n) => (
+                  <li key={`${i.path}-${i.id}-${n}`}>
+                    <span className={styles.axeImpact}>{i.impact}</span> {i.id} on {i.path}, {i.nodes} {i.nodes === 1 ? 'element' : 'elements'}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </>
+        ) : (
+          <p className={styles.foot} data-testid="status-quality" data-empty="">
+            {qualityState === 'missing'
+              ? 'Not measured yet. The first measurement runs after the next deploy.'
+              : qualityState === 'failed'
+                ? 'The quality log could not be fetched just now, and the last build had no measurement to keep.'
+                : 'Waiting for the quality log.'}
+          </p>
+        )}
+        <p className={styles.foot} data-testid="quality-source">
+          {qRun
+            ? `Measured ${mounted ? ago(Date.parse(qRun.at), now) : `${UTC.format(Date.parse(qRun.at))} UTC`}${qRun.sha ? `, against the live site at ${qRun.sha.slice(0, 7)}` : ''}${qualityState === 'live' ? ', live from the quality log' : qualityState === 'failed' ? ', from the last build (the log could not be fetched just now)' : ', from the last build until the log arrives'}. `
+            : ''}
+          After every deploy,{' '}
+          <a href={QUALITY_WORKFLOW_URL} className={styles.link} target="_blank" rel="noopener noreferrer">
+            a second workflow
+          </a>{' '}
+          waits for the new version to be live, runs Lighthouse on six pages and axe on every page in the sitemap
+          against it, and keeps the result on{' '}
+          <a href={QUALITY_BRANCH_URL} className={styles.link} target="_blank" rel="noopener noreferrer">
+            a branch of the repository
+          </a>
+          . Lighthouse scores here are its mobile profile with throttling, which is why they sit under a desktop run.
+          A bad score stays on this page like a bad probe does.
+        </p>
+      </section>
+
       <section className={styles.section} aria-labelledby="how-h">
         <h2 id="how-h" className={styles.h2}>
           How it is measured
@@ -597,7 +831,11 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
             <Link href="/learn/nines" className={styles.link}>
               the nines
             </Link>
-            .
+            . When the numbers here are bad,{' '}
+            <Link href="/runbook" className={styles.link}>
+              the runbook
+            </Link>{' '}
+            runs the five checks from your browser and says what to do.
           </p>
         </div>
       </section>

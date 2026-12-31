@@ -280,8 +280,11 @@ export default function ColophonPage() {
         <p>
           No backend means nothing to log you into and nothing of yours to keep. The only
           analytics is GoatCounter, a privacy-light page counter: no cookies, no personal data. The
-          only other requests that leave a page are the round-trip measurements to AWS, and they
-          carry nothing about you. Every number on the site is either measured in your browser
+          other requests that leave a page carry nothing about you: the round-trip measurements to
+          AWS on the home page, the deploy log, the probe log and the quality log from GitHub on the
+          status page, GitHub&apos;s own status page there and in the runbook, the two public DNS
+          resolvers behind the dig tool and the runbook, and one HEAD request for the page you are on
+          when the trace asks the edge which node served you. Every number on the site is either measured in your browser
           (the round trips, the terminal&apos;s session uptime counting from your page load, the
           only honest uptime a static site has) or part of a model that says so.
         </p>
@@ -293,6 +296,20 @@ export default function ColophonPage() {
           rounds are in the history.
         </p>
         <ul className={styles.rows} data-cascade="">
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2026-12-31">31 Dec 2026</time>
+            </span>
+            <div>
+              The site grades itself. After every deploy a second workflow runs Lighthouse and axe
+              against the live site and keeps the scores, which <A href="/status">status</A> shows
+              with the trend across deploys, next to what GitHub says about itself. <A href="/runbook">The
+              runbook</A> is what the on-call does when this site is down, with the five checks
+              runnable from your browser. <A href="/machines">For machines</A> lists everything here
+              a program can read, with a curl for each and a Try it button, also as openapi.json, and
+              the terminal has a real curl. The probe writes a badge next to its log.
+            </div>
+          </li>
           <li className={styles.row}>
             <span className={styles.key}>
               <time dateTime="2026-12-31">31 Dec 2026</time>

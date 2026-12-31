@@ -427,3 +427,111 @@ export function parseJobs(json: unknown): { steps: Step[]; finished: boolean } {
   }
   return { steps, finished: jobs.every((j) => j.status === 'completed') };
 }
+
+// ---- quality -----------------------------------------------------------------
+
+// After every deploy, a second workflow measures the live site (Lighthouse
+// on a few pages, axe on every page in the sitemap) and keeps the result on
+// the `quality` branch (scripts/quality.mjs). One run per deploy.
+export const QUALITY_URL = `https://raw.githubusercontent.com/${REPO}/quality/quality.json`;
+export const QUALITY_WORKFLOW_URL = `https://github.com/${REPO}/blob/main/.github/workflows/quality.yml`;
+export const QUALITY_BRANCH_URL = `https://github.com/${REPO}/blob/quality/quality.json`;
+
+export interface LighthouseScore {
+  perf: number | null;
+  a11y: number | null;
+  bp: number | null;
+  seo: number | null;
+  fcp: number | null;
+  lcp: number | null;
+  tbt: number | null;
+  cls: number | null;
+}
+
+export interface AxeSummary {
+  pages: number;
+  failed: number;
+  violations: { critical: number; serious: number; moderate: number; minor: number };
+  items: { path: string; id: string; impact: string; nodes: number }[];
+}
+
+export interface QualityRun {
+  sha: string | null;
+  at: string;
+  lighthouse: Record<string, LighthouseScore>;
+  axe: AxeSummary | null;
+}
+
+export interface QualityLog {
+  v: number;
+  runs: QualityRun[];
+}
+
+function num(x: unknown): number | null {
+  return typeof x === 'number' && Number.isFinite(x) ? x : null;
+}
+
+export function parseQuality(json: unknown): QualityLog | null {
+  const q = json as { v?: unknown; runs?: unknown } | null;
+  if (!q || !Array.isArray(q.runs)) return null;
+  const runs: QualityRun[] = [];
+  for (const r of q.runs as Record<string, unknown>[]) {
+    if (!r || typeof r.at !== 'string') continue;
+    const lighthouse: Record<string, LighthouseScore> = {};
+    const lh = (r.lighthouse ?? {}) as Record<string, Record<string, unknown>>;
+    for (const [path, s] of Object.entries(lh)) {
+      if (!s || typeof s !== 'object') continue;
+      lighthouse[path] = {
+        perf: num(s.perf),
+        a11y: num(s.a11y),
+        bp: num(s.bp),
+        seo: num(s.seo),
+        fcp: num(s.fcp),
+        lcp: num(s.lcp),
+        tbt: num(s.tbt),
+        cls: num(s.cls),
+      };
+    }
+    const a = r.axe as Record<string, unknown> | null | undefined;
+    const v = (a?.violations ?? {}) as Record<string, unknown>;
+    const axe: AxeSummary | null =
+      a && typeof a === 'object' && typeof a.pages === 'number'
+        ? {
+            pages: a.pages,
+            failed: num(a.failed) ?? 0,
+            violations: {
+              critical: num(v.critical) ?? 0,
+              serious: num(v.serious) ?? 0,
+              moderate: num(v.moderate) ?? 0,
+              minor: num(v.minor) ?? 0,
+            },
+            items: Array.isArray(a.items)
+              ? (a.items as Record<string, unknown>[])
+                  .filter((i) => i && typeof i.path === 'string' && typeof i.id === 'string')
+                  .map((i) => ({ path: i.path as string, id: i.id as string, impact: String(i.impact ?? ''), nodes: num(i.nodes) ?? 0 }))
+              : [],
+          }
+        : null;
+    runs.push({ sha: typeof r.sha === 'string' ? r.sha : null, at: r.at, lighthouse, axe });
+  }
+  return { v: num(q.v) ?? 1, runs: runs.sort((x, y) => Date.parse(x.at) - Date.parse(y.at)) };
+}
+
+/** The newest run, or null. */
+export function latestQuality(q: QualityLog | null): QualityRun | null {
+  return q && q.runs.length ? q.runs[q.runs.length - 1] : null;
+}
+
+/** Total axe violations in a run (every impact), or null without an axe pass. */
+export function axeTotal(a: AxeSummary | null): number | null {
+  if (!a) return null;
+  return a.violations.critical + a.violations.serious + a.violations.moderate + a.violations.minor;
+}
+
+/** Lighthouse's own bands: 90 and up is good, 50 to 89 needs work, under 50 is poor. */
+export function scoreBand(s: number | null): 'good' | 'ok' | 'poor' | 'none' {
+  if (s === null) return 'none';
+  if (s >= 90) return 'good';
+  if (s >= 50) return 'ok';
+  return 'poor';
+}

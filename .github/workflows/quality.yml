@@ -1,0 +1,61 @@
+name: Measure the live site
+
+# After every successful deploy, run Lighthouse on a handful of pages and
+# axe on every page in the sitemap, against the live site, from a
+# GitHub-hosted runner, and append the result to quality.json on the
+# `quality` branch (one commit, rewritten each time). /status shows the
+# numbers. This runs after the deploy rather than inside it, so a slow
+# measurement never delays a release and the lead time on /status stays
+# the time to ship, not the time to grade.
+
+on:
+  workflow_run:
+    workflows: ['Deploy to GitHub Pages']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'quality'
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Measure
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EXPECT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: node scripts/quality.mjs "$RUNNER_TEMP/quality.json"
+
+      - name: Publish to the quality branch
+        run: |
+          git config user.name "quality"
+          git config user.email "quality@users.noreply.github.com"
+          git checkout --quiet --orphan quality
+          git rm -rfq .
+          cp "$RUNNER_TEMP/quality.json" quality.json
+          git add quality.json
+          git commit --quiet -m "quality $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push --force --quiet origin quality

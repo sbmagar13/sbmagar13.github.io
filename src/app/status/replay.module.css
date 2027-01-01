@@ -1,0 +1,170 @@
+/* /status: the replay of the last deploy. A button and a mono readout on
+   one line, a 6px track of segments under it, the step names under that.
+   Paper tokens, the rail in paper-3, the fill in ink-2, the marker in the
+   signal colour. Only transforms move during a replay (the fills scale,
+   the marker translates); a name's colour settles as it is reached. The
+   row keeps its height from the start, so pressing the button does not
+   move the deploy log under it. */
+
+.replay {
+  /* The button, the track and four lines of names: what the deploy
+     workflow's nineteen steps take at this width. */
+  min-height: 7.5rem;
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 760px) {
+  .replay {
+    min-height: 6.5rem;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.button {
+  flex: none;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease;
+}
+
+.button:hover {
+  border-color: var(--ink-3);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.clock {
+  display: inline-block;
+  min-height: 1.3rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.replay[data-phase='reading'] .clock {
+  color: var(--ink-3);
+}
+
+/* ---- the track ------------------------------------------------------------ */
+
+.track {
+  position: relative;
+  display: flex;
+  gap: 1px;
+  height: 6px;
+  margin-top: 0.85rem;
+}
+
+.seg {
+  position: relative;
+  flex: 0 1 0%;
+  min-width: 0;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+/* A step under a second keeps its place in the list and none on the track. */
+.seg[data-thin] {
+  flex: 0 0 0%;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-2);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.track[data-done] .fill {
+  transform: scaleX(1);
+}
+
+.marker {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--signal);
+  pointer-events: none;
+}
+
+/* ---- the names ------------------------------------------------------------- */
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+
+.name {
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+
+.name[data-reached],
+.names[data-done] .name {
+  color: var(--ink);
+}
+
+.dur {
+  color: var(--ink-3);
+}
+
+/* On a narrow screen the names alone are enough; the widths say the rest. */
+@media (max-width: 480px) {
+  .dur {
+    display: none;
+  }
+}
+
+/* ---- words ------------------------------------------------------------------ */
+
+.word {
+  margin: 0.6rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .name {
+    transition: none;
+  }
+}

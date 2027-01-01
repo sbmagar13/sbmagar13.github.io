@@ -10,8 +10,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from '@/components/Site/Link';
-import { BUDGET_MIN, availability, duration, durationMs, percent, type Deploy, type Incident } from '@/lib/status';
+import { BUDGET_MIN, ago, availability, duration, durationMs, percent, type Deploy, type Incident } from '@/lib/status';
 import { loadIncidents, loadProbes } from '@/lib/statusLive';
+import { loadJourneys } from '@/lib/journeysLive';
+import { latestJourneys } from '@/lib/journeys';
 import styles from '@/app/home.module.css';
 
 export interface StatusLineProps {
@@ -24,6 +26,8 @@ interface Line {
   ratio: number;
   leftMin: number;
   incident: Incident | null;
+  // The last walk of the journeys: when, and how many of them passed.
+  walk: { at: number; passed: number; total: number } | null;
 }
 
 function fromSnapshot(p: StatusLineProps['probe']): Line | null {
@@ -33,6 +37,7 @@ function fromSnapshot(p: StatusLineProps['probe']): Line | null {
     ratio: p.ok / p.probes,
     leftMin: Math.max(0, BUDGET_MIN - ((p.probes - p.ok) * p.interval) / 60),
     incident: null,
+    walk: null,
   };
 }
 
@@ -52,7 +57,17 @@ export default function StatusLine({ probe, lastDeploy }: StatusLineProps) {
         if (!on) return;
         incident = list?.find((i) => !i.closed) ?? null;
       }
-      setLine({ up: a.up, ratio: a.ratio, leftMin: a.leftMin, incident });
+      // The journeys log is on the same host as the probe log: no rate limit.
+      let walk: Line['walk'] = null;
+      try {
+        const j = await loadJourneys();
+        const last = j && j !== 'missing' ? latestJourneys(j) : null;
+        if (last) walk = { at: Date.parse(last.at), passed: last.passed, total: last.total };
+      } catch {
+        // the line stands without it
+      }
+      if (!on) return;
+      setLine({ up: a.up, ratio: a.ratio, leftMin: a.leftMin, incident, walk });
     };
     // After the page has settled, with a ceiling: WebKit never reports idle
     // while the model keeps animating, so the callback must fire anyway.
@@ -84,6 +99,13 @@ export default function StatusLine({ probe, lastDeploy }: StatusLineProps) {
             <>
               {percent(line.ratio)}% over thirty days,{' '}
               {line.leftMin >= BUDGET_MIN ? 'error budget untouched' : `${line.leftMin.toFixed(1)} of ${BUDGET_MIN.toFixed(1)} min of error budget left`}.
+              {line.walk ? (
+                <span data-testid="status-walk">
+                  {' '}
+                  A real browser walked this site {ago(line.walk.at, Date.now())},{' '}
+                  {line.walk.passed === line.walk.total ? 'and everything worked' : `${line.walk.passed} of ${line.walk.total} journeys worked`}.
+                </span>
+              ) : null}
             </>
           )}
         </>

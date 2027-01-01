@@ -100,6 +100,21 @@ const MOBILE_ASPECT = 1.25;
 const MOBILE_QUERY = '(max-width: 639px)';
 const STAMP_MS = 2000;
 const WORLD: ViewBox = { x: 0, y: 0, w: 360, h: 180 };
+const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+
+// The packet's trip on the map takes the measured round trip, stretched so
+// that 50 ms reads as about 1.2 s, and held between 0.9 s and 2.6 s so a
+// very fast or a very slow edge still reads as one trip.
+const PACKET_SCALE = 24;
+const PACKET_MIN_MS = 900;
+const PACKET_MAX_MS = 2600;
+// The packet's radius on screen, in pixels: a little under the 9 px dot it
+// leaves from, so it comes out from under it and goes back under it.
+const PACKET_PX = 4;
+
+function packetMs(rtt: number | null): number {
+  return Math.max(PACKET_MIN_MS, Math.min(PACKET_MAX_MS, (rtt ?? 50) * PACKET_SCALE));
+}
 
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(false);
@@ -162,6 +177,16 @@ function Bar({ from, to, kind, on }: BarProps) {
   );
 }
 
+// A few words in the track, in place of a bar. Keyed on the run by the
+// caller, it fades in at the row's turn once a trace has landed.
+function Word({ run, children }: { run: number; children: React.ReactNode }) {
+  return (
+    <span className={styles.trackWord} data-in={run > 0 ? '' : undefined}>
+      {children}
+    </span>
+  );
+}
+
 interface HopProps {
   label: string;
   sub: string;
@@ -171,9 +196,13 @@ interface HopProps {
   track: React.ReactNode;
   testId?: string;
   i: number;
+  // How many traces have landed. The note remounts on each one and fades up
+  // at this row's turn, 80 ms after its bar starts to fill; at zero, the
+  // placeholders, nothing moves.
+  run: number;
 }
 
-function Hop({ label, sub, value, sentence, track, testId, i }: HopProps) {
+function Hop({ label, sub, value, sentence, track, testId, i, run }: HopProps) {
   return (
     <li className={styles.hop} data-testid={testId} style={{ '--i': i } as React.CSSProperties}>
       <div className={styles.hopHead}>
@@ -186,7 +215,9 @@ function Hop({ label, sub, value, sentence, track, testId, i }: HopProps) {
         </span>
         <span className={styles.hopValue}>{value}</span>
       </div>
-      <p className={styles.hopNote}>{sentence}</p>
+      <p key={run} className={styles.hopNote} data-in={run > 0 ? '' : undefined}>
+        {sentence}
+      </p>
     </li>
   );
 }
@@ -233,10 +264,31 @@ function Fact({ k, children, mono }: { k: string; children: React.ReactNode; mon
 export default function Trace() {
   const visitor = useVisitor();
   const isMobile = useMediaQuery(MOBILE_QUERY);
+  const reduced = useMediaQuery(REDUCED_QUERY);
   const [nav, setNav] = useState<NavFacts | null>(null);
   const [probe, setProbe] = useState<Probe>(IDLE);
   const inflight = useRef(false);
   const alive = useRef(true);
+  // The packet on the map: the SMIL element that moves it, and whether it
+  // is in flight (it is hidden at rest, under the dot it left from).
+  const packetRef = useRef<SVGAnimateMotionElement>(null);
+  const [packetOn, setPacketOn] = useState(false);
+  // The map's rendered width, to size the packet in pixels whatever the
+  // frame: the viewBox zooms from a region to the world, a radius in its
+  // units would not.
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [mapPx, setMapPx] = useState(0);
+
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width ?? 0;
+      if (w > 0) setMapPx(w);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const trace = useCallback(async () => {
     if (inflight.current) return;
@@ -379,10 +431,42 @@ export default function Trace() {
   }, [placed, visitor, pop, region, aspect, isMobile]);
   const viewBox = `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`;
 
-  const arcToEdge = placed && pop?.pos && distanceKm(visitor.pos, pop.pos) >= SAME_PLACE_KM ? pathFrom(greatCircle(visitor.pos, pop.pos)) : null;
+  const legToEdge = placed && pop?.pos && distanceKm(visitor.pos, pop.pos) >= SAME_PLACE_KM ? greatCircle(visitor.pos, pop.pos) : null;
+  const arcToEdge = legToEdge ? pathFrom(legToEdge) : null;
   // Drawn whenever the origin was asked, even between neighbours, because
   // the line is the fact: the request went on past the edge.
-  const arcToOrigin = edge?.cache === 'miss' && pop?.pos && region?.pos ? pathFrom(greatCircle(pop.pos, region.pos)) : null;
+  const legToOrigin = edge?.cache === 'miss' && pop?.pos && region?.pos ? greatCircle(pop.pos, region.pos) : null;
+  const arcToOrigin = legToOrigin ? pathFrom(legToOrigin) : null;
+  // The packet's path: out along each leg that is drawn and back along it,
+  // so it turns at the edge on a hit and goes on to the origin on a miss.
+  // Same points as the arcs, so it rides exactly on them.
+  const outward = [...(legToEdge ?? []), ...(legToOrigin ?? [])];
+  const packetPath = outward.length ? pathFrom([...outward, ...outward.slice().reverse()]) : null;
+  const packetDur = packetMs(rt);
+  // The frame fills the map's width (same aspect), so one unit is mapPx /
+  // vb.w pixels; before the first measurement, about 1.6 at the world frame.
+  const packetR = mapPx > 0 ? (PACKET_PX * vb.w) / mapPx : vb.w / 225;
+
+  // Send the packet once per trace that reached the edge, and again on
+  // "Trace again". Under reduced motion the circle is not rendered at all.
+  useEffect(() => {
+    if (reduced || probe.status !== 'edge' || !packetPath) return;
+    const el = packetRef.current;
+    if (!el) return;
+    const done = () => setPacketOn(false);
+    el.addEventListener('endEvent', done);
+    const raf = requestAnimationFrame(() => {
+      setPacketOn(true);
+      el.beginElement();
+    });
+    // A belt for a browser that never fires endEvent.
+    const stop = window.setTimeout(done, packetDur + 200);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(stop);
+      el.removeEventListener('endEvent', done);
+    };
+  }, [reduced, probe.status, probe.runs, packetPath, packetDur]);
 
   const sides = useMemo(() => {
     let y: Side = placed ? sideFor(visitor.pos, vb) : 'right';
@@ -449,6 +533,7 @@ export default function Trace() {
         <ol className={styles.hops} data-testid="trace-hops">
           <Hop
             i={0}
+            run={probe.runs}
             testId="trace-you"
             label="You"
             sub={youSub}
@@ -457,7 +542,7 @@ export default function Trace() {
             track={
               <>
                 {ttfb !== null ? <Bar from={0} to={pct(ttfb)} kind="outline" on /> : null}
-                {rt !== null ? <Bar from={0} to={pct(rt)} kind="solid" on /> : null}
+                {rt !== null ? <Bar key={probe.runs} from={0} to={pct(rt)} kind="solid" on /> : null}
                 {ttfb === null && rt === null ? (
                   <span className={styles.trackWord}>{pending ? 'measuring' : 'nothing measured'}</span>
                 ) : null}
@@ -466,6 +551,7 @@ export default function Trace() {
           />
           <Hop
             i={1}
+            run={probe.runs}
             testId="trace-worker"
             label="Service worker"
             sub="on this site"
@@ -475,6 +561,7 @@ export default function Trace() {
           />
           <Hop
             i={2}
+            run={probe.runs}
             testId="trace-edge"
             label={edgeLabel}
             sub={edgeSub}
@@ -482,20 +569,27 @@ export default function Trace() {
             sentence={edgeSentence}
             track={
               ve !== null ? (
-                <Bar from={edgeFrom} to={edgeFrom + pct(ve)} kind="edge" on />
+                <Bar key={probe.runs} from={edgeFrom} to={edgeFrom + pct(ve)} kind="edge" on />
               ) : (
-                <span className={styles.trackWord}>{pending && !edge ? 'asking the edge' : edge ? 'edge time not reported' : 'no edge in the path'}</span>
+                <Word key={probe.runs} run={probe.runs}>
+                  {pending && !edge ? 'asking the edge' : edge ? 'edge time not reported' : 'no edge in the path'}
+                </Word>
               )
             }
           />
           <Hop
             i={3}
+            run={probe.runs}
             testId="trace-origin"
             label={originLabel}
             sub={originSub}
             value={originValue}
             sentence={originNote}
-            track={<span className={styles.trackWord}>{originTrack}</span>}
+            track={
+              <Word key={probe.runs} run={probe.runs}>
+                {originTrack}
+              </Word>
+            }
           />
         </ol>
         <div className={styles.axisRow} aria-hidden>
@@ -541,11 +635,16 @@ export default function Trace() {
         <h2 id="map-h" className={styles.h2}>
           On the map
         </h2>
-        <div className={styles.map} data-testid="trace-map">
+        <div className={styles.map} data-testid="trace-map" ref={mapRef}>
           <svg className={styles.svg} viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label={mapLabel}>
             <path className={styles.land} d={WORLD_LAND_PATH} />
             {arcToEdge ? <path className={styles.arc} d={arcToEdge} /> : null}
             {arcToOrigin ? <path className={styles.arcOrigin} d={arcToOrigin} data-testid="trace-origin-arc" /> : null}
+            {packetPath && !reduced ? (
+              <circle className={styles.packet} r={packetR.toFixed(3)} data-testid="trace-packet" data-on={packetOn ? '' : undefined} aria-hidden>
+                <animateMotion ref={packetRef} path={packetPath} dur={`${packetDur}ms`} begin="indefinite" fill="freeze" />
+              </circle>
+            ) : null}
           </svg>
           <div className={styles.overlay}>
             {region?.pos ? <Marker pos={region.pos} vb={vb} side={sides.origin} city={region.city} sub="origin" kind="origin" /> : null}

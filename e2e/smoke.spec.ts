@@ -691,12 +691,37 @@ test.describe('status', () => {
     await expect(page.getByTestId('status-line').getByRole('link', { name: 'Status' })).toBeVisible();
   });
 
-  test('the home line corrects itself from the probe log', async ({ page }) => {
-    await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: probeLog }));
+  test('the home line corrects itself from the probe log, and says when a browser last walked the site', async ({ page }) => {
+    const walk = JSON.stringify({ v: 1, runs: [{ at: new Date((now - 720) * 1000).toISOString(), sha: 'abc', journeys: [], passed: 6, total: 6, issue: null }] });
+    await page.route('https://raw.githubusercontent.com/**', (r) =>
+      r.fulfill({ status: 200, contentType: 'application/json', body: r.request().url().includes('journeys') ? walk : probeLog }),
+    );
     await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 403, body: '{}' }));
     await page.goto('/');
     await expect(page.getByTestId('status-line')).toContainText('Up. 99.50% over thirty days', { timeout: 10_000 });
     await expect(page.getByTestId('status-line')).toContainText('28.2 of 43.2 min');
+    // The fixture's clock is taken when the file loads; a long suite drifts it.
+    await expect(page.getByTestId('status-walk')).toContainText(/walked this site \d+ min ago, and everything worked/);
+  });
+
+  test('the strip can be scrubbed: the tiles roll back to the chosen day', async ({ page, isMobile }) => {
+    test.skip(Boolean(isMobile), 'keyboard scrubbing is a desktop check');
+    await page.route('https://raw.githubusercontent.com/**', raw);
+    await page.route('https://api.github.com/**', (r) => r.fulfill({ status: 403, body: '{}' }));
+    await page.goto('/status/');
+    await expect(page.getByTestId('status-source')).toContainText('Live from the probe log', { timeout: 10_000 });
+    const strip = page.getByTestId('status-strip');
+    await expect(page.getByTestId('status-scrub')).toContainText('Point at a day');
+    await strip.focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(strip).toHaveAttribute('data-scrubbing', '');
+    await expect(page.getByTestId('status-scrub')).toContainText('As of');
+    await expect(page.getByTestId('status-scrub')).toContainText('Release to return to now');
+    await expect(page.getByTestId('status-availability')).toContainText('as of');
+    await page.keyboard.press('Escape');
+    await expect(strip).not.toHaveAttribute('data-scrubbing', '');
+    await expect(page.getByTestId('status-scrub')).toContainText('Point at a day');
   });
 
   // The GitHub API, as the page sees it: a deploy in flight on top of two

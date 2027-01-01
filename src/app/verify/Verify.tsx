@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from '@/components/Site/Link';
+import Scramble from '@/components/Site/Scramble';
 import { unlockDiscovery } from '@/lib/discoveries';
 import {
   BUNDLE_PATH,
@@ -197,9 +198,10 @@ function Pill({ word }: { word: Word }) {
   );
 }
 
-function Row({ id, title, word, children }: { id: string; title: string; word: Word; children: React.ReactNode }) {
+// i is the row's place in the list; the rows fade up in that order on mount.
+function Row({ id, i, title, word, children }: { id: string; i: number; title: string; word: Word; children: React.ReactNode }) {
   return (
-    <li className={styles.row} data-testid={`verify-${id}`} data-state={word}>
+    <li className={styles.row} data-testid={`verify-${id}`} data-state={word} style={{ '--i': i } as React.CSSProperties}>
       <div className={styles.rowHead}>
         <h3 className={styles.rowTitle}>{title}</h3>
         <Pill word={word} />
@@ -234,6 +236,13 @@ const MATCH_WORD: Record<FileCheck['match'], string> = {
   error: 'could not fetch',
 };
 
+// A hash result stamps in; the word is keyed on the match so the stamp
+// plays once, when the row leaves pending. Rows that were never pending
+// (not in the manifest) do not stamp.
+function stamps(m: FileCheck['match']): boolean {
+  return m === 'yes' || m === 'no' || m === 'error';
+}
+
 function FileRows({ checks, testId }: { checks: FileCheck[]; testId: string }) {
   return (
     <ol className={styles.files} data-testid={testId}>
@@ -241,7 +250,9 @@ function FileRows({ checks, testId }: { checks: FileCheck[]; testId: string }) {
         <li key={c.path} className={styles.file} data-testid="verify-file" data-match={c.match}>
           <span className={styles.filePath}>{c.path}</span>
           <span className={styles.fileSize}>{c.bytes === null ? '' : fmtSize(c.bytes)}</span>
-          <span className={styles.fileMatch}>{MATCH_WORD[c.match]}</span>
+          <span key={c.match} className={styles.fileMatch} data-stamp={stamps(c.match) ? '' : undefined}>
+            {MATCH_WORD[c.match]}
+          </span>
         </li>
       ))}
     </ol>
@@ -407,6 +418,12 @@ export default function Verify() {
 
   const bad = all.state === 'done' ? all.checks.filter((c) => c.match !== 'yes' && c.match !== 'absent') : [];
 
+  // The meter under the progress line: bytes hashed so far over the
+  // manifest's total, full once the run is over.
+  const totalBytes = manifest.state === 'ok' ? manifest.manifest.bytes : 0;
+  const hashed = all.state === 'idle' ? 0 : all.state === 'done' ? 1 : totalBytes > 0 ? Math.min(1, all.bytes / totalBytes) : 0;
+  const meterScale = Math.round(hashed * 10000) / 10000;
+
   return (
     <div className={styles.verify}>
       <section className={styles.section} aria-labelledby="proof-h">
@@ -414,10 +431,10 @@ export default function Verify() {
           The proof
         </h2>
         <p className={styles.line} data-testid="verify-state" data-state={state} aria-live="polite">
-          {line}
+          <span className={styles.lineText}>{line}</span>
         </p>
         <ol className={styles.rows}>
-          <Row id="manifest" title="The manifest" word={manifestWord}>
+          <Row id="manifest" i={0} title="The manifest" word={manifestWord}>
             {manifest.state === 'pending' ? (
               <p className={styles.summary}>Fetching {MANIFEST_PATH} and hashing it.</p>
             ) : manifest.state === 'missing' ? (
@@ -436,14 +453,14 @@ export default function Verify() {
                     {manifest.manifest.sha ? <Ext href={commitUrl(manifest.manifest.sha)}>{manifest.manifest.sha.slice(0, 7)}</Ext> : 'not recorded'}
                   </Fact>
                   <Fact k="sha256, computed here" mono>
-                    {manifest.digest}
+                    <Scramble text={manifest.digest} />
                   </Fact>
                 </dl>
               </>
             )}
           </Row>
 
-          <Row id="attestation" title="The attestation" word={attestWord}>
+          <Row id="attestation" i={1} title="The attestation" word={attestWord}>
             {attest.state === 'pending' ? (
               <p className={styles.summary}>
                 {manifest.state === 'pending' ? 'Waits for the manifest.' : `Fetching ${BUNDLE_PATH} and decoding its statement.`}
@@ -463,10 +480,10 @@ export default function Verify() {
                 </p>
                 <dl className={styles.facts}>
                   <Fact k="Attested" mono>
-                    {attest.attested}
+                    <Scramble text={attest.attested} />
                   </Fact>
                   <Fact k="Received" mono>
-                    {attest.received}
+                    <Scramble text={attest.received} />
                   </Fact>
                 </dl>
               </>
@@ -496,14 +513,14 @@ export default function Verify() {
                     {attest.log ? `${attest.log.logIndex}, integrated ${fmtUtc(attest.log.integratedTime)}` : 'none in the bundle'}
                   </Fact>
                   <Fact k="Subject digest" mono>
-                    {attest.attested}
+                    <Scramble text={attest.attested} />
                   </Fact>
                 </dl>
               </>
             )}
           </Row>
 
-          <Row id="rekor" title="The transparency log" word={rekorWord}>
+          <Row id="rekor" i={2} title="The transparency log" word={rekorWord}>
             {rekor.state === 'pending' ? (
               <p className={styles.summary}>
                 {attest.state === 'pending' ? 'Waits for the attestation.' : 'Asking rekor.sigstore.dev for the entry the bundle names.'}
@@ -530,7 +547,7 @@ export default function Verify() {
             )}
           </Row>
 
-          <Row id="received" title="The files you received" word={filesWord}>
+          <Row id="received" i={3} title="The files you received" word={filesWord}>
             {files.state === 'pending' ? (
               <p className={styles.summary}>
                 {manifest.state === 'pending'
@@ -590,6 +607,9 @@ export default function Verify() {
               ? `${all.done} of ${all.total}, ${fmtMB(all.bytes)}`
               : `${summarize(all.checks)} ${fmtMB(all.bytes)} fetched.`}
         </p>
+        <span className={styles.meter} data-off={manifest.state === 'ok' ? undefined : ''} aria-hidden>
+          <span className={styles.meterFill} data-testid="verify-progress-bar" style={{ transform: `scaleX(${meterScale})` }} />
+        </span>
         {bad.length ? <FileRows checks={bad} testId="verify-all-files" /> : null}
       </section>
 

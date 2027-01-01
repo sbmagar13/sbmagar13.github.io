@@ -119,6 +119,46 @@ test.describe('trace', () => {
   });
 });
 
+// The packet on the map needs a placed visitor and an edge far enough away
+// for an arc, so these pin the clock to Kathmandu.
+test.describe('trace, the packet', () => {
+  test.use({ serviceWorkers: 'block', timezoneId: 'Asia/Kathmandu' });
+
+  test('a packet rides the arc once the edge answers, for the measured round trip', async ({ page }) => {
+    await fakeEdge(page, HIT_HEADERS);
+    await page.goto('/trace/');
+    await expect(page.getByTestId('trace-state')).toHaveAttribute('data-state', 'edge');
+    const packet = page.getByTestId('trace-packet');
+    await expect(packet).toBeAttached();
+    await expect(packet).toHaveAttribute('aria-hidden', 'true');
+    const motion = packet.locator('animateMotion');
+    await expect(motion).toHaveAttribute('path', /^M/);
+    await expect(motion).toHaveAttribute('begin', 'indefinite');
+    const dur = Number((await motion.getAttribute('dur'))?.replace('ms', ''));
+    expect(dur).toBeGreaterThanOrEqual(900);
+    expect(dur).toBeLessThanOrEqual(2600);
+  });
+
+  test('on a miss the packet goes on to the origin: its path is longer than the arc to the edge', async ({ page }) => {
+    await fakeEdge(page, SHIELD_HEADERS);
+    await page.goto('/trace/');
+    await expect(page.getByTestId('trace-state')).toHaveAttribute('data-state', 'edge');
+    await expect(page.getByTestId('trace-origin-arc')).toBeAttached();
+    const path = await page.getByTestId('trace-packet').locator('animateMotion').getAttribute('path');
+    // Out and back along two legs: more points than the single arc's out and back.
+    expect((path ?? '').split('L').length).toBeGreaterThan(2 * 49);
+  });
+
+  test('under reduced motion there is no packet at all, and the arc is still drawn', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await fakeEdge(page, HIT_HEADERS);
+    await page.goto('/trace/');
+    await expect(page.getByTestId('trace-state')).toHaveAttribute('data-state', 'edge');
+    await expect(page.getByTestId('trace-map').getByText('Frankfurt', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('trace-packet')).toHaveCount(0);
+  });
+});
+
 test.describe('parseEdge', () => {
   test('reads a plain hit', () => {
     const e = parseEdge((n) => HIT_HEADERS[n as keyof typeof HIT_HEADERS] ?? null);

@@ -212,11 +212,14 @@ test.describe('verify', () => {
     const button = page.getByTestId('verify-all');
     await expect(button).toBeEnabled();
     await expect(page.getByText(/This fetches all 3 files in the manifest, about \d+\.\d MB/)).toBeVisible();
+    const bar = page.getByTestId('verify-progress-bar');
+    await expect(bar).toHaveAttribute('style', /scaleX\(0\)/);
     await button.click();
     const progress = page.getByTestId('verify-progress');
     await expect(progress).toContainText('3 of 3');
     await expect(progress).toContainText('3 of 3 files match the manifest');
     await expect(progress).toHaveAttribute('data-state', 'done');
+    await expect(bar).toHaveAttribute('style', /scaleX\(1\)/);
     await expect(page.getByTestId('verify-state')).toHaveAttribute('data-state', 'ok');
     await expect(button).toHaveText('Check again');
   });

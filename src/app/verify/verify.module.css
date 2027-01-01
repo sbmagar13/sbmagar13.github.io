@@ -1,7 +1,13 @@
 /* /verify: four rows that fill in as the proof runs, a button that hashes
    everything, and the prose that says where the proof stops. Paper tokens;
    mono for digests, paths and the command. Heights are fixed where a result
-   arrives later, so nothing shifts as the rows land. */
+   arrives later, so nothing shifts as the rows land.
+
+   Motion, all transform and opacity, all off under reduced motion: the rows
+   fade up in order on mount, a hash result stamps in, the sentence at the
+   top underlines itself when everything checks out, and the meter under
+   "Every file" follows the bytes hashed. The digests resolve from noise
+   (Scramble, in the component). */
 
 .verify {
   max-width: 72rem;
@@ -43,6 +49,23 @@
   font-weight: 600;
 }
 
+/* The sentence draws a 1px signal rule under itself, left to right, once
+   the proof is ok; a mismatch gets no rule. The rule is a background on the
+   inline span, cloned per line, so it sits under the words, not the box. */
+.lineText {
+  background-image: linear-gradient(var(--signal), var(--signal));
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-position: 0 calc(100% - 0.05em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.line[data-state='ok'] .lineText {
+  background-size: 100% 1px;
+  transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 /* ---- the rows ----------------------------------------------------------------- */
 
 .rows {
@@ -55,6 +78,15 @@
 .row {
   padding: 1rem 0 1.1rem;
   border-bottom: 1px solid var(--rule);
+  animation: rowIn 0.26s ease both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .rowHead {
@@ -82,12 +114,12 @@
 /* The manifest row fills with the count, the size, the commit and a digest
    that wraps on a phone. */
 .row[data-testid='verify-manifest'] .body {
-  min-height: 8.5rem;
+  min-height: 10.5rem;
 }
 
 @media (max-width: 639px) {
   .row[data-testid='verify-manifest'] .body {
-    min-height: 11rem;
+    min-height: 19.5rem;
   }
 }
 
@@ -281,6 +313,19 @@
 .fileMatch {
   text-align: right;
   color: var(--ink-3);
+  transform-origin: right center;
+}
+
+/* A result stamps in: the word only, 160 ms, from a touch larger. */
+.fileMatch[data-stamp] {
+  animation: stamp 0.16s ease-out both;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.15);
+  }
 }
 
 .file[data-match='yes'] .fileMatch {
@@ -388,9 +433,39 @@
   color: var(--ink-3);
 }
 
+/* The meter under the progress line: a 3px track, always in layout, with a
+   fill that scales to the bytes hashed. Hidden (opacity only) while there
+   is no manifest to run over. */
+.meter {
+  display: block;
+  height: 3px;
+  margin-top: 0.5rem;
+  max-width: 68ch;
+  border-radius: 2px;
+  background: var(--paper-3);
+  overflow: hidden;
+  transition: opacity 0.2s ease;
+}
+
+.meter[data-off] {
+  opacity: 0;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 /* ---- words --------------------------------------------------------------------------------- */
 
 .foot {
+  /* Two lines, so a sentence that grows when the check finishes does not
+     move what is under it. */
+  min-height: 3rem;
   margin: 0.75rem 0 0;
   max-width: 68ch;
   font-size: 0.9375rem;
@@ -462,10 +537,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill[data-state='running'] .pillDot {
+  .pill[data-state='running'] .pillDot,
+  .row,
+  .fileMatch[data-stamp] {
     animation: none;
   }
-  .button {
+  .button,
+  .line[data-state='ok'] .lineText,
+  .meter,
+  .meterFill {
     transition: none;
   }
 }

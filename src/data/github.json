@@ -11,8 +11,32 @@
     "date": "2026-07-27",
     "url": "https://blog.budhathokisagar.com.np/vim-for-devops"
   },
-  "generatedAt": "2027-01-01T11:14:17.369Z",
+  "generatedAt": "2027-01-01T12:43:07.516Z",
   "deploys": [
+    {
+      "id": 53135321020,
+      "n": 64,
+      "ok": true,
+      "started": "2027-01-01T11:59:41Z",
+      "done": "2027-01-01T12:04:53Z",
+      "commit": "2027-01-01T11:53:49Z",
+      "sha": "f831a13067dd7f321123334e4e406d9bee4803bd",
+      "msg": "The site reviews itself: a monthly review drafted from its own records, an accessibility statement with measured numbers, dependabot",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/53135321020",
+      "branch": "main"
+    },
+    {
+      "id": 53134748386,
+      "n": 63,
+      "ok": true,
+      "started": "2027-01-01T11:53:57Z",
+      "done": "2027-01-01T11:59:17Z",
+      "commit": "2027-01-01T11:53:49Z",
+      "sha": "f831a13067dd7f321123334e4e406d9bee4803bd",
+      "msg": "The site reviews itself: a monthly review drafted from its own records, an accessibility statement with measured numbers, dependabot",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/53134748386",
+      "branch": "main"
+    },
     {
       "id": 53127063779,
       "n": 62,
@@ -708,97 +732,85 @@
       "msg": "Merge branch 'fix/optimization': cleanup, SEO, copy tighten",
       "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27140025147",
       "branch": "main"
-    },
-    {
-      "id": 27138766386,
-      "n": 4,
-      "ok": true,
-      "started": "2026-06-08T12:49:41Z",
-      "done": "2026-12-05T22:56:35Z",
-      "commit": "2026-06-08T12:49:36Z",
-      "sha": "d699763afce54264fd54414e7219f630a3609a84",
-      "msg": "Merge pull request #38 from sbmagar13/fix/optimization",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27138766386",
-      "branch": "main"
     }
   ],
   "incidents": [],
   "probe": {
     "interval": 900,
-    "at": 1798800425,
+    "at": 1798806647,
     "code": 200,
-    "ttfb": 154,
-    "total": 160,
-    "probes": 10,
-    "ok": 10
+    "ttfb": 159,
+    "total": 165,
+    "probes": 12,
+    "ok": 12
   },
   "quality": {
-    "sha": "fa0af4d1d9800171806f5b8b75f6ceea4d392050",
-    "at": "2027-01-01T10:47:29.825Z",
+    "sha": "f831a13067dd7f321123334e4e406d9bee4803bd",
+    "at": "2027-01-01T12:05:04.236Z",
     "lighthouse": {
       "/": {
-        "perf": 86,
-        "a11y": 100,
-        "bp": 100,
-        "seo": 100,
-        "fcp": 1237,
-        "lcp": 2737,
-        "tbt": 43,
-        "cls": 0.208
-      },
-      "/work/": {
-        "perf": 94,
-        "a11y": 100,
-        "bp": 100,
-        "seo": 100,
-        "fcp": 1719,
-        "lcp": 3001,
-        "tbt": 12,
-        "cls": 0
-      },
-      "/play/": {
-        "perf": 93,
-        "a11y": 100,
-        "bp": 100,
-        "seo": 100,
-        "fcp": 1715,
-        "lcp": 3151,
-        "tbt": 8,
-        "cls": 0
-      },
-      "/learn/": {
         "perf": 99,
         "a11y": 100,
         "bp": 100,
         "seo": 100,
-        "fcp": 1079,
-        "lcp": 1979,
-        "tbt": 1,
-        "cls": 0
+        "fcp": 1258,
+        "lcp": 1933,
+        "tbt": 68,
+        "cls": 0.004
       },
-      "/status/": {
-        "perf": 93,
+      "/work/": {
+        "perf": 95,
         "a11y": 100,
-        "bp": 96,
+        "bp": 100,
         "seo": 100,
-        "fcp": 1700,
-        "lcp": 3156,
-        "tbt": 35,
+        "fcp": 1054,
+        "lcp": 2854,
+        "tbt": 55,
         "cls": 0
       },
-      "/trace/": {
+      "/play/": {
         "perf": 98,
         "a11y": 100,
         "bp": 100,
         "seo": 100,
-        "fcp": 1080,
-        "lcp": 2355,
-        "tbt": 29,
+        "fcp": 1055,
+        "lcp": 2255,
+        "tbt": 68,
+        "cls": 0
+      },
+      "/learn/": {
+        "perf": 98,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1090,
+        "lcp": 2215,
+        "tbt": 56,
+        "cls": 0
+      },
+      "/status/": {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 96,
+        "seo": 100,
+        "fcp": 1055,
+        "lcp": 2556,
+        "tbt": 59,
+        "cls": 0
+      },
+      "/trace/": {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1053,
+        "lcp": 2553,
+        "tbt": 67,
         "cls": 0.002
       }
     },
     "axe": {
-      "pages": 71,
+      "pages": 74,
       "failed": 0,
       "violations": {
         "critical": 0,
@@ -816,52 +828,52 @@
       ]
     },
     "issue": null,
-    "runs": 5
+    "runs": 6
   },
   "journeys": {
-    "at": "2027-01-01T10:47:45.357Z",
-    "sha": "fa0af4d1d9800171806f5b8b75f6ceea4d392050",
+    "at": "2027-01-01T12:00:04.146Z",
+    "sha": "f831a13067dd7f321123334e4e406d9bee4803bd",
     "journeys": [
       {
         "id": "home-outage",
         "title": "the home model goes down and comes back",
         "ok": true,
-        "ms": 2096,
+        "ms": 1617,
         "retried": false
       },
       {
         "id": "palette-search",
         "title": "the palette finds the teapot and Enter opens it",
         "ok": true,
-        "ms": 1742,
+        "ms": 1719,
         "retried": false
       },
       {
         "id": "ask",
         "title": "a sample question gets an answer with a source",
         "ok": true,
-        "ms": 815,
+        "ms": 751,
         "retried": false
       },
       {
         "id": "play-bytes",
         "title": "the daily board takes a move",
         "ok": true,
-        "ms": 447,
+        "ms": 648,
         "retried": false
       },
       {
         "id": "terminal-help",
         "title": "the shell boots and answers help",
         "ok": true,
-        "ms": 9270,
+        "ms": 9873,
         "retried": false
       },
       {
         "id": "status-live",
         "title": "the status page reads its live log and lists a deploy",
         "ok": true,
-        "ms": 457,
+        "ms": 597,
         "retried": false
       }
     ],
@@ -870,7 +882,7 @@
     "issue": null
   },
   "build": {
-    "sha": "fa0af4d1d9800171806f5b8b75f6ceea4d392050",
-    "at": "2027-01-01T11:14:17.368Z"
+    "sha": "f831a13067dd7f321123334e4e406d9bee4803bd",
+    "at": "2027-01-01T12:43:07.515Z"
   }
 }

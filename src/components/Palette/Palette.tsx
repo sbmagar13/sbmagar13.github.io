@@ -68,6 +68,9 @@ function pick<T>(list: T[]): T | undefined {
 
 const SUGGESTED = ['home', 'map', 'cheatsheet', 'stamps', 'play', 'learn'];
 
+// The whole site as a container, the same line /run shows.
+const DOCKER_CMD = 'docker run --rm -p 8080:8080 ghcr.io/sbmagar13/sagarbudhathoki.com';
+
 // A question gets an answer pinned above the results: the query ends with
 // "?" or starts with "ask ", and is at least this long. askSite() runs here
 // in the browser over the career record, so the row is there before the
@@ -284,6 +287,34 @@ export default function Palette() {
         keys: 'copy url link share clipboard',
         run: () => {
           navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
+          return 'Copied.';
+        },
+      },
+      {
+        id: 'act-runbook',
+        title: 'Run the runbook checks',
+        hint: 'DNS, the edge, the last deploy, the probe, GitHub, from this browser, in order.',
+        group: 'action',
+        href: '#',
+        keys: 'runbook checks diagnose down outage dns edge deploy probe github',
+        // The runbook reads its query on mount, so it takes the long way
+        // round, as a true thing does.
+        run: () => window.location.assign('/runbook/?run=1'),
+      },
+      {
+        id: 'act-docker',
+        title: 'Copy the docker command',
+        hint: `${DOCKER_CMD}, to the clipboard.`,
+        group: 'action',
+        href: '#',
+        keys: 'docker container image run ghcr pull copy clipboard ship',
+        run: () => {
+          try {
+            navigator.clipboard.writeText(DOCKER_CMD).catch(() => undefined);
+          } catch {
+            // No clipboard here; the hint still shows the command.
+          }
+          unlockDiscovery('run');
           return 'Copied.';
         },
       },

@@ -246,6 +246,12 @@ export const DISCOVERIES: Record<string, Discovery> = {
     detail: 'You saw the whole system with its lights on: the edge, the deploys, the probe, the grader, the image, all live.',
     hint: 'There is a diagram where every light is real.',
   },
+  'shared-status': {
+    id: 'shared-status',
+    title: 'Posted It',
+    detail: 'You took the status page with you as a picture. The numbers in it were measured a minute ago; the picture is as honest as they were.',
+    hint: 'The status page can leave as an image.',
+  },
   run: {
     id: 'run',
     title: 'Shipped',

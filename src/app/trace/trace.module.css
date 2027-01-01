@@ -1,6 +1,12 @@
 /* /trace: hops as rows of a waterfall on one axis, a small map, the headers
    as a definition list. Paper tokens; mono for the keys, codes and numbers.
-   Heights are fixed wherever a value arrives later, so nothing shifts. */
+   Heights are fixed wherever a value arrives later, so nothing shifts.
+
+   Motion, all of it transform and opacity, all of it off under reduced
+   motion: when a trace lands, the rows fill in order (each row's bar
+   160 ms after the one above, its note 80 ms after its bar), and one packet
+   rides the arc on the map there and back in the measured round trip,
+   stretched so a 50 ms trip reads as about 1.2 s. */
 
 .trace {
   max-width: 72rem;
@@ -86,7 +92,16 @@
   text-overflow: ellipsis;
 }
 
-/* Bars keep their place and size in layout; only the scale animates. */
+/* Words in the track fade in at their row's turn once a trace has landed;
+   --i is the row's index, set on the hop. */
+.trackWord[data-in] {
+  animation: fade 0.3s ease both;
+  animation-delay: calc(var(--i, 0) * 160ms);
+}
+
+/* Bars keep their place and size in layout; only the scale animates. A bar
+   is mounted when its value lands (and remounted on every trace), so the
+   fill runs from zero each time, in row order. */
 .bar {
   position: absolute;
   top: 0;
@@ -95,11 +110,18 @@
   border-radius: 3px;
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .bar[data-on] {
   transform: scaleX(1);
+  animation: grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 160ms);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .barSolid {
@@ -136,6 +158,19 @@
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--ink-2);
+}
+
+/* The note fades up 80 ms after its row's bar starts to fill. */
+.hopNote[data-in] {
+  animation: noteIn 0.36s ease both;
+  animation-delay: calc(var(--i, 0) * 160ms + 80ms);
+}
+
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
 }
 
 @media (max-width: 760px) {
@@ -342,6 +377,19 @@
   }
 }
 
+/* The packet: a dot of 8 px (its radius is set from the map's rendered
+   width, so it is the same size at every frame). It is hidden at rest,
+   where it sits under the dot it left from, and shown in flight. */
+.packet {
+  fill: var(--signal);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.packet[data-on] {
+  opacity: 1;
+}
+
 .overlay {
   position: absolute;
   inset: 0;
@@ -519,12 +567,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar,
   .again {
     transition: none;
   }
   .arc,
-  .arcOrigin {
+  .arcOrigin,
+  .bar[data-on],
+  .trackWord[data-in],
+  .hopNote[data-in] {
     animation: none;
+  }
+  .packet {
+    display: none;
   }
 }

@@ -301,6 +301,21 @@ export default function ColophonPage() {
               <time dateTime="2027-01-01">1 Jan 2027</time>
             </span>
             <div>
+              Motion with meaning. On <A href="/trace">the trace</A> a packet travels your request&apos;s
+              arc at the measured round trip; on <A href="/verify">verify</A> the digests resolve from
+              noise as they are computed and the full check fills a bar by the megabyte; <A href="/system">the
+              system</A> powers on node by node as each fact lands. On <A href="/status">status</A> the
+              thirty-day strip can be scrubbed, with the tiles rolling back to the chosen day, the last
+              deploy can be replayed sixty times faster from its real step timings, and the page can leave
+              as an image. The home page says when a real browser last walked the site. The palette can run
+              the runbook and copy the docker command.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2027-01-01">1 Jan 2027</time>
+            </span>
+            <div>
               The site reviews itself. On the first of each month it drafts the review every SRE team
               holds, from everything it recorded about the month before, and keeps it under{' '}
               <A href="/reports">reports</A>; the decisions are written by hand. The{' '}

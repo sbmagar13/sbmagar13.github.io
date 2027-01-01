@@ -27,6 +27,7 @@ import {
   durationMs,
   incidentMs,
   leadMs,
+  percent,
   QUALITY_BRANCH_URL,
   QUALITY_WORKFLOW_URL,
   axeTotal,
@@ -46,6 +47,8 @@ import {
 import { loadIncidents, loadJobs, loadProbes, loadQuality, loadRuns } from '@/lib/statusLive';
 import type { JourneyRun } from '@/lib/journeys';
 import Journeys from './Journeys';
+import ShareStatus, { type ShareData } from './ShareStatus';
+import Replay from './Replay';
 import { GITHUB_STATUS_PAGE, INDICATOR_WORD, componentWord, loadUpstream, type Upstream } from '@/lib/upstream';
 import styles from './status.module.css';
 
@@ -177,13 +180,50 @@ function Tile({
   );
 }
 
-function Strip({ a }: { a: Availability }) {
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The thirty-day strip, and a way to scrub it: point at a day, or move
+// along it with the arrow keys, and the availability tiles roll back to
+// what they said at the end of that day. Release, or Escape, and they
+// return to now.
+function Strip({
+  a,
+  scrubbable,
+  scrubIndex,
+  onScrub,
+}: {
+  a: Availability;
+  scrubbable: boolean;
+  scrubIndex: number | null;
+  onScrub: (i: number | null) => void;
+}) {
   const failDays = a.days.filter((d) => d.ok < d.probes).length;
   const label = a.probes
-    ? `Thirty days, one column a day. ${failDays === 0 ? 'No day had a failed probe.' : `${failDays} ${failDays === 1 ? 'day' : 'days'} had a failed probe.`}`
+    ? `Thirty days, one column a day. ${failDays === 0 ? 'No day had a failed probe.' : `${failDays} ${failDays === 1 ? 'day' : 'days'} had a failed probe.`}${scrubbable ? ' Use the arrow keys to read the numbers as of an earlier day.' : ''}`
     : 'Thirty days, one column a day, no probes yet.';
+  const onKey = (e: React.KeyboardEvent) => {
+    if (!scrubbable) return;
+    const last = a.days.length - 1;
+    const cur = scrubIndex ?? last;
+    if (e.key === 'ArrowLeft') onScrub(Math.max(0, cur - 1));
+    else if (e.key === 'ArrowRight') onScrub(cur + 1 >= last ? null : cur + 1);
+    else if (e.key === 'Home') onScrub(0);
+    else if (e.key === 'End' || e.key === 'Escape') onScrub(null);
+    else return;
+    e.preventDefault();
+  };
   return (
-    <div className={styles.strip} role="img" aria-label={label} data-testid="status-strip">
+    <div
+      className={styles.strip}
+      role={scrubbable ? 'group' : 'img'}
+      aria-label={label}
+      data-testid="status-strip"
+      data-scrubbing={scrubIndex !== null ? '' : undefined}
+      tabIndex={scrubbable ? 0 : undefined}
+      onKeyDown={onKey}
+      onPointerLeave={() => scrubbable && onScrub(null)}
+      onBlur={() => scrubbable && onScrub(null)}
+    >
       {a.days.map((d, i) => {
         const ratio = d.probes ? d.ok / d.probes : 0;
         return (
@@ -193,6 +233,8 @@ function Strip({ a }: { a: Availability }) {
             data-empty={d.probes === 0 ? '' : undefined}
             data-fail={d.probes && d.ok < d.probes ? '' : undefined}
             data-today={i === a.days.length - 1 ? '' : undefined}
+            data-scrub={scrubIndex === i ? '' : undefined}
+            onPointerEnter={() => scrubbable && onScrub(i === a.days.length - 1 ? null : i)}
             title={
               d.probes
                 ? `${DAY_UTC.format(d.day)}: ${d.ok} of ${d.probes} probes up`
@@ -414,6 +456,12 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
   }, [active]);
 
   const a = useMemo(() => availability(log, now), [log, now]);
+  // Scrubbing the strip: the index of the day under the pointer (or the
+  // keyboard), and the numbers as they stood at the end of that day.
+  const [scrubIndex, setScrubIndex] = useState<number | null>(null);
+  const scrubDay = scrubIndex !== null ? a.days[scrubIndex] ?? null : null;
+  const scrubAt = scrubDay ? Math.min(now, scrubDay.day + DAY_MS - 1) : null;
+  const aView = useMemo(() => (scrubAt !== null ? availability(log, scrubAt) : a), [log, scrubAt, a]);
   const d: Dora = useMemo(() => dora(runs, now), [runs, now]);
   const shown = runs.slice(0, SHOWN);
   const openIncident = incidents.find((i) => !i.closed) ?? null;
@@ -426,8 +474,8 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
   // Before the log arrives, the snapshot's last row stands in for it.
   const probe = snapshot.probe;
   const haveProbes = log ? a.probes > 0 : Boolean(probe);
-  const ratio = log ? a.ratio : probe ? probe.ok / probe.probes : 1;
-  const leftMin = log ? a.leftMin : probe ? Math.max(0, BUDGET_MIN - ((probe.probes - probe.ok) * probe.interval) / 60) : BUDGET_MIN;
+  const ratio = log ? aView.ratio : probe ? probe.ok / probe.probes : 1;
+  const leftMin = log ? aView.leftMin : probe ? Math.max(0, BUDGET_MIN - ((probe.probes - probe.ok) * probe.interval) / 60) : BUDGET_MIN;
   const lastAt = log ? (a.last ? a.last[0] * 1000 : null) : probe ? probe.at * 1000 : null;
   const lastTtfb = log ? a.last?.[2] : probe?.ttfb;
   const lastTotal = log ? a.last?.[3] : probe?.total;
@@ -436,6 +484,23 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
 
   // The newest measurement: the live log once it is here, else the build snapshot.
   const live = latestQuality(quality);
+  const lastGood = runs.find((r) => r.ok) ?? null;
+  const shareData: ShareData = {
+    up: haveProbes ? up : null,
+    ratio: haveProbes ? a.ratio : null,
+    leftMin: a.leftMin,
+    budgetMin: BUDGET_MIN,
+    lastSha: lastGood ? lastGood.sha.slice(0, 7) : null,
+    lastMsg: lastGood ? lastGood.msg : null,
+    frequency: d.perDay >= 1 ? `${d.perDay.toFixed(1)} a day` : d.perDay * 7 >= 1 ? `${(d.perDay * 7).toFixed(1)} a week` : `${(d.perDay * 30).toFixed(1)} a month`,
+    lead: d.leadMs === null ? null : duration(d.leadMs),
+    failRate: `${(d.failRate * 100).toFixed(1)}%`,
+    restore: d.failures === 0 ? 'nothing to restore' : d.restoreMs === null ? null : duration(d.restoreMs),
+    bands: { frequency: BAND_WORD[d.bands.frequency], lead: BAND_WORD[d.bands.lead], fail: BAND_WORD[d.bands.fail], restore: BAND_WORD[d.bands.restore] },
+    journeys: snapshot.journeys ? { passed: snapshot.journeys.passed, total: snapshot.journeys.total } : null,
+    quality: null,
+    at: now,
+  };
   const qsnap = snapshot.quality;
   const qRun: { sha: string | null; at: string; lighthouse: Record<string, Partial<LighthouseScore>>; axe: QualityRun['axe']; issue?: QualityRun['issue'] } | null = live ?? qsnap;
   const qPages = qRun ? Object.keys(qRun.lighthouse).filter((p) => p in PAGE_NAME) : [];
@@ -444,6 +509,7 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
     return xs.length ? Math.min(...xs) : null;
   };
   const axeN = qRun ? axeTotal(qRun.axe) : null;
+  shareData.quality = qRun ? { perf: qRun.lighthouse['/']?.perf ?? null, axe: axeN } : null;
 
   return (
     <div className={styles.status}>
@@ -498,7 +564,9 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
             }
             note={
               log
-                ? `${a.ok} of ${a.probes} probes up over ${a.daysMeasured} ${a.daysMeasured === 1 ? 'day' : 'days'} measured`
+                ? scrubDay
+                  ? `as of ${DAY_UTC.format(scrubDay.day)}: ${aView.ok} of ${aView.probes} probes up over the thirty days before`
+                  : `${a.ok} of ${a.probes} probes up over ${a.daysMeasured} ${a.daysMeasured === 1 ? 'day' : 'days'} measured`
                 : probe
                   ? `${probe.ok} of ${probe.probes} probes up, as of the last build`
                   : `the objective is ${(SLO * 100).toFixed(1)} percent`
@@ -528,8 +596,16 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
             note={haveProbes && lastTotal ? `to the first byte of the home page, ${lastTotal} ms for the whole of it` : 'first byte of the home page, from the runner'}
           />
         </ul>
-        <Strip a={a} />
+        <Strip a={a} scrubbable={Boolean(log && a.probes)} scrubIndex={scrubIndex} onScrub={setScrubIndex} />
+        <p className={styles.scrub} data-testid="status-scrub" aria-live="polite">
+          {scrubDay
+            ? `As of ${DAY_UTC.format(scrubDay.day)}: ${scrubDay.probes ? `${scrubDay.ok} of ${scrubDay.probes} probes up that day, ` : 'no probes that day, '}${percent(aView.ratio)}% over the thirty days before, ${aView.leftMin.toFixed(1)} of ${BUDGET_MIN.toFixed(1)} min of budget left. Release to return to now.`
+            : log && a.probes
+              ? 'Point at a day, or use the arrow keys, to read the numbers as they stood then.'
+              : ''}
+        </p>
         <Spark a={a} />
+        <ShareStatus data={shareData} />
         <p className={styles.foot} data-testid="status-source">
           {probeState === 'live'
             ? 'Live from the probe log.'
@@ -663,6 +739,7 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
           Deploys
         </h2>
         {active ? <Deploying run={active} steps={steps} watch={watch} now={now} /> : null}
+        <Replay run={lastGood} />
         <ol className={styles.runs} data-cascade="" data-testid="status-runs">
           {shown.map((r) => {
             const dur = durationMs(r);

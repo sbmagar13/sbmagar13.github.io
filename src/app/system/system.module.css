@@ -1,8 +1,13 @@
 /* /system: one diagram with the lights on, and the same twelve parts as a
    list. Paper tokens; mono for the state words and the notes; 1px strokes
-   and 3px radii, as on /status. The only motion is a dash moving along a
-   live edge and a dot breathing on a busy node, both on stroke-dashoffset
-   or opacity, and reduced motion stops both. */
+   and 3px radii, as on /status. The motion is a power-on: a node lights
+   when its fact arrives (its border settles from the rule colour to its
+   state colour, the group eases from 1.02 to 1, the state word and the
+   note fade in), a dash moves along an edge from the moment it goes live,
+   a row in the list fades its fact up, and the summary is underlined once
+   every part has been read. Transform, opacity, stroke and a background
+   size; nothing moves the layout, and reduced motion lands every state
+   at once. */
 
 .system {
   max-width: 72rem;
@@ -25,6 +30,28 @@
 
 .summary[data-state='down'] {
   font-weight: 600;
+}
+
+/* A 1px line under the sentence, drawn left to right once every part has
+   been read; the background trick the inline links use, cloned across
+   line breaks. */
+.summaryText {
+  background-image: linear-gradient(var(--ink-3), var(--ink-3));
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-position: 0 calc(100% - 0.05em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.summary[data-done] .summaryText {
+  animation: draw 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes draw {
+  to {
+    background-size: 100% 1px;
+  }
 }
 
 /* ---- the diagram ------------------------------------------------------------ */
@@ -68,10 +95,55 @@
   fill: var(--ink-3);
 }
 
+/* The light: keyed on data-lit, so it plays the moment the fact arrives,
+   not on page load. The scale needs the group's own box as its origin; the
+   position is a transform attribute on the parent group, which this CSS
+   transform leaves alone. */
+.gNode {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gNode[data-lit] {
+  animation: light 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes light {
+  from {
+    transform: scale(1.02);
+  }
+}
+
 .nRect {
   fill: var(--paper-2);
   stroke: var(--rule);
   stroke-width: 1;
+}
+
+/* The border settles from the rule colour to whatever the state sets; the
+   end keyframe is left out, so each state's own stroke and fill are it. */
+.gNode[data-lit] .nRect {
+  animation: litRect 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes litRect {
+  from {
+    stroke: var(--rule);
+    fill: var(--paper-2);
+  }
+}
+
+/* The state word, its dot and the note fade in with the fact. */
+.gNode[data-lit] .nState,
+.gNode[data-lit] .nDot,
+.gNode[data-lit] .nNote {
+  animation: fact 0.32s ease-out;
+}
+
+@keyframes fact {
+  from {
+    opacity: 0;
+  }
 }
 
 .gNode[data-state='busy'] .nRect {
@@ -143,7 +215,9 @@
 }
 
 .gNode[data-state='busy'] .nDot {
-  animation: breathe 1.2s ease-in-out infinite;
+  animation:
+    fact 0.32s ease-out,
+    breathe 1.2s ease-in-out infinite;
 }
 
 @keyframes breathe {
@@ -163,6 +237,8 @@
   stroke: var(--ink-2);
 }
 
+/* Dashes only while live, and the animation is declared here and nowhere
+   else, so it starts from the source end at the moment the attribute lands. */
 .edge[data-live] {
   stroke-dasharray: 4 6;
   animation: flow 1.6s linear infinite;
@@ -246,6 +322,21 @@
   border: 1px solid var(--rule);
   border-radius: 3px;
   background: var(--paper-2);
+  transition: border-color 0.32s ease;
+}
+
+/* When the state lands, the pill and the note fade up 4px; the title and
+   the link hold still, so the row itself never blinks. */
+.node[data-lit] .pill,
+.node[data-lit] .note {
+  animation: factUp 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes factUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .node[data-state='busy'] {
@@ -372,5 +463,22 @@
   .gNode[data-state='busy'] .nDot,
   .pillDot {
     animation: none;
+  }
+  /* States land at once: no light, no fade, and the underline is simply there. */
+  .gNode[data-lit],
+  .gNode[data-lit] .nRect,
+  .gNode[data-lit] .nState,
+  .gNode[data-lit] .nDot,
+  .gNode[data-lit] .nNote,
+  .node[data-lit] .pill,
+  .node[data-lit] .note {
+    animation: none;
+  }
+  .node {
+    transition: none;
+  }
+  .summary[data-done] .summaryText {
+    animation: none;
+    background-size: 100% 1px;
   }
 }

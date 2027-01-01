@@ -8,6 +8,10 @@
 // build snapshot (the newest deploy, the last probe) and marks the rest as
 // reading; nothing in render touches the window, the clock or the network.
 // The diagram and the list under it are drawn from the same node array.
+// A node keeps its pending look until its fact arrives, then lights (the
+// attribute data-lit; the CSS does the rest); a request edge flows once both
+// of its ends have answered, a deploy edge while a deploy runs; the summary
+// is underlined once every part has been read.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@/components/Site/Link';
@@ -26,6 +30,7 @@ import {
   type EdgeResult,
   type Fetched,
   type NodeId,
+  type SystemEdge,
   type SystemNode,
   type SystemSnapshot,
   type Visitor,
@@ -108,24 +113,38 @@ function wrap(s: string, max: number, lines: number): string[] {
   return out;
 }
 
+// A node is lit once its fact has arrived, whatever the fact says.
+const lit = (n: SystemNode) => n.state !== 'pending';
+
+// A request edge carries traffic once both of its ends have answered and
+// neither is down or unread; a deploy edge only while a deploy runs.
+function edgeLive(e: SystemEdge, byId: Record<NodeId, SystemNode>, deploying: boolean): boolean {
+  if (e.flow === 'deploy') return deploying;
+  if (e.flow !== 'request') return false;
+  const flowing = (id: NodeId) => lit(byId[id]) && byId[id].state !== 'down' && byId[id].state !== 'unknown';
+  return flowing(e.from) && flowing(e.to);
+}
+
 function NodeBox({ n, plain = false }: { n: SystemNode; plain?: boolean }) {
   const { x, y } = POS[n.id];
   const lines = wrap(n.note, NOTE_CHARS, 2);
   return (
-    <g className={styles.gNode} data-state={n.state} data-node={n.id} transform={`translate(${x} ${y})`}>
-      {plain ? null : <rect className={styles.nRect} width={NODE_W} height={NODE_H} rx={3} />}
-      <text className={styles.nTitle} x={12} y={27}>
-        {n.title}
-      </text>
-      <circle className={styles.nDot} cx={NODE_W - 16} cy={22} r={3.5} />
-      <text className={styles.nState} x={12} y={47}>
-        {STATE_WORD[n.state]}
-      </text>
-      {lines.map((l, k) => (
-        <text key={k} className={styles.nNote} x={12} y={67 + k * 15}>
-          {l}
+    <g transform={`translate(${x} ${y})`}>
+      <g className={styles.gNode} data-state={n.state} data-node={n.id} data-lit={lit(n) ? '' : undefined}>
+        {plain ? null : <rect className={styles.nRect} width={NODE_W} height={NODE_H} rx={3} />}
+        <text className={styles.nTitle} x={12} y={27}>
+          {n.title}
         </text>
-      ))}
+        <circle className={styles.nDot} cx={NODE_W - 16} cy={22} r={3.5} />
+        <text className={styles.nState} x={12} y={47}>
+          {STATE_WORD[n.state]}
+        </text>
+        {lines.map((l, k) => (
+          <text key={k} className={styles.nNote} x={12} y={67 + k * 15}>
+            {l}
+          </text>
+        ))}
+      </g>
     </g>
   );
 }
@@ -153,7 +172,7 @@ function Diagram({ nodes, deploying, label }: { nodes: SystemNode[]; deploying: 
         const key = `${e.from}>${e.to}`;
         const p = PATHS[key];
         if (!p) return null;
-        const live = e.flow === 'request' || (e.flow === 'deploy' && deploying);
+        const live = edgeLive(e, byId, deploying);
         return (
           <g key={key}>
             <polyline
@@ -183,7 +202,7 @@ function Diagram({ nodes, deploying, label }: { nodes: SystemNode[]; deploying: 
 function NodeRow({ n }: { n: SystemNode }) {
   const label = `${n.title}: ${n.linkLabel}`;
   return (
-    <li className={styles.node} data-testid={`system-node-${n.id}`} data-state={n.state} data-lane={n.lane}>
+    <li className={styles.node} data-testid={`system-node-${n.id}`} data-state={n.state} data-lane={n.lane} data-lit={lit(n) ? '' : undefined}>
       <div className={styles.nodeHead}>
         <span className={styles.nodeTitle}>{n.title}</span>
         <span className={styles.pill} data-state={n.state}>
@@ -293,6 +312,7 @@ export default function System({ snapshot }: { snapshot: SystemSnapshot }) {
   );
   const line = summary(nodes);
   const deploying = nodes.some((n) => n.id === 'deploy' && n.state === 'busy');
+  const allRead = nodes.every(lit);
 
   // Having seen the whole picture lit is its own stamp.
   useEffect(() => {
@@ -305,8 +325,8 @@ export default function System({ snapshot }: { snapshot: SystemSnapshot }) {
 
   return (
     <div className={styles.system}>
-      <p className={styles.summary} data-testid="system-summary" data-state={line.state} aria-live="polite">
-        {line.sentence}
+      <p className={styles.summary} data-testid="system-summary" data-state={line.state} data-done={allRead ? '' : undefined} aria-live="polite">
+        <span className={styles.summaryText}>{line.sentence}</span>
       </p>
 
       <figure className={styles.figure}>

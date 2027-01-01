@@ -550,3 +550,33 @@
   text-transform: uppercase;
   color: var(--signal);
 }
+
+/* ---- scrubbing the strip --------------------------------------------------- */
+
+.strip[tabindex] {
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.strip:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.day[data-scrub] {
+  outline: 1px solid var(--signal);
+  outline-offset: 1px;
+}
+
+.strip[data-scrubbing] .day:not([data-scrub]) .dayBar {
+  opacity: 0.55;
+}
+
+.scrub {
+  min-height: 1.45rem;
+  margin: 0.45rem 0 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}

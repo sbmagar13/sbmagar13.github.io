@@ -225,6 +225,29 @@ test.describe('system', () => {
     await expect(summaryLine).toHaveText('Everything that could be read is up. Five parts could not be read.');
   });
 
+  test('the power-on: twelve lit groups in the diagram, the summary underlined, and the same under reduced motion', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the diagram is hidden on phones');
+    const f = fixtures();
+    await healthy(page, f);
+    await page.goto('/system/');
+    for (const id of IDS) await expect(node(page, id)).not.toHaveAttribute('data-state', 'pending', { timeout: 15_000 });
+    const diagram = page.getByTestId('system-diagram');
+    await expect(diagram.locator('g[data-node][data-lit]')).toHaveCount(12);
+    await expect(diagram.locator('g[data-node]:not([data-lit])')).toHaveCount(0);
+    // The request flows once its ends have answered; the deploy edges stay still.
+    await expect(diagram.locator('[data-flow="request"][data-live]')).toHaveCount(2);
+    await expect(diagram.locator('[data-flow="deploy"][data-live]')).toHaveCount(0);
+    await expect(page.getByTestId('system-summary')).toHaveAttribute('data-done', '');
+    for (const id of IDS) await expect(node(page, id)).toHaveAttribute('data-lit', '');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/system/');
+    for (const id of IDS) await expect(node(page, id)).not.toHaveAttribute('data-state', 'pending', { timeout: 15_000 });
+    await expect(diagram.locator('g[data-node][data-lit]')).toHaveCount(12);
+    await expect(page.getByTestId('system-summary')).toHaveText('Everything is up.');
+    await expect(page.getByTestId('system-summary')).toHaveAttribute('data-done', '');
+  });
+
   test('mobile: the diagram is hidden, the list is there, and nothing scrolls sideways', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the mobile project only');
     const f = fixtures();

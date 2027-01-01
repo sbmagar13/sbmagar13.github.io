@@ -210,6 +210,26 @@ export default function Runbook() {
     unlockDiscovery('runbook');
   }, [all, runOne]);
 
+  // /runbook/?run=1 (the palette's "Run the runbook checks") starts the
+  // run once after mount, then drops the query so a reload does not run
+  // it again. Read from the window in an effect, never during render.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current) return;
+    let params: URLSearchParams;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch {
+      return;
+    }
+    if (params.get('run') !== '1') return;
+    autoRan.current = true;
+    params.delete('run');
+    const rest = params.toString();
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+    void runAll();
+  }, [runAll]);
+
   const line = overall(CHECKS.map((c) => results[c.id]));
 
   return (

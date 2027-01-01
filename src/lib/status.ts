@@ -254,7 +254,9 @@ export interface Availability {
 /** Availability over the last WINDOW_DAYS days of the log, as of `now`. */
 export function availability(log: ProbeLog | null, now: number): Availability {
   const from = now - WINDOW_DAYS * DAY;
-  const pts = (log?.points ?? []).filter((p) => p[0] * 1000 >= from).sort((a, b) => a[0] - b[0]);
+  // Bounded on both sides: "as of" an earlier moment must not see the
+  // probes that came after it (the strip can be scrubbed into the past).
+  const pts = (log?.points ?? []).filter((p) => p[0] * 1000 >= from && p[0] * 1000 <= now).sort((a, b) => a[0] - b[0]);
   const interval = log?.interval ?? 900;
   const ok = pts.filter((p) => p[1] === 200).length;
   const fails = pts.length - ok;

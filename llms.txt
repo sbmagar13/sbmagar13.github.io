@@ -22,7 +22,7 @@ This site is a static Next.js export. The homepage is a working model of the pla
 - [Map](https://sagarbudhathoki.com/map/): every page of the site on one floor plan; visited rooms are inked in the visitor's browser only, with a "forget me" button that clears every key the site wrote
 - Search: Cmd K or Ctrl K on any page opens a palette over a build-time index (/search.json) of every page, game, tool, glossary term, port, status code, exit code, fact and post
 - [Vim Dojo](https://sagarbudhathoki.com/vim/): interactive Vim trainer, ten levels
-- Stamps: thirty-seven small achievements across the site (playing well, taking the home page down, finding the console, being there at 3 am), listed at the bottom of /play/; stored in the visitor's browser only
+- Stamps: thirty-eight small achievements across the site (playing well, taking the home page down, finding the console, being there at 3 am), listed at the bottom of /play/; stored in the visitor's browser only
 
 ## Site
 

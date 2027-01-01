@@ -1,7 +1,7 @@
 // The error budget policy, enforced. Runs at the start of every deploy from
 // main (.github/workflows/deploy.yml): reads the probe log from the status
 // branch, works out how much of the thirty-day error budget is left, and
-// refuses to ship when it is spent, unless the commit message carries
+// refuses to ship when it is spent, unless the commit subject carries
 // [budget] (the override, for a fix that should go out anyway). A rollback
 // never goes through this gate. The point is the one every SRE book makes
 // and few sites act on: when the budget is gone, reliability work comes
@@ -61,7 +61,9 @@ const interval = typeof log?.interval === 'number' ? log.interval : 900;
 const failed = process.env.BUDGET_FAKE_FAILED ? Number(process.env.BUDGET_FAKE_FAILED) : pts.filter((p) => p[1] !== 200).length;
 const burned = (failed * interval) / 60;
 const left = Math.max(0, BUDGET_MIN - burned);
-const override = message().includes(OVERRIDE);
+// The override has to be in the subject line, so a commit body that merely
+// talks about the policy does not lift it.
+const override = message().split('\n')[0].includes(OVERRIDE);
 
 console.log(
   `[budget] ${pts.length} probes in the window, ${failed} failed, ${burned.toFixed(1)} of ${BUDGET_MIN.toFixed(1)} min burned, ${left.toFixed(1)} min left${override ? ` (override ${OVERRIDE} present)` : ''}`,

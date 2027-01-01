@@ -41,6 +41,8 @@ export function buildWings(posts: PostRef[]): Wing[] {
         { path: '/machines', title: 'For machines', note: 'everything here a program can read' },
         { path: '/system', title: 'System', note: 'how this site runs, every light live' },
         { path: '/verify', title: 'Verify', note: 'is this the real site' },
+        { path: '/reports', title: 'Reports', note: 'the monthly review, drafted by the system' },
+        { path: '/accessibility', title: 'Accessibility', note: 'measured, not claimed' },
         { path: '/colophon', title: 'Colophon' },
         { path: '/map', title: 'Map', note: 'you are standing in it' },
       ],

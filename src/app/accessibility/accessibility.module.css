@@ -1,0 +1,114 @@
+/* /accessibility: the statement on the paper tokens. The section rhythm,
+   the tiles, the prose measure, the foot and the links come from
+   status.module.css (imported as `shared` by the component). This file
+   holds what is particular to this page: a three-up tile row, the list of
+   findings, and the small marks. */
+
+.statement {
+  padding-bottom: 1rem;
+}
+
+/* Three tiles, not four: the shared grid is four wide, so the row is
+   retuned here with enough specificity to win regardless of bundle order. */
+.statement .three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 860px) {
+  .statement .three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .statement .three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- the findings ------------------------------------------------------- */
+
+.intro {
+  margin: 1.25rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.items {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.impact {
+  min-width: 5.5em;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.impact[data-impact='critical'],
+.impact[data-impact='serious'] {
+  color: var(--signal);
+}
+
+.rule {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.9em;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.rule:hover {
+  text-decoration-color: var(--signal);
+}
+
+.where {
+  overflow-wrap: anywhere;
+}
+
+.path {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+  padding: 0.05em 0.35em;
+  border-radius: 3px;
+  background: var(--paper-3);
+  color: var(--ink);
+}
+
+.none {
+  margin: 1.25rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* ---- small marks -------------------------------------------------------- */
+
+.mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
+}

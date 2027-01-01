@@ -55,6 +55,11 @@ export default function SiteFooter() {
             </Link>
           </li>
           <li>
+            <Link href="/accessibility" className={styles.link}>
+              Accessibility
+            </Link>
+          </li>
+          <li>
             <Link href="/colophon" className={styles.link}>
               Colophon
             </Link>

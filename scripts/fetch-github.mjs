@@ -284,6 +284,35 @@ async function fetchJourneysSummary() {
   }
 }
 
+// The monthly reviews: the index and each month's Markdown from the reports
+// branch (scripts/report.mjs, .github/workflows/report.yml), written to
+// src/data/reports.json for /reports to render. Kept as is when the branch
+// cannot be read, so a flaky fetch never drops a month.
+const REPORTS_PATH = path.join(ROOT, 'src', 'data', 'reports.json');
+async function fetchReports() {
+  try {
+    const index = await fetchJson(
+      `https://raw.githubusercontent.com/${SITE_REPO}/reports/index.json`,
+      { Accept: 'application/json' }
+    );
+    if (!Array.isArray(index.reports)) return null;
+    const reports = [];
+    for (const r of index.reports) {
+      if (!r || typeof r.month !== 'string') continue;
+      const res = await fetch(`https://raw.githubusercontent.com/${SITE_REPO}/reports/${r.month}.md`, {
+        headers: { 'User-Agent': 'brain-portfolio-build' },
+      });
+      if (!res.ok) continue;
+      reports.push({ month: r.month, title: r.title, draftedAt: r.draftedAt, markdown: await res.text() });
+    }
+    reports.sort((a, b) => (a.month < b.month ? 1 : -1));
+    return reports;
+  } catch (error) {
+    warn(`could not fetch the monthly reviews: ${error.message}`);
+    return null;
+  }
+}
+
 // The commit this build is of: the sha the deploy workflow is building (and
 // the tag the container image gets), or HEAD when building by hand.
 function buildInfo() {
@@ -343,6 +372,16 @@ async function main() {
   // failed run leaves the previous timestamp honest.
   if (repos !== null || commit || post || deploys || probe) {
     result.generatedAt = new Date().toISOString();
+  }
+
+  const reports = await fetchReports();
+  if (reports && reports.length) {
+    try {
+      fs.writeFileSync(REPORTS_PATH, `${JSON.stringify({ generatedAt: new Date().toISOString(), reports }, null, 2)}\n`);
+      console.log(`[fetch-github] wrote reports.json (${reports.length} ${reports.length === 1 ? 'month' : 'months'})`);
+    } catch (error) {
+      warn(`could not write ${REPORTS_PATH}: ${error.message} (keeping existing file)`);
+    }
   }
 
   try {

@@ -3,6 +3,7 @@ import { getAllBlogPosts, getAllTags } from "@/lib/blog";
 import { GAMES } from "@/app/play/games";
 import { LEARN } from "@/app/learn/pages";
 import { TOOLS } from "@/app/tools/tools";
+import reports from "@/data/reports.json";
 
 export const dynamic = "force-static";
 
@@ -73,6 +74,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/machines/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/system/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/verify/`, lastModified: statusDate, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/accessibility/`, lastModified: new Date("2027-01-01"), changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/reports/`, lastModified: new Date("2027-01-01"), changeFrequency: "monthly", priority: 0.6 },
+    ...(reports as { reports: { month: string; draftedAt: string }[] }).reports.map((r) => ({
+      url: `${SITE_URL}/reports/${r.month}/`,
+      lastModified: new Date(r.draftedAt),
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
+    })),
     ...blogEntries,
     ...tagEntries,
     { url: `${SITE_URL}/writing/redis-keys-outage/`, lastModified, changeFrequency: "yearly", priority: 0.8 },

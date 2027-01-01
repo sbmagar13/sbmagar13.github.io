@@ -1,0 +1,69 @@
+name: Draft the monthly review
+
+# On the first of each month, draft the review of the month before from
+# everything the site recorded about itself (scripts/report.mjs) and keep
+# it on the `reports` branch, one Markdown file a month plus an index. Then
+# dispatch a deploy so /reports renders it. The decisions are the human's:
+# they go in content/reports/<month>.md on main and show under the draft.
+
+on:
+  schedule:
+    - cron: '23 6 1 * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: 'Month to draft, as YYYY-MM (default: last month)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: 'report'
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Draft
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: node scripts/report.mjs "$RUNNER_TEMP/reports" ${{ inputs.month }}
+
+      - name: Keep it on the reports branch
+        run: |
+          git config user.name "report"
+          git config user.email "report@users.noreply.github.com"
+          if git fetch --quiet origin reports; then
+            git checkout --quiet -B reports origin/reports
+          else
+            git checkout --quiet --orphan reports
+            git rm -rfq .
+          fi
+          cp "$RUNNER_TEMP"/reports/*.md "$RUNNER_TEMP"/reports/*.json .
+          node -e '
+            const fs = require("fs");
+            const months = fs.readdirSync(".").filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))).sort((a, b) => (a.month < b.month ? 1 : -1));
+            fs.writeFileSync("index.json", JSON.stringify({ v: 1, reports: months }, null, 2) + "\n");
+          '
+          git add -- *.md *.json
+          git commit --quiet -m "review $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "nothing new"
+          git push --quiet origin reports
+
+      - name: Deploy so the site renders it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --ref main

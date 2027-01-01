@@ -301,6 +301,18 @@ export default function ColophonPage() {
               <time dateTime="2027-01-01">1 Jan 2027</time>
             </span>
             <div>
+              The site reviews itself. On the first of each month it drafts the review every SRE team
+              holds, from everything it recorded about the month before, and keeps it under{' '}
+              <A href="/reports">reports</A>; the decisions are written by hand. The{' '}
+              <A href="/accessibility">accessibility statement</A> shows what the grader found rather than
+              what a statement usually claims. Dependencies update themselves weekly, as pull requests.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
+              <time dateTime="2027-01-01">1 Jan 2027</time>
+            </span>
+            <div>
               The site runs itself. Six real-browser journeys walk the live site every hour and after
               every deploy, and a failing one opens an incident, since a page can answer 200 and still not
               work. The error budget has teeth: when it is spent, the deploy workflow refuses a push to main.

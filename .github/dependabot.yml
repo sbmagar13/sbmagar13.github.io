@@ -1,0 +1,23 @@
+# Dependency updates as pull requests, weekly, grouped so a week of minor
+# and patch bumps is one review rather than twenty. Each merge is a deploy,
+# which the grader and the journeys then check against the live site.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Kathmandu
+    groups:
+      minor-and-patch:
+        update-types: ['minor', 'patch']
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Kathmandu

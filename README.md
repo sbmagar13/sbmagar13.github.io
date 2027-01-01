@@ -63,6 +63,12 @@ When two probes in a row fail within an hour of a deploy from main, `scripts/pro
 
 `.github/workflows/journeys.yml` walks the live site with a real browser every hour and after every deploy: `scripts/journeys.mjs` runs the six journeys in `e2e/journeys.spec.ts` against production (`playwright.live.config.ts`), keeps the results on the orphan `journeys` branch, and opens an incident labelled `journey` when one fails. `/status` shows the last walk and the pass rate.
 
+## The monthly review
+
+`.github/workflows/report.yml` runs on the first of each month (and on demand with a `month` input): `scripts/report.mjs` drafts the review of the month before from the probe log, the deploy log, the incident issues, the rollbacks, the quality runs and the journeys, as Markdown, and keeps it on the `reports` branch with an `index.json`; the workflow then dispatches a deploy. The prebuild fetches the branch into `src/data/reports.json` and `/reports/<month>/` renders it. The human's decisions go in `content/reports/<month>.md` on main and show under the draft. `node scripts/report.mjs /tmp/reports 2026-12` drafts a month by hand.
+
+`.github/dependabot.yml` keeps npm and the Actions up to date weekly, grouped. `/accessibility` is the accessibility statement, with the grader's live numbers rather than claims.
+
 ## Integrity
 
 Right before the deploy, `scripts/integrity.mjs out` writes `out/integrity.json`, a SHA-256 and a size for every file the export serves (dotfiles, `CNAME` and the manifest itself left out). The workflow attests that file with `actions/attest-build-provenance` and copies the Sigstore bundle next to it as `out/integrity.sigstore.json`. `/verify` fetches both in the browser, hashes the page you are on and what it loaded, compares them with the manifest, checks the manifest's digest against the attested subject, and looks the entry up in the public Rekor log; the full signature check is one command:

@@ -40,7 +40,9 @@ const SNAPSHOT: Snapshot = {
   incidents: (github as { incidents?: Snapshot['incidents'] }).incidents ?? [],
   probe: github.probe,
   quality: (github as { quality?: Snapshot['quality'] }).quality ?? null,
-  journeys: (github as { journeys?: Snapshot['journeys'] }).journeys ?? null,
+  // Through unknown: a passing journey in the snapshot has no error key, and
+  // the JSON's inferred type would otherwise refuse the cast.
+  journeys: (github as unknown as { journeys?: Snapshot['journeys'] }).journeys ?? null,
   generatedAt: github.generatedAt,
 };
 

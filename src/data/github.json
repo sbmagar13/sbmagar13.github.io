@@ -11,8 +11,20 @@
     "date": "2026-07-27",
     "url": "https://blog.budhathokisagar.com.np/vim-for-devops"
   },
-  "generatedAt": "2027-01-01T10:19:05.837Z",
+  "generatedAt": "2027-01-01T11:14:17.369Z",
   "deploys": [
+    {
+      "id": 53127063779,
+      "n": 62,
+      "ok": true,
+      "started": "2027-01-01T10:41:33Z",
+      "done": "2027-01-01T10:46:54Z",
+      "commit": "2027-01-01T10:41:26Z",
+      "sha": "fa0af4d1d9800171806f5b8b75f6ceea4d392050",
+      "msg": "The site runs itself: user journeys on production every hour, an error budget with teeth, automatic rollback",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/53127063779",
+      "branch": "main"
+    },
     {
       "id": 52947418566,
       "n": 61,
@@ -713,75 +725,75 @@
   "incidents": [],
   "probe": {
     "interval": 900,
-    "at": 1798775843,
+    "at": 1798800425,
     "code": 200,
-    "ttfb": 121,
-    "total": 132,
-    "probes": 9,
-    "ok": 9
+    "ttfb": 154,
+    "total": 160,
+    "probes": 10,
+    "ok": 10
   },
   "quality": {
-    "sha": "007a6033ac88b15f0b91ca04e327b02780dddcae",
-    "at": "2026-12-31T10:32:19.299Z",
+    "sha": "fa0af4d1d9800171806f5b8b75f6ceea4d392050",
+    "at": "2027-01-01T10:47:29.825Z",
     "lighthouse": {
       "/": {
-        "perf": 96,
+        "perf": 86,
         "a11y": 100,
         "bp": 100,
         "seo": 100,
-        "fcp": 1262,
-        "lcp": 2688,
-        "tbt": 10,
-        "cls": 0.004
+        "fcp": 1237,
+        "lcp": 2737,
+        "tbt": 43,
+        "cls": 0.208
       },
       "/work/": {
-        "perf": 97,
+        "perf": 94,
         "a11y": 100,
         "bp": 100,
         "seo": 100,
-        "fcp": 1052,
-        "lcp": 2552,
-        "tbt": 17,
+        "fcp": 1719,
+        "lcp": 3001,
+        "tbt": 12,
         "cls": 0
       },
       "/play/": {
-        "perf": 97,
+        "perf": 93,
         "a11y": 100,
         "bp": 100,
         "seo": 100,
-        "fcp": 1053,
-        "lcp": 2628,
-        "tbt": 31,
+        "fcp": 1715,
+        "lcp": 3151,
+        "tbt": 8,
         "cls": 0
       },
       "/learn/": {
-        "perf": 100,
+        "perf": 99,
         "a11y": 100,
         "bp": 100,
         "seo": 100,
-        "fcp": 1106,
-        "lcp": 1631,
+        "fcp": 1079,
+        "lcp": 1979,
         "tbt": 1,
         "cls": 0
       },
       "/status/": {
-        "perf": 97,
+        "perf": 93,
         "a11y": 100,
-        "bp": 100,
+        "bp": 96,
         "seo": 100,
-        "fcp": 1052,
-        "lcp": 2627,
-        "tbt": 29,
+        "fcp": 1700,
+        "lcp": 3156,
+        "tbt": 35,
         "cls": 0
       },
       "/trace/": {
-        "perf": 97,
+        "perf": 98,
         "a11y": 100,
         "bp": 100,
         "seo": 100,
-        "fcp": 1053,
-        "lcp": 2553,
-        "tbt": 30,
+        "fcp": 1080,
+        "lcp": 2355,
+        "tbt": 29,
         "cls": 0.002
       }
     },
@@ -804,11 +816,61 @@
       ]
     },
     "issue": null,
-    "runs": 4
+    "runs": 5
   },
-  "journeys": null,
+  "journeys": {
+    "at": "2027-01-01T10:47:45.357Z",
+    "sha": "fa0af4d1d9800171806f5b8b75f6ceea4d392050",
+    "journeys": [
+      {
+        "id": "home-outage",
+        "title": "the home model goes down and comes back",
+        "ok": true,
+        "ms": 2096,
+        "retried": false
+      },
+      {
+        "id": "palette-search",
+        "title": "the palette finds the teapot and Enter opens it",
+        "ok": true,
+        "ms": 1742,
+        "retried": false
+      },
+      {
+        "id": "ask",
+        "title": "a sample question gets an answer with a source",
+        "ok": true,
+        "ms": 815,
+        "retried": false
+      },
+      {
+        "id": "play-bytes",
+        "title": "the daily board takes a move",
+        "ok": true,
+        "ms": 447,
+        "retried": false
+      },
+      {
+        "id": "terminal-help",
+        "title": "the shell boots and answers help",
+        "ok": true,
+        "ms": 9270,
+        "retried": false
+      },
+      {
+        "id": "status-live",
+        "title": "the status page reads its live log and lists a deploy",
+        "ok": true,
+        "ms": 457,
+        "retried": false
+      }
+    ],
+    "passed": 6,
+    "total": 6,
+    "issue": null
+  },
   "build": {
-    "sha": "007a6033ac88b15f0b91ca04e327b02780dddcae",
-    "at": "2027-01-01T10:19:05.837Z"
+    "sha": "fa0af4d1d9800171806f5b8b75f6ceea4d392050",
+    "at": "2027-01-01T11:14:17.368Z"
   }
 }

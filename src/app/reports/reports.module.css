@@ -1,0 +1,340 @@
+/* /reports: the monthly reviews. The index is rows, like the deploy log on
+   /status; a review is the draft's Markdown set in the same paper tokens,
+   mono for dates, hashes and the numbers in the table. */
+
+/* ---- the index ------------------------------------------------------------ */
+
+.rows {
+  margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem 9rem;
+  gap: 0.35rem 1rem;
+  align-items: baseline;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title notes'
+      'when when';
+  }
+  .rowTitle {
+    grid-area: title;
+  }
+  .rowNotes {
+    grid-area: notes;
+  }
+  .rowWhen {
+    grid-area: when;
+  }
+}
+
+.rowTitle {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.rowTitle:hover {
+  text-decoration-color: var(--signal);
+}
+
+.rowWhen {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.rowNotes {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.rowNotes[data-written] {
+  color: var(--signal);
+}
+
+/* ---- words ---------------------------------------------------------------- */
+
+.section {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.h2 {
+  margin: 0 0 1rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 106;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.foot {
+  margin: 1rem 0 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.link:hover {
+  text-decoration-color: var(--signal);
+}
+
+.code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+  color: var(--ink);
+  background: var(--paper-3);
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
+}
+
+/* ---- the rendered draft --------------------------------------------------- */
+
+.body {
+  max-width: 68ch;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.body > :first-child {
+  margin-top: 0;
+}
+
+.body h2,
+.body h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  scroll-margin-top: 5rem;
+}
+
+.body h2 {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  font-size: 1.375rem;
+  font-variation-settings: 'wdth' 106;
+}
+
+.body h3 {
+  margin-top: 1.75rem;
+  font-size: 1.125rem;
+}
+
+.body h2 + p,
+.body h3 + p {
+  margin-top: 0.75rem;
+}
+
+.body p {
+  margin: 1rem 0 0;
+}
+
+.body strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.body em {
+  color: var(--ink-3);
+}
+
+.body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule);
+}
+
+.body a:hover {
+  text-decoration-color: var(--signal);
+}
+
+.body code {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+  color: var(--ink);
+  background: var(--paper-3);
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
+}
+
+/* Lists read as rows, like the lists on /status. */
+.body ul,
+.body ol {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.body li {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.body li > ul,
+.body li > ol {
+  margin-top: 0.45rem;
+  border-top: 0;
+}
+
+.body li > ul > li:last-child,
+.body li > ol > li:last-child {
+  border-bottom: 0;
+}
+
+.body li code {
+  font-size: 0.8125rem;
+  padding: 0;
+  background: none;
+}
+
+.body blockquote {
+  margin: 1.25rem 0 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
+  color: var(--ink-3);
+}
+
+.body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.body hr {
+  margin: 2.5rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* rehype-pretty-code wraps fenced blocks in a figure; plain text here. */
+.body figure {
+  margin: 0;
+}
+
+.body pre {
+  margin: 1.25rem 0 0;
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.body pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* ---- the table ------------------------------------------------------------- */
+
+/* Each table is wrapped in a focusable block so it can scroll sideways on a
+   phone without the page doing so. */
+.tableWrap {
+  margin-top: 1.25rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tableWrap:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 4px;
+}
+
+.body table {
+  width: 100%;
+  min-width: 32rem;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.body th,
+.body td {
+  padding: 0.45rem 0.75rem 0.45rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.body thead th {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.body td {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.body td code {
+  font-size: inherit;
+  padding: 0;
+  background: none;
+}
+
+/* ---- the decisions ---------------------------------------------------------- */
+
+.notes {
+  margin-top: 0;
+}
+
+.empty {
+  margin: 0;
+  max-width: 68ch;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}

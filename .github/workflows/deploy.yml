@@ -86,7 +86,7 @@ jobs:
       # the short commit sha and latest, with build provenance attested so
       # `gh attestation verify` can tie the image to this run. /run explains.
       - name: Log in to the registry 🔑
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

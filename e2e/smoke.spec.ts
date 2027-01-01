@@ -702,11 +702,12 @@ test.describe('status', () => {
   // The GitHub API, as the page sees it: a deploy in flight on top of two
   // finished ones, its job steps half way through, and one closed incident.
   const iso = (secondsAgo: number) => new Date((now - secondsAgo) * 1000).toISOString();
-  const run = (id: number, status: string, conclusion: string | null, startedAgo: number, msg: string, sha: string) => ({
+  const run = (id: number, status: string, conclusion: string | null, startedAgo: number, msg: string, sha: string, branch = 'main') => ({
     id,
     run_number: id,
     status,
     conclusion,
+    head_branch: branch,
     run_started_at: iso(startedAgo),
     created_at: iso(startedAgo + 5),
     updated_at: status === 'completed' ? iso(startedAgo - 270) : iso(0),
@@ -719,6 +720,7 @@ test.describe('status', () => {
       run(999, 'in_progress', null, 120, 'Ship the image', 'abc1234def5678abc1234def5678abc1234def56'),
       run(998, 'completed', 'success', 86_400, 'Yesterday', '1111111aaaaaaa1111111aaaaaaa1111111aaaaa'),
       run(997, 'completed', 'failure', 172_800, 'The day before', '2222222bbbbbbb2222222bbbbbbb2222222bbbbb'),
+      run(996, 'completed', 'success', 180_000, 'Put the previous commit back', '3333333ccccccc3333333ccccccc3333333ccccc', 'rollback'),
     ],
   });
   const jobsJson = JSON.stringify({
@@ -797,6 +799,8 @@ test.describe('status', () => {
     await expect(steps.locator('li[data-state="running"]')).toContainText('Build');
     await expect(steps.locator('li[data-state="done"]')).toHaveCount(3);
     await expect(deploying).toContainText('step 4 of 6');
+    await expect(page.getByTestId('status-runs').locator('li').nth(2)).toContainText('rolled back');
+    await expect(page.getByTestId('status-policy')).toContainText('[budget]');
     const incidents = page.getByTestId('status-incidents');
     await expect(incidents.locator('li')).toHaveCount(1);
     await expect(incidents).toContainText('#7');

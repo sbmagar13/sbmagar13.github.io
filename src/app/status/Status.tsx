@@ -44,6 +44,8 @@ import {
   type Step,
 } from '@/lib/status';
 import { loadIncidents, loadJobs, loadProbes, loadQuality, loadRuns } from '@/lib/statusLive';
+import type { JourneyRun } from '@/lib/journeys';
+import Journeys from './Journeys';
 import { GITHUB_STATUS_PAGE, INDICATOR_WORD, componentWord, loadUpstream, type Upstream } from '@/lib/upstream';
 import styles from './status.module.css';
 
@@ -72,6 +74,8 @@ export interface Snapshot {
   incidents: Incident[];
   probe: ProbeSummary | null;
   quality: QualitySummary | null;
+  // The newest walk of the user journeys, or null before the first.
+  journeys: JourneyRun | null;
   generatedAt: string;
 }
 
@@ -609,6 +613,8 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
         </p>
       </section>
 
+      <Journeys snapshot={snapshot.journeys} now={now} mounted={mounted} />
+
       <section className={styles.section} aria-labelledby="dora-h">
         <h2 id="dora-h" className={styles.h2}>
           Delivery
@@ -674,12 +680,19 @@ export default function Status({ snapshot }: { snapshot: Snapshot }) {
                 <span className={styles.runDur}>
                   {dur === null ? 'duration not recorded' : `${duration(dur)}${lead !== null && lead > dur ? `, live ${duration(lead)} after the commit` : ''}`}
                 </span>
-                <span className={styles.runResult}>{r.ok ? 'deployed' : 'failed'}</span>
+                <span className={styles.runResult}>{r.branch === 'rollback' ? 'rolled back' : r.ok ? 'deployed' : 'failed'}</span>
               </li>
             );
           })}
         </ol>
         {shown.length === 0 ? <p className={styles.foot}>No deploys in the log.</p> : null}
+        <p className={styles.foot} data-testid="status-policy">
+          Two rules run in the pipeline. When the thirty-day error budget is spent, a push to main does not ship
+          until the window recovers, unless the commit says [budget]; the deploy log shows the refusal as a
+          failed run. And when two probes in a row fail within an hour of a deploy, the probe puts the previous
+          commit back on its own and says so in the incident; such a deploy reads as rolled back above. Rollbacks
+          are never gated.
+        </p>
         <p className={styles.foot}>
           Every deploy also builds a container image tagged with the same commit sha;{' '}
           <Link href="/run" className={styles.link}>

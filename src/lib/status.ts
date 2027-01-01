@@ -31,6 +31,9 @@ export interface Deploy {
   sha: string;
   msg: string;
   url: string;
+  // The branch the run was built from: main, or rollback when the probe
+  // put a previous commit back. Absent in older snapshots.
+  branch?: string;
 }
 
 interface ApiRun {
@@ -42,6 +45,7 @@ interface ApiRun {
   created_at: string;
   updated_at: string;
   head_sha: string;
+  head_branch?: string | null;
   html_url: string;
   head_commit?: { message?: string; timestamp?: string } | null;
 }
@@ -63,6 +67,7 @@ export function parseRuns(json: unknown): Deploy[] {
       sha: r.head_sha,
       msg: (r.head_commit?.message ?? '').split('\n')[0].trim(),
       url: r.html_url,
+      branch: r.head_branch ?? 'main',
     }))
     .sort((a, b) => Date.parse(b.started) - Date.parse(a.started));
 }
@@ -202,6 +207,9 @@ export interface ProbeLog {
   points: ProbePoint[];
   // [epoch seconds, path, status] for every path that did not answer 200.
   fails: [number, string, number][];
+  // [epoch seconds, sha rolled back, sha rolled back to], when the probe
+  // put a previous commit back after a deploy went wrong.
+  rollbacks?: [number, string, string][];
 }
 
 export function parseProbes(json: unknown): ProbeLog | null {
@@ -214,6 +222,7 @@ export function parseProbes(json: unknown): ProbeLog | null {
     paths: Array.isArray(p.paths) ? p.paths : [],
     points: p.points.filter((x): x is ProbePoint => Array.isArray(x) && x.length === 4),
     fails: Array.isArray(p.fails) ? p.fails : [],
+    rollbacks: Array.isArray(p.rollbacks) ? p.rollbacks : [],
   };
 }
 

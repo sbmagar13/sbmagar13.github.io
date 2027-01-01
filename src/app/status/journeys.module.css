@@ -1,0 +1,76 @@
+/* The Journeys section of /status: only what is new over status.module.css,
+   which the section shares for its tiles, rows and words. A journey row is
+   the title, the time it took, a strip of its last walks, and the result;
+   the deploy row's five columns do not fit that, so the grid is set here.
+   `.list .x` rather than `.x` so these win over the row rules in the shared
+   sheet whatever order the two sheets load in. */
+
+.list .row {
+  grid-template-columns: minmax(0, 1fr) 5.5rem auto 8rem;
+  grid-template-areas: 'title dur strip result';
+}
+
+.list .title {
+  grid-area: title;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.list .dur {
+  grid-area: dur;
+}
+
+.list .strip {
+  grid-area: strip;
+}
+
+.list .result {
+  grid-area: result;
+}
+
+@media (max-width: 760px) {
+  .list .row {
+    grid-template-columns: minmax(0, 1fr) 8rem;
+    grid-template-areas:
+      'title result'
+      'strip dur';
+  }
+
+  .list .dur {
+    justify-self: end;
+  }
+}
+
+/* The first line of what went wrong, under the title. */
+.error {
+  display: block;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--signal);
+  overflow-wrap: anywhere;
+}
+
+/* ---- the strip: one cell per walk, oldest first --------------------------- */
+
+.strip {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  height: 0.75rem;
+}
+
+.cell {
+  display: block;
+  width: 5px;
+  height: 0.75rem;
+  border-radius: 1px;
+  background: var(--signal);
+}
+
+.cell[data-ok] {
+  background: var(--ink-3);
+  opacity: 0.55;
+}

@@ -40,6 +40,7 @@ const SNAPSHOT: Snapshot = {
   incidents: (github as { incidents?: Snapshot['incidents'] }).incidents ?? [],
   probe: github.probe,
   quality: (github as { quality?: Snapshot['quality'] }).quality ?? null,
+  journeys: (github as { journeys?: Snapshot['journeys'] }).journeys ?? null,
   generatedAt: github.generatedAt,
 };
 

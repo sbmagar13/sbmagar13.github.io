@@ -33,6 +33,17 @@ jobs:
       - name: Install dependencies 📦
         run: npm ci
 
+      # The error budget policy: when the thirty-day budget is spent, a push
+      # to main does not ship unless the commit says [budget]. Rollbacks
+      # (dispatched from the rollback branch) never go through this gate.
+      - name: Error budget policy 🧮
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: node scripts/budget-gate.mjs
+
       - name: Build 🔧
         env:
           # The prebuild snapshot of the deploy log (/status) reads the

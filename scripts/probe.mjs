@@ -12,6 +12,12 @@
 // comments with the duration and closes the issue. What happened and why
 // is for a human to add afterwards; the mechanical parts are here.
 //
+// When the site goes down twice in a row within an hour of a deploy, the
+// probe treats the deploy as the cause and rolls it back: it points the
+// rollback branch at the previous good commit and dispatches the deploy
+// workflow there. GitHub Pages then serves that version until main is fixed
+// and pushed. The incident issue gets a comment saying so.
+//
 // Usage: node scripts/probe.mjs <out-file>
 // Env:   GITHUB_TOKEN (to read the previous log without the raw cache, and
 //          to open and close incidents; without it the probe only writes
@@ -19,7 +25,9 @@
 //        REPO (owner/name, default sbmagar13/sbmagar13.github.io),
 //        DRY_RUN=1 (print the issue calls instead of making them),
 //        FORCE_CODE=503 (pretend the home page answered that; for testing
-//          the incident path against a scratch repository).
+//          the incident path against a scratch repository),
+//        FORCE_PREV_CODE=503 (pretend the previous probe saw that too),
+//        ROLLBACK_WINDOW_MIN (default 60).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,6 +46,7 @@ const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const DRY = process.env.DRY_RUN === '1';
 const LABEL = 'incident';
+const ROLLBACK_WINDOW_MIN = Number(process.env.ROLLBACK_WINDOW_MIN || 60);
 const OUT = process.argv[2];
 
 if (!OUT) {
@@ -185,6 +194,78 @@ async function ensureLabel() {
   if (status !== 201 && status !== 422 && status !== 200) console.warn(`[probe] label: HTTP ${status}`);
 }
 
+// ---- the rollback ------------------------------------------------------------------
+
+// The last completed, successful deploys, newest first, with the branch
+// they were built from.
+async function recentDeploys() {
+  const { status, json } = await api('GET', '/actions/workflows/deploy.yml/runs?per_page=20');
+  if (status !== 200 || !Array.isArray(json?.workflow_runs)) return [];
+  return json.workflow_runs
+    .filter((r) => r.status === 'completed' && r.conclusion === 'success')
+    .sort((a, b) => Date.parse(b.run_started_at || b.created_at) - Date.parse(a.run_started_at || a.created_at))
+    .map((r) => ({
+      sha: r.head_sha,
+      branch: r.head_branch || 'main',
+      done: r.updated_at,
+      url: r.html_url,
+      msg: ((r.head_commit && r.head_commit.message) || '').split('\n')[0].trim(),
+    }));
+}
+
+// Two failed probes in a row, and a deploy from main went live less than
+// ROLLBACK_WINDOW_MIN ago: put the previous good commit back. Never twice
+// for the same deploy, never for a deploy that was itself a rollback.
+async function rollback({ t, log }) {
+  const runs = await recentDeploys();
+  const r0 = runs[0];
+  if (!r0) return null;
+  if (r0.branch !== 'main') {
+    console.log(`[probe] the newest deploy is from ${r0.branch}, not rolling back`);
+    return null;
+  }
+  const ageMin = (t * 1000 - Date.parse(r0.done)) / 60000;
+  if (!(ageMin >= 0 && ageMin <= ROLLBACK_WINDOW_MIN)) {
+    console.log(`[probe] the newest deploy is ${Math.round(ageMin)} min old, outside the ${ROLLBACK_WINDOW_MIN} min window, not rolling back`);
+    return null;
+  }
+  if (log.rollbacks.some((x) => x[1] === r0.sha)) {
+    console.log(`[probe] ${r0.sha.slice(0, 7)} was already rolled back`);
+    return null;
+  }
+  const r1 = runs.find((r) => r.sha !== r0.sha && r.branch === 'main');
+  if (!r1) {
+    console.log('[probe] no earlier deploy to roll back to');
+    return null;
+  }
+  let ref = await api('PATCH', '/git/refs/heads/rollback', { sha: r1.sha, force: true });
+  if (ref.status === 404 || ref.status === 422) ref = await api('POST', '/git/refs', { ref: 'refs/heads/rollback', sha: r1.sha });
+  if (ref.status >= 300 && !DRY) {
+    console.warn(`[probe] could not point the rollback branch: HTTP ${ref.status}`);
+    return null;
+  }
+  const d = await api('POST', '/actions/workflows/deploy.yml/dispatches', { ref: 'rollback' });
+  if (d.status !== 204 && !DRY) {
+    console.warn(`[probe] could not dispatch the deploy: HTTP ${d.status}`);
+    return null;
+  }
+  log.rollbacks.push([t, r0.sha, r1.sha]);
+  console.log(`[probe] rolled back ${r0.sha.slice(0, 7)} to ${r1.sha.slice(0, 7)}; the deploy is dispatched from the rollback branch`);
+  return { from: r0, to: r1 };
+}
+
+async function noteRollback(rb, t) {
+  const open = await openIncidents();
+  if (!open.length) return;
+  const body = [
+    `**Rolled back** ${whenUTC(t)}. Two probes in a row failed within an hour of a deploy, so the probe treated the deploy as the cause: the rollback branch now points at [\`${rb.to.sha.slice(0, 7)}\`](https://github.com/${REPO}/commit/${rb.to.sha}) "${rb.to.msg}" and the deploy workflow was dispatched there, replacing [\`${rb.from.sha.slice(0, 7)}\`](${rb.from.url}) "${rb.from.msg}".`,
+    '',
+    `main still points at \`${rb.from.sha.slice(0, 7)}\`. Fix it there and push, which deploys over the rollback; the next passing probe closes this issue either way. If the failure was not the deploy, the rollback did no harm, and pushing main again restores it.`,
+  ].join('\n');
+  const c = await api('POST', `/issues/${open[0].number}/comments`, { body });
+  if (c.status !== 201 && !DRY) console.warn(`[probe] could not comment the rollback on #${open[0].number}: HTTP ${c.status}`);
+}
+
 // ---- the issue -------------------------------------------------------------------
 
 function incidentTitle(t, bad) {
@@ -220,6 +301,8 @@ function incidentBody({ t, results, bad, deploy, runUrl }) {
     `**Where to start**: [the runbook](${SITE}/runbook/) runs the five checks (DNS, the edge, the last deploy, the probe, GitHub) from a browser and says what to do for each way this can fail.`,
     '',
     `The first failed check was \`${bad[0][0]}\`. GitHub Pages serves the last good build until a new one replaces it, so a failed deploy on its own does not cause this; a 404 after a deploy, a 5xx from the edge, or no answer at all does.`,
+    '',
+    `**If it was the deploy**: two failed probes in a row within an hour of a deploy roll the site back to the previous commit automatically, and a comment below says so when it happens.`,
     '',
     '## What happened',
     '',
@@ -334,8 +417,10 @@ const log = {
   paths: PATHS,
   points: Array.isArray(prev?.points) ? prev.points : [],
   fails: Array.isArray(prev?.fails) ? prev.fails : [],
+  // [epoch seconds, sha rolled back, sha rolled back to]
+  rollbacks: Array.isArray(prev?.rollbacks) ? prev.rollbacks : [],
 };
-const prevWorst = log.points.length ? log.points[log.points.length - 1][1] : null;
+const prevWorst = process.env.FORCE_PREV_CODE ? Number(process.env.FORCE_PREV_CODE) : log.points.length ? log.points[log.points.length - 1][1] : null;
 
 const t = Math.floor(Date.now() / 1000);
 const results = [];
@@ -364,7 +449,13 @@ console.log(
 if (TOKEN || DRY) {
   try {
     if (worst !== 200 && (prevWorst === null || prevWorst === 200)) await openIncident({ t, results, bad });
-    else if (worst === 200 && prevWorst !== null && prevWorst !== 200) await closeIncidents({ t, log });
+    else if (worst !== 200 && prevWorst !== null && prevWorst !== 200) {
+      const rb = await rollback({ t, log });
+      if (rb) {
+        fs.writeFileSync(OUT, `${JSON.stringify(log)}\n`);
+        await noteRollback(rb, t);
+      }
+    } else if (worst === 200 && prevWorst !== null && prevWorst !== 200) await closeIncidents({ t, log });
   } catch (e) {
     console.warn(`[probe] incident handling: ${e.message}`);
   }

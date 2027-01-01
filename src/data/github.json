@@ -11,8 +11,32 @@
     "date": "2026-07-27",
     "url": "https://blog.budhathokisagar.com.np/vim-for-devops"
   },
-  "generatedAt": "2026-12-31T10:06:15.267Z",
+  "generatedAt": "2027-01-01T10:19:05.837Z",
   "deploys": [
+    {
+      "id": 52947418566,
+      "n": 61,
+      "ok": true,
+      "started": "2026-12-31T10:23:17Z",
+      "done": "2026-12-31T10:29:23Z",
+      "commit": "2026-12-31T10:23:11Z",
+      "sha": "007a6033ac88b15f0b91ca04e327b02780dddcae",
+      "msg": "Probe off the top of the hour, and after every deploy",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52947418566",
+      "branch": "main"
+    },
+    {
+      "id": 52945857643,
+      "n": 60,
+      "ok": true,
+      "started": "2026-12-31T10:12:13Z",
+      "done": "2026-12-31T10:18:08Z",
+      "commit": "2026-12-31T10:12:05Z",
+      "sha": "863257d9ee8ba74ae494d3071a774647a62de826",
+      "msg": "The site proves itself: an attested manifest and /verify, the system with its lights on, quality issues that file themselves",
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52945857643",
+      "branch": "main"
+    },
     {
       "id": 52920993392,
       "n": 59,
@@ -22,7 +46,8 @@
       "commit": "2026-12-31T07:07:48Z",
       "sha": "75e1a831b2f1af4b2db613d15ddfb7d1dd959508",
       "msg": "Fix what the grader found: a main landmark and no fades on the terminal boot, h2 rows on tag pages, axe waits for load",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52920993392"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52920993392",
+      "branch": "main"
     },
     {
       "id": 52918207225,
@@ -33,7 +58,8 @@
       "commit": "2026-12-31T06:45:46Z",
       "sha": "e5b75bc0e1f0964214d56c215b7e25f7e9284515",
       "msg": "The site grades itself: Lighthouse and axe after every deploy, GitHub's own status, a runbook with live checks, and everything a machine can read",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52918207225"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52918207225",
+      "branch": "main"
     },
     {
       "id": 52903762240,
@@ -44,7 +70,8 @@
       "commit": "2026-12-31T03:58:14Z",
       "sha": "966c2b168bca37e54368af0f77656a814423978e",
       "msg": "Delete the unused BlogNav component",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52903762240"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52903762240",
+      "branch": "main"
     },
     {
       "id": 52893922482,
@@ -55,7 +82,8 @@
       "commit": "2026-12-31T03:27:06Z",
       "sha": "709222bec04c4eaa0f4788ef6bb1cdad9292ee0b",
       "msg": "Lift the runner pin: Playwright 1.66 on ubuntu-latest, and a short delay before the manifest's probes",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52893922482"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52893922482",
+      "branch": "main"
     },
     {
       "id": 52889995764,
@@ -66,7 +94,8 @@
       "commit": "2026-12-31T02:56:02Z",
       "sha": "24305a58208fe599c2c724b404829a2c73cee011",
       "msg": "The site ships itself: a container image with provenance, incidents that file themselves, a trace of your own request",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52889995764"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52889995764",
+      "branch": "main"
     },
     {
       "id": 52826246262,
@@ -77,7 +106,8 @@
       "commit": "2026-12-30T19:43:55Z",
       "sha": "0d316fba9c3d717388c097b58fbe1e7b6cf9c70a",
       "msg": "This site has an SLO: a probe, an error budget, DORA from the deploy log; ask me anything",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52826246262"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52826246262",
+      "branch": "main"
     },
     {
       "id": 52755642154,
@@ -88,7 +118,8 @@
       "commit": "2026-12-30T13:03:11Z",
       "sha": "99f3beac95f176c34dc62eb757500e8460abdece",
       "msg": "The site shows itself: a one-minute tour, and a card of your visit",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52755642154"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52755642154",
+      "branch": "main"
     },
     {
       "id": 52733122862,
@@ -99,7 +130,8 @@
       "commit": "2026-12-30T10:41:57Z",
       "sha": "325eeb71b053c276a6156303e673932fc6544d41",
       "msg": "The map is a place you walk; the drill clock follows you",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52733122862"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52733122862",
+      "branch": "main"
     },
     {
       "id": 52723057269,
@@ -110,7 +142,8 @@
       "commit": "2026-12-30T09:39:13Z",
       "sha": "802e0ed8767cabc3060066caaabc82ab319713c9",
       "msg": "The postmortem replays its mechanism as you read the timeline",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52723057269"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52723057269",
+      "branch": "main"
     },
     {
       "id": 52718221845,
@@ -121,7 +154,8 @@
       "commit": "2026-12-30T09:09:04Z",
       "sha": "ba2458ab20872c48c43aca036abb22b2b6f4f4e7",
       "msg": "The cursor says what it does, an ink flick, letters that lift, titles inked in, a search box that types",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52718221845"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52718221845",
+      "branch": "main"
     },
     {
       "id": 52714670946,
@@ -132,7 +166,8 @@
       "commit": "2026-12-30T08:46:02Z",
       "sha": "86dc55925ef565f2744c808376729c9410b836a0",
       "msg": "Cascades everywhere, a theme toggle that turns, a hero that drifts",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52714670946"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52714670946",
+      "branch": "main"
     },
     {
       "id": 52709103111,
@@ -143,7 +178,8 @@
       "commit": "2026-12-30T08:09:25Z",
       "sha": "968215dcfd4255d6f7e727a2407aa8314fdbd03e",
       "msg": "Lights out, magnetic buttons, a split-flap clock, resolving digests, a portrait with depth",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52709103111"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52709103111",
+      "branch": "main"
     },
     {
       "id": 52701706593,
@@ -154,7 +190,8 @@
       "commit": "2026-12-30T07:17:30Z",
       "sha": "ce1393ffc3596d8c925b35e620043fe165b4293a",
       "msg": "The drill: a pager goes off, five real steps across the site against the clock; share the image; pick up where you left",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52701706593"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52701706593",
+      "branch": "main"
     },
     {
       "id": 52698854900,
@@ -165,7 +202,8 @@
       "commit": "2026-12-30T06:57:21Z",
       "sha": "2c4a901b94ed5bbc8b2218266ec29ff5273780c7",
       "msg": "Motion: the nav stays put, back runs in reverse, rows cascade, numbers roll, posts read with a line, glyphs redraw, underlines draw",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52698854900"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52698854900",
+      "branch": "main"
     },
     {
       "id": 52693990758,
@@ -176,7 +214,8 @@
       "commit": "2026-12-30T06:21:39Z",
       "sha": "0629e03513b74a48d04f2026dcad304ddf7071f3",
       "msg": "The image: me as a container, pulled layer by layer from the rooms; a warm palette",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52693990758"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52693990758",
+      "branch": "main"
     },
     {
       "id": 52662496997,
@@ -187,7 +226,8 @@
       "commit": "2026-12-30T02:24:07Z",
       "sha": "dd3341e6fcc8089edb6c99ee7a49ed09882d0d9b",
       "msg": "Set-piece motion: palette morphs out of the search button, cursor glides to it, ripples, board entrance, sonar ring, stamp landing, dealer shuffle",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52662496997"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52662496997",
+      "branch": "main"
     },
     {
       "id": 52592083160,
@@ -198,7 +238,8 @@
       "commit": "2026-12-29T19:02:51Z",
       "sha": "cfd5e6b7a98aa7ff2827d48bc38a961a526809ab",
       "msg": "Tool pages, Queue (a tenth game), a terminal that really digs, vitals, install prompt",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52592083160"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52592083160",
+      "branch": "main"
     },
     {
       "id": 52584619411,
@@ -209,7 +250,8 @@
       "commit": "2026-12-29T18:21:15Z",
       "sha": "6a82797066145ddb8358e3692537e894cb5450d8",
       "msg": "e2e: match the year line itself, not the numbers row that counts the same days",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52584619411"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52584619411",
+      "branch": "main"
     },
     {
       "id": 52583317075,
@@ -220,7 +262,8 @@
       "commit": "2026-12-29T18:14:04Z",
       "sha": "2cdbfb25c37c1859c7c50945cfc2bf5761a4228d",
       "msg": "Offline support, dig and two more tools, the handshake, share as image, your year, postmortems",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52583317075"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52583317075",
+      "branch": "main"
     },
     {
       "id": 52572070239,
@@ -231,7 +274,8 @@
       "commit": "2026-12-29T17:12:23Z",
       "sha": "69f8bdda46bb7ca6d8ba206f9dfdbc2552249e2c",
       "msg": "Design pass: surface tiers, cursor ring, paper grain, sticky blurred nav, word-rise titles",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52572070239"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52572070239",
+      "branch": "main"
     },
     {
       "id": 52568488715,
@@ -242,7 +286,8 @@
       "commit": "2026-12-29T16:53:03Z",
       "sha": "13a1ea3b187180fcbd341fcbee9960e058a2f365",
       "msg": "Premium surfing: view transitions, circle theme reveal, spotlight cards, scroll reveals; feel and compatibility pass",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52568488715"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52568488715",
+      "branch": "main"
     },
     {
       "id": 52521242418,
@@ -253,7 +298,8 @@
       "commit": "2026-12-29T12:31:56Z",
       "sha": "26b9525c77191d3fdc26de2a6fba49e7dc588642",
       "msg": "Play: every game teaches as it plays, seven dailies, keys legends; quality pass",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52521242418"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52521242418",
+      "branch": "main"
     },
     {
       "id": 52488649550,
@@ -264,7 +310,8 @@
       "commit": "2026-12-29T09:12:09Z",
       "sha": "1b8b377a73ca9cd21f64c0725cee1bc85152c3e6",
       "msg": "ci: pin the deploy runner to ubuntu-24.04",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52488649550"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52488649550",
+      "branch": "main"
     },
     {
       "id": 52488253142,
@@ -275,7 +322,8 @@
       "commit": "2026-12-29T09:09:42Z",
       "sha": "cc16fe664acaa7c444fe72c566b4f57194f64ff0",
       "msg": "Redesign: Go on, break it. Play arcade, field guide, palette, map, cheat sheet",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52488253142"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/52488253142",
+      "branch": "main"
     },
     {
       "id": 30265501755,
@@ -286,7 +334,8 @@
       "commit": "2026-07-27T12:20:17Z",
       "sha": "185d2e87395a4b2686e9362edfc41aeb05f79563",
       "msg": "vim everywhere: /blog section, Vim Dojo trainer, sitewide vim keys",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/30265501755"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/30265501755",
+      "branch": "main"
     },
     {
       "id": 28995528933,
@@ -297,7 +346,8 @@
       "commit": "2026-07-09T05:07:55Z",
       "sha": "9bdda8728fc4ccde7bfd448bccbda5420529eeb6",
       "msg": "work: add Side projects section with Recipe Jar + Product Hunt badge",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/28995528933"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/28995528933",
+      "branch": "main"
     },
     {
       "id": 27680321405,
@@ -308,7 +358,8 @@
       "commit": "2026-06-17T09:47:12Z",
       "sha": "606d060d4b3b15855ccee50d53a7530f6d271601",
       "msg": "Hero stats: honest operator framing instead of \"owns\"",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27680321405"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27680321405",
+      "branch": "main"
     },
     {
       "id": 27396493997,
@@ -319,7 +370,8 @@
       "commit": "2026-06-12T05:25:57Z",
       "sha": "3066e4844ca763e7188ae0461ba75a4552c2b47f",
       "msg": "Mobile declutter: lighter terminal header and avatar card",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27396493997"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27396493997",
+      "branch": "main"
     },
     {
       "id": 27393272969,
@@ -330,7 +382,8 @@
       "commit": "2026-06-12T03:50:44Z",
       "sha": "81cfb20ec2b89d9dfe915cf0e6cc3a8724f97f99",
       "msg": "Terminal mobile: input bar reads as the prompt line; drop floating 3D button",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27393272969"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27393272969",
+      "branch": "main"
     },
     {
       "id": 27391507691,
@@ -341,7 +394,8 @@
       "commit": "2026-06-12T02:56:20Z",
       "sha": "fd324672f21d8a663a421fe1856e050608038278",
       "msg": "Terminal mobile input: native command bar instead of the xterm hack",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27391507691"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27391507691",
+      "branch": "main"
     },
     {
       "id": 27379786423,
@@ -352,7 +406,8 @@
       "commit": "2026-06-11T21:52:31Z",
       "sha": "ca63231237b58b7b68c001e89f7a3f51e3385092",
       "msg": "Resume: reconcile site to the real professional resume",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27379786423"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27379786423",
+      "branch": "main"
     },
     {
       "id": 27379335806,
@@ -363,7 +418,8 @@
       "commit": "2026-06-11T21:43:15Z",
       "sha": "1ce015dd74a84ce951f60a9bc64c627b35a2bd87",
       "msg": "Terminal mobile: drop the desktop-scaled viewport so the keyboard works",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27379335806"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27379335806",
+      "branch": "main"
     },
     {
       "id": 27378599602,
@@ -374,7 +430,8 @@
       "commit": "2026-06-11T21:28:48Z",
       "sha": "39ec7cf9ba8877a0f78333cc297e148e284690a7",
       "msg": "Mobile: declutter Hero 3D, fix ask placeholder and header crowding",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27378599602"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27378599602",
+      "branch": "main"
     },
     {
       "id": 27376904472,
@@ -385,7 +442,8 @@
       "commit": "2026-06-11T20:56:26Z",
       "sha": "7e957bd51c228f7ff30f078a1b771bdca05f47af",
       "msg": "SEO depth: breadcrumbs, real-Q&A FAQ schema, tighter descriptions",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27376904472"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27376904472",
+      "branch": "main"
     },
     {
       "id": 27375729946,
@@ -396,7 +454,8 @@
       "commit": "2026-06-11T20:34:42Z",
       "sha": "816b40b45338a7bbf91a7fda464c2ad9811ea1ee",
       "msg": "Add \"ask this site\" engine, GUI/CLI mode switch, live data, real blog",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27375729946"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27375729946",
+      "branch": "main"
     },
     {
       "id": 27372014398,
@@ -407,7 +466,8 @@
       "commit": "2026-06-11T19:27:05Z",
       "sha": "b4d872942378e86347177c461234796f36c38543",
       "msg": "SEO, de-clutter skills, and smoothness optimizations",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27372014398"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27372014398",
+      "branch": "main"
     },
     {
       "id": 27370770407,
@@ -418,7 +478,8 @@
       "commit": "2026-06-11T19:04:27Z",
       "sha": "49458ce1c607fb46bb0bb6336220f5be1c5a621d",
       "msg": "Upgraded features for better performance",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27370770407"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27370770407",
+      "branch": "main"
     },
     {
       "id": 27346610623,
@@ -429,7 +490,8 @@
       "commit": "2026-06-11T12:25:44Z",
       "sha": "3e650a950f22661a62fcb10013b3de3b0b8422ec",
       "msg": "Upgraded features for better performance",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27346610623"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27346610623",
+      "branch": "main"
     },
     {
       "id": 27344565715,
@@ -440,7 +502,8 @@
       "commit": "2026-06-11T11:47:21Z",
       "sha": "12cccecb004f862eac4cf34190d507ac3989d1bd",
       "msg": "Upgraded features for better performance",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27344565715"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27344565715",
+      "branch": "main"
     },
     {
       "id": 27197026320,
@@ -451,7 +514,8 @@
       "commit": "2026-06-09T09:30:20Z",
       "sha": "d544691f0076ea376b03e49a7f135b3caaa8c86e",
       "msg": "Hero mobile: let it scroll so bottom CTAs aren't clipped",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27197026320"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27197026320",
+      "branch": "main"
     },
     {
       "id": 27194295081,
@@ -462,7 +526,8 @@
       "commit": "2026-06-09T08:38:37Z",
       "sha": "81277707710f35f1ad51635504a018b2e1c1f8f2",
       "msg": "Mobile: mount one scene at a time, hide chrome that's eating the screen",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27194295081"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27194295081",
+      "branch": "main"
     },
     {
       "id": 27191639772,
@@ -473,7 +538,8 @@
       "commit": "2026-06-09T07:45:29Z",
       "sha": "24feb00b7ecb403178b65a594c261ca7c842c252",
       "msg": "Mobile perf tier: lighter scenes on phones, smoother everywhere",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27191639772"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27191639772",
+      "branch": "main"
     },
     {
       "id": 27190636276,
@@ -484,7 +550,8 @@
       "commit": "2026-06-09T07:24:14Z",
       "sha": "2d690a1e81a706d964e8636cb48c50906dbada08",
       "msg": "Bump experience to 5+ years; pivot the AI angle off shelved Hashnode MCP",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27190636276"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27190636276",
+      "branch": "main"
     },
     {
       "id": 27189559903,
@@ -495,7 +562,8 @@
       "commit": "2026-06-09T07:01:04Z",
       "sha": "97f5258a43d99dca9437739c76b9cb7f1cccb87f",
       "msg": "Specific cards + interactive orbit + war-story HUD + a11y",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27189559903"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27189559903",
+      "branch": "main"
     },
     {
       "id": 27188419727,
@@ -506,7 +574,8 @@
       "commit": "2026-06-09T06:34:26Z",
       "sha": "3af0841bb7ace444ba318591a72a2198fbb8d3b1",
       "msg": "Hero credibility pass: name out of 3D, fake metrics gone, terminals gone",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27188419727"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27188419727",
+      "branch": "main"
     },
     {
       "id": 27180308380,
@@ -517,7 +586,8 @@
       "commit": "2026-06-09T02:37:13Z",
       "sha": "e995fe02cf7cd954fff39caab990a0af6f15aa6e",
       "msg": "Ultra-smooth pass: kill React renders, throttle canvases, lighter post",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27180308380"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27180308380",
+      "branch": "main"
     },
     {
       "id": 27179909411,
@@ -528,7 +598,8 @@
       "commit": "2026-06-09T02:24:51Z",
       "sha": "0dc00b6ad203cd00328705db6a3cee9262e521a5",
       "msg": "More epic: scene warp, live counters, camera dolly, achievements",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27179909411"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27179909411",
+      "branch": "main"
     },
     {
       "id": 27179464287,
@@ -539,7 +610,8 @@
       "commit": "2026-06-09T02:11:15Z",
       "sha": "0539ba2c685ebb54402257acd934da9d0aed9023",
       "msg": "Cinematic intro + floating holo terminals + Konami easter egg",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27179464287"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27179464287",
+      "branch": "main"
     },
     {
       "id": 27164244795,
@@ -550,7 +622,8 @@
       "commit": "2026-06-08T20:15:06Z",
       "sha": "c0dc29b3feebd207f7487a8098d4630783f47c19",
       "msg": "Make 3D the home, terminal moved to /terminal, identity tuned",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27164244795"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27164244795",
+      "branch": "main"
     },
     {
       "id": 27163190152,
@@ -561,7 +634,8 @@
       "commit": "2026-06-08T19:55:52Z",
       "sha": "1b3444f71f8b8a534d7c47d794a5687f7d12a3af",
       "msg": "optimzation: smooth and better",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27163190152"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27163190152",
+      "branch": "main"
     },
     {
       "id": 27159512612,
@@ -572,7 +646,8 @@
       "commit": "2026-06-08T18:47:22Z",
       "sha": "a4ad5e731da7261d3cbae38959f464a446a4deef",
       "msg": "3D experience: visibility pass + HUD overlay + click feedback",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27159512612"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27159512612",
+      "branch": "main"
     },
     {
       "id": 27158312383,
@@ -583,7 +658,8 @@
       "commit": "2026-06-08T18:25:16Z",
       "sha": "f38645e1e190adfc79343856909768f6e7f3fed9",
       "msg": "Premium 3D upgrades + visibility pass",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27158312383"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27158312383",
+      "branch": "main"
     },
     {
       "id": 27147618941,
@@ -594,7 +670,8 @@
       "commit": "2026-06-08T15:16:03Z",
       "sha": "31764b7e9ac85bacb4120238a6cfed76289ae69b",
       "msg": "Randomize boot-sequence timing on landing page",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27147618941"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27147618941",
+      "branch": "main"
     },
     {
       "id": 27140669618,
@@ -605,7 +682,8 @@
       "commit": "2026-06-08T13:23:09Z",
       "sha": "a03972786ae2e878665196a0881df78fa9e4bd5a",
       "msg": "Smooth out scrolling on the terminal page",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27140669618"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27140669618",
+      "branch": "main"
     },
     {
       "id": 27140025147,
@@ -616,7 +694,8 @@
       "commit": "2026-06-08T13:12:07Z",
       "sha": "9a49c5c19b71633236f8802b4356b8819528fdc4",
       "msg": "Merge branch 'fix/optimization': cleanup, SEO, copy tighten",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27140025147"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27140025147",
+      "branch": "main"
     },
     {
       "id": 27138766386,
@@ -627,86 +706,87 @@
       "commit": "2026-06-08T12:49:36Z",
       "sha": "d699763afce54264fd54414e7219f630a3609a84",
       "msg": "Merge pull request #38 from sbmagar13/fix/optimization",
-      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27138766386"
+      "url": "https://github.com/sbmagar13/sbmagar13.github.io/actions/runs/27138766386",
+      "branch": "main"
     }
   ],
   "incidents": [],
   "probe": {
     "interval": 900,
-    "at": 1798702080,
+    "at": 1798775843,
     "code": 200,
-    "ttfb": 112,
-    "total": 117,
-    "probes": 5,
-    "ok": 5
+    "ttfb": 121,
+    "total": 132,
+    "probes": 9,
+    "ok": 9
   },
   "quality": {
-    "sha": "75e1a831b2f1af4b2db613d15ddfb7d1dd959508",
-    "at": "2026-12-31T07:13:47.395Z",
+    "sha": "007a6033ac88b15f0b91ca04e327b02780dddcae",
+    "at": "2026-12-31T10:32:19.299Z",
     "lighthouse": {
       "/": {
-        "perf": 81,
-        "a11y": 100,
-        "bp": 100,
-        "seo": 100,
-        "fcp": 1803,
-        "lcp": 3224,
-        "tbt": 129,
-        "cls": 0.204
-      },
-      "/work/": {
-        "perf": 95,
-        "a11y": 100,
-        "bp": 100,
-        "seo": 100,
-        "fcp": 1708,
-        "lcp": 2855,
-        "tbt": 35,
-        "cls": 0
-      },
-      "/play/": {
-        "perf": 93,
-        "a11y": 100,
-        "bp": 100,
-        "seo": 100,
-        "fcp": 1727,
-        "lcp": 3110,
-        "tbt": 66,
-        "cls": 0
-      },
-      "/learn/": {
-        "perf": 94,
-        "a11y": 100,
-        "bp": 100,
-        "seo": 100,
-        "fcp": 1547,
-        "lcp": 2930,
-        "tbt": 82,
-        "cls": 0
-      },
-      "/status/": {
-        "perf": 93,
-        "a11y": 100,
-        "bp": 100,
-        "seo": 100,
-        "fcp": 1699,
-        "lcp": 3004,
-        "tbt": 86,
-        "cls": 0
-      },
-      "/trace/": {
         "perf": 96,
         "a11y": 100,
         "bp": 100,
         "seo": 100,
-        "fcp": 1731,
-        "lcp": 2558,
-        "tbt": 105,
-        "cls": 0.001
+        "fcp": 1262,
+        "lcp": 2688,
+        "tbt": 10,
+        "cls": 0.004
+      },
+      "/work/": {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1052,
+        "lcp": 2552,
+        "tbt": 17,
+        "cls": 0
+      },
+      "/play/": {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1053,
+        "lcp": 2628,
+        "tbt": 31,
+        "cls": 0
+      },
+      "/learn/": {
+        "perf": 100,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1106,
+        "lcp": 1631,
+        "tbt": 1,
+        "cls": 0
+      },
+      "/status/": {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1052,
+        "lcp": 2627,
+        "tbt": 29,
+        "cls": 0
+      },
+      "/trace/": {
+        "perf": 97,
+        "a11y": 100,
+        "bp": 100,
+        "seo": 100,
+        "fcp": 1053,
+        "lcp": 2553,
+        "tbt": 30,
+        "cls": 0.002
       }
     },
     "axe": {
-      "pages": 69,
+      "pages": 71,
       "failed": 0,
       "violations": {
         "critical": 0,
@@ -724,10 +804,11 @@
       ]
     },
     "issue": null,
-    "runs": 2
+    "runs": 4
   },
+  "journeys": null,
   "build": {
-    "sha": "75e1a831b2f1af4b2db613d15ddfb7d1dd959508",
-    "at": "2026-12-31T10:06:15.266Z"
+    "sha": "007a6033ac88b15f0b91ca04e327b02780dddcae",
+    "at": "2027-01-01T10:19:05.837Z"
   }
 }

@@ -185,6 +185,7 @@ async function fetchDeploys() {
         sha: r.head_sha,
         msg: ((r.head_commit && r.head_commit.message) || '').split('\n')[0].trim(),
         url: r.html_url,
+        branch: r.head_branch || 'main',
       }));
   } catch (error) {
     warn(`could not fetch the deploy log: ${error.message}`);
@@ -266,6 +267,23 @@ async function fetchQualitySummary() {
   }
 }
 
+// The newest walk of the user journeys (scripts/journeys.mjs, the journeys
+// branch), so /status can show it before the browser fetches the log.
+// Absent until the first walk has been kept.
+async function fetchJourneysSummary() {
+  try {
+    const log = await fetchJson(
+      `https://raw.githubusercontent.com/${SITE_REPO}/journeys/journeys.json`,
+      { Accept: 'application/json' }
+    );
+    if (!Array.isArray(log.runs) || !log.runs.length) return null;
+    return log.runs[log.runs.length - 1];
+  } catch (error) {
+    warn(`could not fetch the journeys log: ${error.message}`);
+    return null;
+  }
+}
+
 // The commit this build is of: the sha the deploy workflow is building (and
 // the tag the container image gets), or HEAD when building by hand.
 function buildInfo() {
@@ -295,10 +313,11 @@ async function main() {
     incidents: Array.isArray(existing.incidents) ? existing.incidents : [],
     probe: existing.probe ?? null,
     quality: existing.quality ?? null,
+    journeys: existing.journeys ?? null,
     build: existing.build ?? null,
   };
 
-  const [repos, commit, post, deploys, incidents, probe, quality] = await Promise.all([
+  const [repos, commit, post, deploys, incidents, probe, quality, journeys] = await Promise.all([
     fetchPublicRepos(),
     fetchLatestCommit(),
     Promise.resolve(findLatestPost()),
@@ -306,6 +325,7 @@ async function main() {
     fetchIncidents(),
     fetchProbeSummary(),
     fetchQualitySummary(),
+    fetchJourneysSummary(),
   ]);
 
   if (repos !== null) result.publicRepos = repos;
@@ -315,6 +335,7 @@ async function main() {
   if (incidents) result.incidents = incidents;
   if (probe) result.probe = probe;
   if (quality) result.quality = quality;
+  if (journeys) result.journeys = journeys;
   const build = buildInfo();
   if (build) result.build = build;
 
@@ -331,7 +352,7 @@ async function main() {
         result.latestCommit.message ? 'yes' : 'no'
       }, post=${result.latestPost.title ? 'yes' : 'no'}, deploys=${result.deploys.length}, incidents=${result.incidents.length}, probe=${
         result.probe ? 'yes' : 'no'
-      }, quality=${result.quality ? 'yes' : 'no'}, build=${result.build ? result.build.sha.slice(0, 7) : 'none'})`
+      }, quality=${result.quality ? 'yes' : 'no'}, journeys=${result.journeys ? 'yes' : 'no'}, build=${result.build ? result.build.sha.slice(0, 7) : 'none'})`
     );
   } catch (error) {
     warn(`could not write ${OUT_PATH}: ${error.message} (keeping existing file)`);

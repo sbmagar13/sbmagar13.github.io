@@ -55,6 +55,14 @@ The probe also writes `badge.svg` next to its log, which is the badge at the top
 
 A bad grade files itself: accessibility under 100 on a measured page, a critical or serious axe finding anywhere in the sitemap, or performance under 70 opens an issue labelled `quality`, and the first clean run closes it (`issues: write` on the workflow; `DRY_RUN=1` prints the calls).
 
+## Policies with teeth
+
+`scripts/budget-gate.mjs` runs at the start of every deploy from main: it reads the probe log, works out the thirty-day error budget, and fails the run when the budget is spent, unless the commit message contains `[budget]`. Rollbacks (dispatched from the `rollback` branch) skip the gate. `BUDGET_FAKE_FAILED=5 node scripts/budget-gate.mjs` shows the refusal.
+
+When two probes in a row fail within an hour of a deploy from main, `scripts/probe.mjs` rolls the site back: it points the `rollback` branch at the previous good commit, dispatches `deploy.yml` there (`actions: write`), records it in `probes.json` under `rollbacks`, and comments on the open incident. `DRY_RUN=1 FORCE_CODE=503 FORCE_PREV_CODE=503 ROLLBACK_WINDOW_MIN=100000 node scripts/probe.mjs /tmp/p.json` prints the calls.
+
+`.github/workflows/journeys.yml` walks the live site with a real browser every hour and after every deploy: `scripts/journeys.mjs` runs the six journeys in `e2e/journeys.spec.ts` against production (`playwright.live.config.ts`), keeps the results on the orphan `journeys` branch, and opens an incident labelled `journey` when one fails. `/status` shows the last walk and the pass rate.
+
 ## Integrity
 
 Right before the deploy, `scripts/integrity.mjs out` writes `out/integrity.json`, a SHA-256 and a size for every file the export serves (dotfiles, `CNAME` and the manifest itself left out). The workflow attests that file with `actions/attest-build-provenance` and copies the Sigstore bundle next to it as `out/integrity.sigstore.json`. `/verify` fetches both in the browser, hashes the page you are on and what it loaded, compares them with the manifest, checks the manifest's digest against the attested subject, and looks the entry up in the public Rekor log; the full signature check is one command:

@@ -298,6 +298,19 @@ export default function ColophonPage() {
         <ul className={styles.rows} data-cascade="">
           <li className={styles.row}>
             <span className={styles.key}>
+              <time dateTime="2027-01-01">1 Jan 2027</time>
+            </span>
+            <div>
+              The site runs itself. Six real-browser journeys walk the live site every hour and after
+              every deploy, and a failing one opens an incident, since a page can answer 200 and still not
+              work. The error budget has teeth: when it is spent, the deploy workflow refuses a push to main.
+              And when two probes in a row fail within an hour of a deploy, the probe rolls the site back to
+              the previous commit on its own. All three are on <A href="/status">status</A> and explained
+              in <A href="/runbook">the runbook</A>.
+            </div>
+          </li>
+          <li className={styles.row}>
+            <span className={styles.key}>
               <time dateTime="2026-12-31">31 Dec 2026</time>
             </span>
             <div>

@@ -269,6 +269,25 @@ export default function Runbook() {
           <Commands lines={['git revert <sha> && git push origin main']} />
           <Commands lines={['git branch rollback <good-sha> && git push origin rollback', 'gh workflow run deploy.yml --ref rollback']} />
 
+          <h3 className={styles.h3}>The site rolled itself back</h3>
+          <p>
+            When two probes in a row fail within an hour of a deploy from main, the probe does the rollback above
+            on its own: it points the rollback branch at the previous good commit, dispatches the deploy workflow
+            there, and comments on the incident. The deploy log on the status page then reads rolled back, and
+            version.json names the older commit. Main still points at the bad commit; fix it there and push, which
+            deploys over the rollback. If the failure was not the deploy, the rollback did no harm, and pushing
+            main again restores it.
+          </p>
+
+          <h3 className={styles.h3}>Deploys are frozen</h3>
+          <p>
+            When the thirty-day error budget is spent, the deploy workflow refuses a push to main and the run
+            fails at the error budget step, by design: the budget is the amount of unreliability the SLO allows,
+            and when it is gone, features wait. The window recovers as failed probes age out of it. A fix that
+            has to ship anyway says so in its commit message, and rollbacks are never gated.
+          </p>
+          <Commands lines={['git commit -m "Fix the thing [budget]" && git push origin main']} />
+
           <h3 className={styles.h3}>The probe is silent</h3>
           <p>
             GitHub switches scheduled workflows off after sixty days without a push to the repository. Re-enable it

@@ -13,7 +13,10 @@ name: Probe the site
 #
 # When a check fails, the probe opens an issue labelled `incident` with
 # what it saw; the next passing probe closes it with the duration. The
-# human part of the write-up is added by hand afterwards.
+# human part of the write-up is added by hand afterwards. Two failed probes
+# in a row within an hour of a deploy roll the site back to the previous
+# commit: the probe points the rollback branch at it and dispatches the
+# deploy workflow there.
 
 on:
   schedule:
@@ -26,6 +29,8 @@ on:
 permissions:
   contents: write
   issues: write
+  # To dispatch the deploy workflow from the rollback branch.
+  actions: write
 
 concurrency:
   group: 'probe'

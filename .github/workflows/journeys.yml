@@ -1,0 +1,68 @@
+name: Walk the site
+
+# Every hour, and after every successful deploy, a real browser walks six
+# journeys through the live site from a GitHub-hosted runner: the home
+# model down and back, the palette, a question on /ask, a move in Bytes,
+# help in the terminal, the status page reading its own log. Pass or fail
+# and the time each took go to journeys.json on the `journeys` branch (one
+# commit, rewritten each time), /status shows them, and a failed journey
+# opens an issue labelled incident and journey that the first clean walk
+# closes. The probe says a page answered; this says a visitor could do the
+# thing. Hourly rather than every fifteen minutes because a walk costs a
+# browser, not a GET.
+
+on:
+  schedule:
+    # Off the top of the hour on purpose: GitHub drops scheduled runs at :00.
+    - cron: '17 * * * *'
+  workflow_run:
+    workflows: ['Deploy to GitHub Pages']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # A failed journey opens an issue; the first clean walk closes it.
+  issues: write
+
+concurrency:
+  group: journeys
+  cancel-in-progress: false
+
+jobs:
+  walk:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Walk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: node scripts/journeys.mjs "$RUNNER_TEMP/journeys.json"
+
+      - name: Publish to the journeys branch
+        run: |
+          git config user.name "journeys"
+          git config user.email "journeys@users.noreply.github.com"
+          git checkout --quiet --orphan journeys
+          git rm -rfq .
+          cp "$RUNNER_TEMP/journeys.json" journeys.json
+          git add journeys.json
+          git commit --quiet -m "journeys $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push --force --quiet origin journeys
